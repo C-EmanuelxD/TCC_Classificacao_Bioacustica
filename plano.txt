@@ -1,0 +1,25 @@
+2. Pré-Processamento (Segmentação, ROI, Limitação de Escopo de análise)
+    OBJ.: ISOLAR SINAL PRINCIPAL, IGNORANDO AUDIOS DE FUNDO E OUTROS PÁSSAROS.
+    - Eliminar possíveis ruidos ()
+    2.1. Extração
+    - Transformação Audio-Imagem (Transformada de Fourier)
+    - Podemos utilizar questões de análise musical, como harmonica e percussão, para filtragem e mais caracteristicas no vetor.
+
+3. Extração de Caracteristicas
+    - LBP, GLCM, OUTROS
+    - Qualquer CNN
+
+4. Treinamento e Teste (com métricas)
+    - K fold cross validation.
+    - Retirar métricas e valores.
+
+
+Três tipos de cenários apra comparação (deve-se variar as técnicas e frameworks)
+
+Cenário Clássico: Textura Manual (LBP) + Classificador Tradicional (SVM).
+
+Cenário Híbrido: Extrator Neural (Deep Features de uma CNN sem o topo) + Classificador Tradicional (SVM).
+
+Cenário Profundo: CNN completa de ponta a ponta (End-to-End, como uma DenseNet fine-tuned).
+
+

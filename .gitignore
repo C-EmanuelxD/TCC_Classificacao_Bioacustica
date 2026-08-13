@@ -1,0 +1,65 @@
+# ============================================
+# Ambiente Python
+# ============================================
+.venv/
+venv/
+env/
+ENV/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ============================================
+# Saídas do pipeline (regeneráveis)
+# ============================================
+# Imagens e WAVs gerados pelos scripts em src/pre_processamento
+dataset_images/*
+!dataset_images/.gitkeep
+!dataset_images/teste/
+dataset_images/teste/*
+!dataset_images/teste/.gitkeep
+*.csv.tmp
+
+# ============================================
+# Áudio temporário gerado pelos testes/demos
+# ============================================
+# WAVs no repo são todos saídas do pipeline — ignorar globalmente.
+*.wav
+
+# ============================================
+# Documentos binários de referência externa
+# ============================================
+*.pdf
+
+# ============================================
+# Editores e SOs
+# ============================================
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ============================================
+# OpenCode local (não é do projeto)
+# ============================================
+.opencode/
+
+# ============================================
+# Logs
+# ============================================
+*.log
+logs/
+
+# ============================================
+# Backup / histórico local
+# ============================================
+backup_code/

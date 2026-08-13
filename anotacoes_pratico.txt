@@ -1,0 +1,31 @@
+Passo 1:
+    Remover silêncios e segmentar auitomaticamente as vocalizações
+        - Para isso usaremos o método de T. Giannakopoulos, consiste em remover os silêncios mantendo apenas os picos com base em um treshold:
+            Entrada: áudio base
+            Após inserir o áudio base queremos dividir esse áudio em vários pedaços (80ms) e então cálcular dois parâmetros: 
+                > Limiar de Energia e Limiar do Centroide;
+            Com todo o áudio dividido vamos montar dois histogramas com base nos Cálculos de energia e Centroide de cada pedaço.
+            Pegamos os máximos de cada um e obtemos os tresholds ou limites.
+            Quando vários pedaçoes consecutivos ultrapassam esses limites, eles são uma vocalização e devem ser juntados, quando param de ultrapassar,
+            se tornam silêncio assim commitamos um pedaço ao vetor de vocalizações do áudio, caso as vocalizações sejam muito curtas, padronizamos
+            elas em um tempo especifico repetindo-as por pedaço (pedaços com vocalizações repetidas).
+            Ao fim teremos um vetor completo de vocalizações.
+
+
+
+USAR ISSO AQUI NA SEGMENTAÇÃO
+Solução 1: VAD (Voice Activity Detection) usando a sua própria Máscara (Recomendado)
+
+A beleza de você ter isolado o ruído do sinal com a morfologia (resultando naquela imagem onde o canto fica claro e o fundo fica preto) é que você pode usar a própria imagem para decidir se a janela de 5 segundos vai para o treinamento ou para o lixo!
+
+O processo é simples:
+
+    Você corta o espectrograma original em janelas de 5 segundos.
+
+    Aplica o seu código de limpeza de ruído morfológica em cada janela.
+
+    Você calcula a porcentagem de pixels brancos/claros na imagem limpa (ou seja, a energia do sinal que sobrou).
+
+    Se a janela tiver menos de, digamos, 2% de sinal útil (é só tela preta), você descarta essa janela e não usa no treino. Se tiver mais de 2%, você salva e diz "Aqui tem o pássaro A".
+
+Dessa forma, você automatiza a limpeza do dataset e garante que a rede neural só veja fatias de 5 segundos que realmente contêm atividade sonora.
