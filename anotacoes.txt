@@ -19,3 +19,6 @@ Parâmetros:
 	findpeaks:
 		- distance (evitar sobreposição de cortes) = 125
 		- height (pico de energia minimo para nao ser ruído) = 20% da energia máxima encontrada no áudio (para evitarmos ruídos e consegurimos boas vocalizações)
+
+
+0 2 4 5 9
