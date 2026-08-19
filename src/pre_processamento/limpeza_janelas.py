@@ -8,6 +8,8 @@ if str(CAMINHO_SRC) not in sys.path:
     sys.path.insert(0, str(CAMINHO_SRC))
 
 import pre_processamento.helpers as helpers
+import pre_processamento.gianna_segmentation as gianna
+import pre_processamento.remocao_ruido_img as ruido
 
 from dataset_path import PATH_SAIDA
 
@@ -16,12 +18,12 @@ from dataset_path import PATH_SAIDA
 DIRETORIO_JANELAS = Path(PATH_SAIDA) / 'janelas'
 
 # Morfologia vertical (remoção de ruído)
-KERNEL_VERTICAL = (120, 1)        # Formato do kernel (altura, largura)
-ITERACOES_MORFOLOGIA = 10         # N iterações aplicadas de uma vez
+KERNEL_VERTICAL = (60, 1)        # Formato do kernel (altura, largura)
+ITERACOES_MORFOLOGIA = 4         # N iterações aplicadas de uma vez
 LIMIAR_RUIDO = 5                # Limiar interno de limpeza (THRESH_TOZERO)
 
 # Classificação por energia
-PERCENTUAL_ENERGIA = 0.80        # X = % da energia máxima global das janelas
+PERCENTUAL_ENERGIA = 0.60        # X = % da energia máxima global das janelas
 
 # Exibição
 EXIBIR_JANELAS = True            # Mostra cada janela individualmente rotulada
@@ -76,25 +78,45 @@ def _energia_janela(imagem: np.ndarray) -> float:
     return float(np.sum(imagem))
 
 
-def _classificar_janelas(janelas: list, percentual: float = PERCENTUAL_ENERGIA):
+def classificar_janelas(janelas: list, limite_energia: float, limite_centroide: float, percentual: float = PERCENTUAL_ENERGIA):
     """
-        Aplica as N iterações de morfologia em cada janela, calcula a energia final
-        e define o threshold X como um percentual da energia máxima global.
+        Classifica cada janela em três etapas:
+        1. Gate de Giannakopoulos (classificador, sem recorte): a janela é mantida
+           se a média de energia por coluna > limite_energia E a média de centroide
+           por coluna > limite_centroide. Se reprovar, o fluxo para nessa janela
+           (status 'REMOVIDA_GIANNA') e parte para a próxima.
+        2. Aplicação das N iterações de morfologia vertical nas janelas aprovadas.
+        3. Classificação por energia: X = percentual da energia máxima global
+           entre as aprovadas → 'MANTIDA' ou 'REMOVIDA_ENERGIA'.
 
         Retorna (resultados, threshold_x), onde resultados é uma lista de
-        (nome, imagem_limpa, energia, status) com status 'MANTIDA' ou 'REMOVIDA'.
+        (nome, imagem, energia, status) ordenada pelo índice da janela.
     """
-    limpas = [(nome, _aplicar_morfologia_vertical(imagem)) for nome, imagem in janelas]
+    aprovadas = []
+    resultados = []
 
-    energias = [_energia_janela(imagem) for _, imagem in limpas]
+    
 
-    energia_maxima = max(energias) if energias else 0.0
+    for nome, imagem in janelas:
+        if not gianna.classificar_janela(imagem, limite_energia, limite_centroide):
+            resultados.append((nome, imagem, 0.0, 'REMOVIDA_GIANNA'))
+            continue
+
+        imagem_limpa = _aplicar_morfologia_vertical(imagem)
+        energia = _energia_janela(imagem_limpa)
+
+        print(f"Energia da janela: {energia}")
+
+        aprovadas.append((nome, imagem_limpa, energia))
+
+    energia_maxima = max((energia for _, _, energia in aprovadas), default=0.0)
     threshold_x = percentual * energia_maxima
 
-    resultados = [
-        (nome, imagem, energia, 'MANTIDA' if energia >= threshold_x else 'REMOVIDA')
-        for (nome, imagem), energia in zip(limpas, energias)
-    ]
+    for nome, imagem_limpa, energia in aprovadas:
+        status = 'MANTIDA' if energia >= threshold_x else 'REMOVIDA_ENERGIA'
+        resultados.append((nome, imagem_limpa, energia, status))
+
+    resultados.sort(key=lambda item: int(item[0].split('_')[-1]))
 
     return resultados, threshold_x
 
@@ -145,22 +167,31 @@ def _exibir_visao_geral(resultados: list):
 
 
 if __name__ == "__main__":
+    print("Reconstruindo a imagem original final cinza...")
+
+    img = ruido.remover_fundo_mediana()
+    img_colorida = ruido.aplicar_mascara_colorida_bitwise(img)
+    img_final_cinza = cv2.cvtColor(img_colorida, cv2.COLOR_BGR2GRAY)
+
+    limite_energia, limite_centroide = gianna.calcular_limiares_globais(img_final_cinza)
+
+    print(f"Limiares globais de Giannakopoulos: energia={limite_energia:.2f} | centroide={limite_centroide:.2f}")
     print(f"Carregando janelas de {DIRETORIO_JANELAS}...")
 
     janelas = _carregar_janelas(DIRETORIO_JANELAS)
 
     print(f"Total de janelas carregadas: {len(janelas)}")
-    print(f"Aplicando {ITERACOES_MORFOLOGIA} iterações de abertura morfológica vertical (kernel {KERNEL_VERTICAL})...")
+    print("Classificando janelas (gate de Giannakopoulos + morfologia + energia)...")
 
-    resultados, threshold_x = _classificar_janelas(janelas)
+    resultados, threshold_x = classificar_janelas(janelas, limite_energia, limite_centroide)
 
     print(f"Threshold X ({PERCENTUAL_ENERGIA * 100:.0f}% da energia máxima): {threshold_x:.0f}")
     print()
-    print(f"{'Janela':<20} {'Energia':<12} {'Status':<10}")
-    print("-" * 46)
+    print(f"{'Janela':<20} {'Energia':<12} {'Status':<18}")
+    print("-" * 52)
 
     for nome, _, energia, status in resultados:
-        print(f"{nome:<20} {energia:<12.0f} {status:<10}")
+        print(f"{nome:<20} {energia:<12.0f} {status:<18}")
 
     mantidas = sum(1 for _, _, _, status in resultados if status == 'MANTIDA')
     removidas = len(resultados) - mantidas

@@ -106,6 +106,21 @@ def _marcar_janelas(imagem: np.ndarray, janelas: list) -> np.ndarray:
     return colorida
 
 
+def recortar_janelas(imagem_filtrada_cinza: np.ndarray, janelas: list) -> list:
+    """
+        Recorta cada janela da imagem em tons de cinza e devolve em memória.
+
+        Retorna lista de (nome, recorte) — nome no formato janela_{i}.
+    """
+    recortes = []
+
+    for i, (esquerda, direita) in enumerate(janelas):
+        recorte = imagem_filtrada_cinza[:, esquerda:direita + 1].copy()
+        recortes.append((f"{NOME_BASE_JANELA}_{i}", recorte))
+
+    return recortes
+
+
 def recortar_e_salvar_janelas(imagem_filtrada_cinza: np.ndarray, janelas: list, diretorio: Path = DIRETORIO_JANELAS) -> list:
     """
         Recorta cada janela da imagem colorida filtrada (convertida para cinza),

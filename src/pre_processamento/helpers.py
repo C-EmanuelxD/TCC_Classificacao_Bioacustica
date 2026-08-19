@@ -36,9 +36,10 @@ def _padronizar_tempo_audio(audio: np.array) -> np.array:
     return np.tile(audio, repeticoes)[:target_samples]
 
 
-def _exibir_e_salvar(spec, title="Spectrogram", path=SAIDA_TESTE):
+def _exibir_e_salvar(spec, title="Spectrogram", path=SAIDA_TESTE, exibir: bool = True):
     """
-        Exibe os espectrogramas e os salva em uma pasta padrão
+        Salva os espectrogramas em uma pasta padrão e, por padrão, exibe na tela.
+        Passe exibir=False para desativar a exibição.
     """
     plt.figure(figsize=(10,4))
 
@@ -47,7 +48,8 @@ def _exibir_e_salvar(spec, title="Spectrogram", path=SAIDA_TESTE):
     plt.savefig(f"{str(path)}/{title}.png", dpi=300, bbox_inches="tight", pad_inches=0)
     plt.tight_layout()
 
-    plt.show()
+    if exibir:
+        plt.show()
     plt.close()
 
     print(f"{title} Salvo com sucesso em {path}!")
