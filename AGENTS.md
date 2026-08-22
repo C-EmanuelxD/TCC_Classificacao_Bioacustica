@@ -37,3 +37,4 @@ TCC (undergrad thesis) research repo: bird species identification from audio via
 ## Insight
 - Para o **Plan**: Você está planejando para o modelo *MiMo-v2.5-free*. Otimize susas instruções para que o modelo entenda de forma mais óptima na hora de construir.
 - Para o **Build**: Você deve sempre deixar escrito em uma linha como executar o código que pedi. Sempre execute testes simples de compilação, building e run.
+- Para qualquer informação extra leia **details.md**

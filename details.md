@@ -1,6 +1,6 @@
 # Detalhes do Projeto — Identificação de Espécies de Pássaros por Áudio (TCC)
 
-Documento descritivo do repositório, elaborado para transmitir a outras IAs (ou pessoas) o contexto, as técnicas, bibliotecas e o fluxo de dados do projeto.
+Documento descritivo do repositório, elaborado para transmitir a outras IAs (ou pessoas) o contexto, as técnicas, bibliotecas e o fluxo de dados do projeto. Inclui todos os parâmetros dos métodos utilizados.
 
 ## 1. Visão Geral
 
@@ -18,19 +18,19 @@ A motivação vem da literatura de bioacústica, que trata a detecção e classi
 
 O trabalho planeja comparar **três cenários de classificação**, variando técnica e framework:
 
-1. **Cenário Clássico**: extração manual de textura (ex.: LBP — Local Binary Pattern) + classificador tradicional (SVM).
+1. **Cenário Clássico**: extração manual de textura (LBP, GLCM, filtros de Gabor) + classificador tradicional (SVM).
 2. **Cenário Híbrido**: extração de características profundas via CNN pré-treinada (deep features sem o topo) + classificador tradicional (SVM).
 3. **Cenário Profundo**: CNN completa de ponta a ponta (end-to-end, ex.: DenseNet fine-tuned).
 
 Avaliação planejada: **K-fold cross validation** com métricas de classificação.
 
-> **Status atual**: os cenários 2 e 3 **ainda não são executáveis**
+> **Status atual**: a extração manual de características (cenário 1) está **implementada** (GLCM + LBP + Gabor → vetor de 1416 características, com normalização StandardScaler). Os cenários 2 e 3 ainda não são executáveis.
 
 ## 3. Dados de Entrada
 
 - **Dataset de áudio** (FORA do repositório): `C:\Users\Emanuel Barbosa\Documents\UEM\TCC\dataset`
-  - `train_audio/`: áudios `.ogg` organizados em pastas enumeradas (ex.: `23158/`), cada pasta é uma espécie (taxon id do iNaturalist) e contém vários arquivos `iNat<id>.ogg`.
-  - `train_soundscapes/`: gravações contínuas de paisagens sonoras (ambientes naturais sem animal isolado).
+  - `train_audio/`: áudios `.ogg` organizados em pastas enumeradas (ex.: `23158/`), cada pasta é uma espécie (taxon id do iNaturalist) e contém vários arquivos `iNat<id>.ogg`. **Total: 206 labels, 35.549 áudios** (média ~172 áudios/label, máx. 499).
+  - `train_soundscapes/`: gravações contínuas de paisagens sonoras (ambientes naturais sem animal isolado). **Atualmente não utilizados** no fluxo principal.
   - Estrutura estilo **Kaggle BirdCLEF**.
 - **Metadados (dentro do repositório, em `dataset_caracteristicas/`)**:
   - `train.csv`: metadados por áudio — `primary_label` (= iNaturalist taxon id, usado como rótulo/classe), `secondary_labels`, `type`, coordenadas, nomes científico/comum, `filename`, etc.
@@ -39,84 +39,189 @@ Avaliação planejada: **K-fold cross validation** com métricas de classificaç
 
 ## 4. Fluxo do Pipeline (estado atual)
 
+O pipeline atual é **em memória e headless** (sem janelas/bloqueio). O ponto de entrada é `src/main.py`, que processa as `N_LABELS` primeiras labels (alfabéticas) de `train_audio`, extrai o vetor de cada áudio e, ao final, normaliza tudo.
+
 ```
-Áudio .ogg ──► [1] Carregamento e padronização temporal (40 s @ 32 kHz)
-          ──► [2] Filtragem de frequência (Butterworth passa-banda)
-          ──► [3] Espectrogramas mel-log + separação HPSS (harmônica/percussiva)
-          ──► [4] Salvamento dos espectrogramas como imagens .png
-          ──► [5] Remoção de ruído no domínio da imagem (morfologia + mediana)
-          ──► [6] Máscara binária + filtragem colorida (bitwise AND)
-          ──► (planejado) Segmentação em janelas (VAD) → extração de características → classificação
+Áudio .ogg
+  → [1] Carregamento (librosa, sr=32000) + padronização temporal (40 s)
+  → [2] Filtragem Butterworth passa-banda (300 Hz – 6000 Hz)
+  → [3] Espectrogramas mel-log + HPSS (harmônica/percussiva) + matriz 3 canais
+  → [4] Segmentação em 5 janelas fixas (1/3 da largura, ~50% sobreposição)
+  → [5] Máscara binária + recorte das janelas da máscara
+  → [6] Extração por janela: GLCM + LBP + Gabor
+  → [7] Agregação estatística por bloco (máx/média/desvio)
+  → [8] Vetor final (1416 características)
+  → [9] Normalização StandardScaler (Z-score, entre amostras)
+  → Salvar dataset_extracao/<rotulo>_<stem>.npz  +  scaler.joblib
 ```
 
-### Etapa 1 — Carregamento e Padronização Temporal (`helpers.py`)
-- `librosa.load(..., sr=32000)` — **taxa de amostragem fixa em 32 kHz** (constante `SR_PADRAO`).
-- `_padronizar_tempo_audio`: padroniza o áudio em **40 segundos** (`TEMPO_PADRAO_AUDIO`):
+As etapas 1–5 são do pacote `pre_processamento/`; as etapas 6–9 do pacote `extracao/`.
+
+## 5. Etapas do pré-processamento (parâmetros)
+
+### 5.1 Carregamento e padronização temporal (`helpers.py`)
+- `librosa.load(..., sr=SR_PADRAO)` — **taxa de amostragem fixa em 32 kHz** (`SR_PADRAO = 32000`).
+- `_padronizar_tempo_audio`: padroniza o áudio em **40 segundos** (`TEMPO_PADRAO_AUDIO = 40`):
   - Se mais longo → corta (`audio[:target_samples]`).
   - Se mais curto → **replica (concatena) o áudio em si mesmo** via `np.tile` até atingir 40 s.
 
-### Etapa 2 — Filtragem de Frequência (`espectrograma_gen.py`)
+### 5.2 Filtragem de frequência (`espectrograma_gen.py`)
 - Filtros **Butterworth** (ordem 5) com `scipy.signal.butter` + `filtfilt` (zerophase):
   - **Passa-alta** com cutoff em `LIMITE_MIN_FREQ = 300 Hz` (remove ruído de baixa frequência).
   - **Passa-baixa** com cutoff em `LIMITE_MAX_FREQ = 6000 Hz`.
+- Após a filtragem, o áudio é convertido para `float32` (`audio_filtrado.astype(np.float32)`) para reduzir memória (STFT passa a `complex64`, espectrogramas `float32`).
 
-### Etapa 3 — Espectrogramas (`espectrograma_gen.py`, `criar_espectrogramas`)
-- **Mel-spectrogram**: `librosa.feature.melspectrogram(n_fft=2048, fmin=0, fmax=16000)`, convertido a escala de dB via `librosa.power_to_db(ref=np.max)` — espectrograma **mel-log**.
+### 5.3 Espectrogramas (`espectrograma_gen.py`, `gerar_espectrogramas`)
+- **Mel-spectrogram**: `librosa.feature.melspectrogram(y=audio_filtrado, sr=32000, n_fft=2048, fmin=0, fmax=16000)`.
+- Conversão para dB: `librosa.power_to_db(S, ref=np.max, top_db=LIMITE_DB=120)` → espectrograma **mel-log** (range ≈ [-120, 0] dB).
 - **HPSS** (`librosa.decompose.hpss` sobre a STFT): separação em componentes **harmônica** e **percussiva**, cada uma também convertida em mel-spectrogram em dB.
-- Geração e salvamento de 3 imagens: mel-log, harmônica, percussiva (além de uma matriz empilhada RGB dos três).
-- Saída gravada como `.png` via `matplotlib.pyplot.savefig` (cmap `magma`, dpi 300) em `dataset_images/` (constante `PATH_SAIDA`).
+- `matriz_espectrogramas = np.stack([mel, harmonic, percussive], axis=-1)` → shape `(128, 2501, 3)`, `float32` (3 canais, análogo a RGB).
 
-### Etapa 5/6 — Remoção de Ruído na Imagem (`remocao_ruido_img.py`)
-Abordagem **puramente no domínio da imagem** (a entrada é a imagem do espectrograma já salva):
-- `remover_fundo_mediana`:
-  1. Lê a imagem `mel_spectrograma.png` em tons de cinza.
-  2. Subtração de fundo: calcula a **mediana ao longo da frequência** (por linha) e **ao longo do tempo** (por coluna), removendo o "ruído de fundo" estático.
-  3. Limiarização (`cv2.threshold`, THRESH_TOZERO) e conversão para `uint8`.
-- `remover_ruido_vertical`: **morfologia matemática vertical** — abertura morfológica (`cv2.morphologyEx`, MORPH_OPEN) com kernel vertical 60×1 para estimar o ruído; subtrai do original e aplica threshold.
-- `aplicar_mascara_colorida_bitwise`: converte a imagem limpa em **máscara binária** e aplica **AND lógico** (`cv2.bitwise_and`) sobre a imagem colorida original, mantendo apenas os pixels do canto e zerando o fundo. Dilatação 3×3 para conectar regiões.
-- ⚠️ **Bloqueante**: usa `cv2.imshow` + `cv2.waitKey(0)` (janelas modais) — não adequado para execução headless/automática.
+### 5.4 Segmentação em janelas fixas (`segmentacao.py`)
+- Substitui a antiga segmentação por energia (picos). Agora são **5 janelas fixas**:
+  - `N_JANELAS = 5`, `FRACAO_JANELA = 1/3`.
+  - Largura de cada janela = `round(largura * 1/3)`; passo = `(largura - largura_janela) // (N_JANELAS - 1)` → sobreposição de ~50% entre consecutivas, cobrindo `[0, largura-1]`.
+  - Exemplo (mel de 2501 colunas): `[0-833]`, `[416-1249]`, `[832-1665]`, `[1248-2081]`, `[1664-2500]`.
+- `segmentar_janelas_np(matriz_espectrogramas)` recorta as 5 janelas de **cada canal** (mel, harmonic, percussive) + a composição 3-canais (`composicao`). Retorna `(janelas_por_tipo, colunas)`.
+- O recorte é **fatiamento cru** do espectrograma (sem máscara aplicada aos espectrogramas).
 
-### Segmentação planejada (anotacoes_pratico.txt)
-- Ainda em planejamento. São aceitas recomendações de acordo com fontes **concretas** e consolidadas.
+### 5.5 Máscara binária (`segmentacao.py`)
+- `_gerar_mascara_binaria(mel_db)`:
+  1. Normaliza o `mel_db` (dB) para `uint8` [0,255] via min-max (`_normalizar_para_uint8`).
+  2. `helpers._criar_mascara_binaria(img_uint8, LIMIAR_MASCARA=10)`: subtração de fundo por **mediana** ao longo da frequência (por linha) e ao longo do tempo (por coluna), clampa a 0, `cv2.threshold` (THRESH_TOZERO com limiar) e depois THRESH_BINARY → máscara binária estrita (0/255).
+- `recortar_mascara(mascara)` recorta as **5 janelas da máscara** (mesmas colunas das janelas).
 
-## 5. Bibliotecas Utilizadas
+## 6. Extração de características (`src/extracao/`)
 
-| Biblioteca | Uso | Status |
-|---|---|---|
-| **librosa 0.11.0** | Carregamento de áudio, STFT, mel-spectrogram, HPSS, características | Instalada |
-| **numpy** | Álgebra de vetores/matrizes | Instalada |
-| **scipy** | Filtros Butterworth, gaussian_filter1d, find_peaks, histograma | Instalada |
-| **opencv-python 4.13** | Morfologia, thresholds, máscaras, exibição | Instalada |
-| **matplotlib** | Salvamento/exibição de imagens de espectrograma | Instalada |
-| **soundfile** | Leitura/escrita de áudio (`.wav`) | Instalada |
-| **scikit-learn 1.9** | Futuros classificadores (SVM) e validação cruzada | Instalada |
-| **pytorch** | Futuros cenários CNN (híbrido e end-to-end) | **NÃO instalado** |
+A extração é aplicada sobre as janelas **em tons de cinza (uint8)** de 4 tipos: `TIPOS = ['mel', 'harmonic', 'percussive', 'mascara']`. A composição (3 canais) **não** é usada na extração por enquanto.
 
-## 6. Entradas e Saídas (resumo)
+As janelas de mel/harmonic/percussive são `float32` em dB e são convertidas para `uint8` com **faixa fixa**: `DB_MIN = -120.0`, `DB_MAX = 0.0` → `(x - DB_MIN)/(DB_MAX - DB_MIN) * 255`, com `clip` [0,255]. A máscara já é `uint8`.
 
-- **Entrada**: arquivos `.ogg` de canto de aves (dataset BirdCLEF fora do repositório).
-- **Saídas**: imagens `.png` de espectrograma (mel-log, harmônica, percussiva) e versões com ruído removido, gravadas em `dataset_images/` (`PATH_SAIDA`).
-- **Formato interno**: vetores `numpy.ndarray` de áudio (float, sr=32000) e imagens (uint8/float32) trocados entre funções; áudio padronizado em 40 s.
+### 6.1 GLCM — Gray-Level Co-occurrence Matrix (`glcm.py`, scikit-image)
+- `DISTANCIAS = [1, 3, 5]`, `ANGULOS_GRAUS = [0, 45, 90, 135]`, `NIVEIS_CINZA = 256`.
+- `SIMETRICO = True`, `NORMALIZADO = True` (`graycomatrix`).
+- Propriedades (`graycoprops`): `['contrast', 'dissimilarity', 'homogeneity', 'energy', 'correlation']`.
+- **60 características/janela** (3 distâncias × 4 ângulos × 5 propriedades).
 
-## 7. Estrutura do Repositório
+### 6.2 LBP — Local Binary Pattern (`lbp.py`, scikit-image)
+- `RAIO = 3`, `PONTOS = 8 * RAIO = 24`.
+- `METODO = 'uniform'` → LBP **uniforme e invariante à rotação** → `P + 2 = 26` bins.
+- `NORMALIZAR_HISTOGRAMA = False` (contagens brutas).
+- **26 características/janela** (histograma `np.bincount(..., minlength=P+2)`).
 
-- `src/main.py` — script demo/entrypoint: carrega 1 áudio teste, padroniza, gera espectrogramas e aplica remoção de ruído.
-- `src/dataset_path.py` — caminhos absolutos (dataset de áudio, metadados, pasta de saída de imagens).
-- `src/pre_processamento/` — pacote atual de pré-processamento (visual):
-  - `helpers.py` (padronização temporal, salvar/exibir espectrograma)
-  - `espectrograma_gen.py` (filtros + mel-log + HPSS)
-  - `remocao_ruido_img.py` (remoção de ruído morfológica)
-  - `pre_proc.md` (documentação de design do pré-processamento)
-- `backup_code/pre_processamento_v1/` — versão arquivada do pipeline (inclui segmentação de sinal por Giannakopoulos). Referência somente-leitura.
-- `dataset_caracteristicas/` — CSVs de metadados (BirdCLEF).
-- `dataset_images/` — saída de imagens geradas.
-- `plano.txt` — planejamento dos 3 cenários de comparação.
-- `anotacoes_pratico.txt` — anotações sobre segmentação VAD planejada.
+### 6.3 Filtros de Gabor (`gabor.py`, OpenCV/torch)
+- `THETAS_GRAUS = [0, 45, 90, 135]`, `SIGMAS = [3.0, 5.0]`, `LAMBDAS = [0.78, 1.57]`.
+- `GAMMA = 0.5`, `KSIZE = (21, 21)`, `PSI = 0.5π`.
+- 16 filtros (4 θ × 2 σ × 2 λ); **pooling espacial** de cada resposta com **média e variância** → **32 características/janela**.
+- Implementação: `cv2.getGaborKernel` + `cv2.filter2D` (CPU) ou `torch.nn.functional.conv2d` batcheado (GPU, ver §8).
 
-## 8. Convenções Importantes
+### 6.4 Vetor por janela
+- `[GLCM(60), LBP(26), Gabor(32)]` = **118 características/janela**.
+
+## 7. Agregação e vetor final (`agregacao.py`, `extrator.py`)
+
+- Para cada tipo, monta-se a matriz **5 janelas × 118 características** e agrega-se por coluna em:
+  - `ESTATISTICAS = ['maximo', 'media', 'desvio']` (ordem do bloco: max → média → desvio).
+- **Por tipo**: GLCM 60×3 = **180** + LBP 26×3 = **78** + Gabor 32×3 = **96** → **354**.
+- **Vetor final**: 4 tipos × 354 = **1416 características**, `float32`.
+- Ordem das colunas (nominal): para cada tipo → para cada bloco (glcm, lbp, gabor) → para cada estatística (maximo, media, desvio) → para cada feature.
+  - Ex.: `mel_glcm_contrast_d1_a0_maximo`, `mel_glcm_contrast_d1_a45_maximo`, ..., `mel_glcm_contrast_d1_a0_media`, ...
+  - `nomes_colunas()` gera os 1416 nomes nessa ordem (casado com a ordem do vetor).
+
+## 8. Normalização (`normalizacao.py`)
+
+- `ajustar_e_normalizar(diretorio)`:
+  1. Lê **todos** os `.npz` de `dataset_extracao/` e empilha os `vetor` em uma matriz `(N, 1416)`.
+  2. `StandardScaler().fit_transform(...)` — **Z-score entre amostras** (por característica): `(x - média)/desvio`.
+  3. Reescreve cada `.npz` com o vetor **normalizado** (substitui o bruto) — chaves `vetor`, `nomes`, `rotulo`, `audio` mantidas.
+  4. Persiste o scaler em `dataset_extracao/scaler.joblib`.
+- Exige **≥ 2 vetores** (senão levanta erro).
+- `carregar_scaler()` e `normalizar_vetor()` aplicam o scaler salvo a um único vetor novo.
+
+## 9. Aceleração (multithreading + GPU)
+
+- **Multithreading**: `extracao_lote.processar_labels` usa `ThreadPoolExecutor` com `MAX_WORKERS = os.cpu_count()` (= 8) no **nível de áudio** (cada tarefa = 1 áudio). Não há pools aninhados (evita oversubscription).
+- **GPU no Gabor**: `USAR_GPU = True` em `gabor.py`. Quando CUDA está disponível, `extrair_gabor_lote` usa `torch.nn.functional.conv2d` batcheado (as 5 janelas de um tipo de uma vez), com padding `reflect` (≈ `cv2.BORDER_REFLECT_101`). Os kernels são os mesmos do `cv2.getGaborKernel`, convertidos para tensor `(16, 1, 21, 21)`.
+- `cv2.cuda` está **indisponível** (build `opencv-python` CPU-only — erro "compiled without CUDA support").
+- **Ganhos medidos**: multithreading ~3,3–3,6× (31 áudios em ~49–54 s vs 178 s sequencial); Gabor GPU ~8,2× no estado estável vs CPU; equivalência GPU≈CPU (diff relativa ~5,6e-6%).
+
+### Hardware/ambiente
+- GPU: **NVIDIA GeForce GTX 1050 Ti** (Pascal, compute capability 6.1, 4 GB), driver 582.66.
+- PyTorch build **CUDA 12.6** (obrigatório: builds CUDA 12.8+/13.0 removem suporte a Pascal/Maxwell).
+
+## 10. Saídas
+
+- `dataset_extracao/<rotulo>_<stem_audio>.npz` — um por áudio, com:
+  - `vetor`: `(1416,)` `float32` (normalizado após rodar a normalização).
+  - `nomes`: `(1416,)` nomes das colunas.
+  - `rotulo`: taxon id (string).
+  - `audio`: caminho completo do `.ogg` de origem.
+- `dataset_extracao/scaler.joblib` — scaler StandardScaler persistido (média `mean_` e escala `scale_` de 1416 dimensões).
+- A pasta `dataset_extracao/` está no `.gitignore` (mantém apenas `.gitkeep`).
+
+## 11. Como executar
+
+- **Pipeline completo** (extração de N labels + normalização, headless):
+  ```
+  python src\main.py
+  ```
+  - `N_LABELS = 5` (constante no topo de `src/main.py`). As labels processadas são as primeiras em ordem alfabética de `train_audio/`.
+- **Apenas extração** (sem normalizar):
+  ```
+  python src\extracao\extracao_lote.py
+  ```
+- **Apenas normalização** (fit StandardScaler sobre todos os `.npz` + reescrever):
+  ```
+  python src\extracao\normalizacao.py
+  ```
+- **Conferir um `.npz`** (shape, NaN, amostras, nomes):
+  ```
+  python src\verificar_caracteristicas.py [nome_do_arquivo.npz]
+  ```
+
+## 12. Bibliotecas Utilizadas
+
+| Biblioteca | Versão | Uso | Status |
+|---|---|---|---|
+| **librosa** | 0.11.0 | Carregamento de áudio, STFT, mel-spectrogram, HPSS | Instalada |
+| **numpy** | 2.4.6 | Álgebra de vetores/matrizes | Instalada |
+| **scipy** | 1.17.1 | Filtros Butterworth | Instalada |
+| **opencv-python** | 4.13.0.92 | Kernels de Gabor, `filter2D`, máscaras (build CPU-only — `cv2.cuda` indisponível) | Instalada |
+| **matplotlib** | — | Visualização (testes) | Instalada |
+| **soundfile** | — | Leitura/escrita de áudio (`.wav`) | Instalada |
+| **scikit-learn** | 1.9.0 | `StandardScaler` (Z-score) | Instalada |
+| **scikit-image** | 0.26.0 | `graycomatrix`/`graycoprops` (GLCM), `local_binary_pattern` (LBP) | Instalada |
+| **torch** | 2.9.0+cu126 | Gabor na GPU (`conv2d`); futuros cenários CNN | Instalada |
+| **numba** | 0.65.1 | (presente no ambiente; sem uso ativo no fluxo atual) | Instalada |
+| **joblib** | — | Persistência do scaler | Instalada |
+
+## 13. Estrutura do Repositório (relevante)
+
+- `src/main.py` — **ponto de entrada do pipeline atual** (N labels → extração → normalização, headless).
+- `src/dataset_path.py` — caminhos absolutos (dataset, metadados, `PATH_SAIDA_EXTRACAO`).
+- `src/pre_processamento/` — pré-processamento (carregamento, filtros, espectrogramas, janelas, máscara):
+  - `helpers.py`, `espectrograma_gen.py`, `segmentacao.py`, `remocao_ruido_img.py` (legado), `limpeza_janelas.py` (legado), `pipeline_lote.py` (batch de soundscapes — **fora do fluxo atual**), `pre_proc.md`.
+- `src/extracao/` — extração e normalização:
+  - `glcm.py`, `lbp.py`, `gabor.py`, `agregacao.py`, `extrator.py`, `extracao_lote.py`, `normalizacao.py`, `__init__.py`.
+- `src/verificar_caracteristicas.py` — leitor de um `.npz` de características.
+- `src/teste_gpu.py` — benchmark da GPU (torch CUDA).
+- `src/teste_matriz_espectrogramas.py` — exibe a matriz 3 canais dos espectrogramas.
+- `dataset_extracao/` — saída dos vetores de características (`*.npz`) + `scaler.joblib` (ignorada no git, exceto `.gitkeep`).
+- `backup_code/pre_processamento_v1/` — versão arquivada do pipeline (somente leitura).
+
+## 14. Status dos módulos legados
+
+- `remocao_ruido_img.py` (remoção de ruído visual, `cv2.imshow` bloqueante) — **não usado** no fluxo atual; mantido como referência.
+- `segmentacao.executar_segmentacao` (demo visual baseado em PNG) — **não usado** no fluxo atual; o fluxo usa `segmentar_janelas_np`, `_gerar_mascara_binaria` e `recortar_mascara` em memória.
+- `pipeline_lote.py` (batch de soundscapes → `dataset_images/ruido/soundscape`) — **fora do fluxo atual**; os soundscapes não são utilizados por enquanto.
+- `limpeza_janelas.py` — legado (classificação de janelas por energia).
+
+## 15. Convenções Importantes
 
 - **Idioma**: código, comentários e documentação em **português do Brasil**.
 - **Execução**: rodar os scripts a partir da **raiz do repositório** (os imports `import dataset_path` e `import pre_processamento.*` só resolvem com a raiz no `sys.path`). Python venv em `.venv\Scripts\python.exe`.
 - **Taxa de amostragem**: sempre `sr=32000`.
+- **Headless**: `main.py` define `helpers.MODO_NAO_BLOQUEANTE = True`; o pipeline atual não abre janelas.
 - **Constantes duplicadas**: `SR_PADRAO = 32000` e `TEMPO_PADRAO_AUDIO = 40` existem em `helpers.py` e `espectrograma_gen.py` — manter em sincronia ao alterar.
-- **Sem testes automatizados, linter ou CI**; a verificação é por execução e inspeção das imagens/prints gerados.
+- **Parâmetros fáceis de alterar**: todos os parâmetros de extração (GLCM/LBP/Gabor), `N_LABELS`, `MAX_WORKERS`, `USAR_GPU` e faixas de dB são constantes no topo dos respectivos arquivos.
+- **Sem testes automatizados, linter ou CI**; a verificação é por execução e inspeção dos prints/arquivos gerados.
