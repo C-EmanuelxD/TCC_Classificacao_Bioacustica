@@ -21,6 +21,9 @@ LIMITE_MAX_FREQ = 15999
 #Em segunodos
 TEMPO_PADRAO_AUDIO = 40
 
+# Quando True, o pipeline não abre/aguarda janelas (headless)
+MODO_NAO_BLOQUEANTE = False
+
 def _padronizar_tempo_audio(audio: np.array) -> np.array:
 
     """
@@ -47,7 +50,8 @@ def _exibir_e_salvar(spec, title="Spectrogram", path=SAIDA_TESTE):
     plt.savefig(f"{str(path)}/{title}.png", dpi=300, bbox_inches="tight", pad_inches=0)
     plt.tight_layout()
 
-    plt.show()
+    if not MODO_NAO_BLOQUEANTE:
+        plt.show()
     plt.close()
 
     print(f"{title} Salvo com sucesso em {path}!")
@@ -86,15 +90,30 @@ def _criar_mascara_binaria(imagem_cinza: np.ndarray, limiar: int = 0) -> np.ndar
     return mascara_binaria
 
 
+def _exibir_multiplas(imagens: dict):
+    """
+        Exibe um conjunto de imagens em janelas modais (cv2).
+
+        Se MODO_NAO_BLOQUEANTE estiver ativo, não abre nenhuma janela.
+        imagens: dict {titulo: imagem}.
+    """
+    if MODO_NAO_BLOQUEANTE:
+        return
+
+    for titulo, imagem in imagens.items():
+        cv2.namedWindow(titulo, cv2.WINDOW_NORMAL)
+        cv2.resizeWindow(titulo, 800, 600)
+        cv2.imshow(titulo, imagem)
+
+    cv2.waitKey(0)
+    cv2.destroyAllWindows()
+
+
 def _exibir_imagem(imagem: np.ndarray, titulo: str = "Imagem"):
     """
         Exibe uma imagem em uma janela modal (cv2).
     """
-    cv2.namedWindow(titulo, cv2.WINDOW_NORMAL)
-    cv2.resizeWindow(titulo, 800, 600)
-    cv2.imshow(titulo, imagem)
-    cv2.waitKey(0)
-    cv2.destroyAllWindows()
+    _exibir_multiplas({titulo: imagem})
 
 
 def _limpar_e_garantir_diretorio(caminho: Path) -> Path:

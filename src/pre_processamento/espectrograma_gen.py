@@ -17,6 +17,8 @@ SR_PADRAO = 32000
 LIMITE_MIN_FREQ = 300
 LIMITE_MAX_FREQ = 6000
 
+LIMITE_DB = 120
+
 #Em segunodos
 TEMPO_PADRAO_AUDIO = 40
 
@@ -33,18 +35,19 @@ def _low_pass_filter(audio, cutoff, sr, order=5):
     return scipy.signal.filtfilt(b, a, audio)
 
 
-def criar_espectrogramas(audio: np.array):
+def gerar_espectrogramas(audio: np.array):
     """
-        Recebe o vetor de áudio e retorna 3 imagens, os exibe e salva:
+        Recebe o vetor de áudio e retorna os espectrogramas em memória:
         - Mel-Log Espectrograma;
-        - Espectrograma de Percussão;
         - Espectrograma de Harmonica;
-        - Imagem com os três espcetrogramas juntos;
+        - Espectrograma de Percussão;
+        - Matriz com os três espectrogramas juntos;
     """
 
     # Aplicar high-pass primeiro (remover ruído de baixa frequência), depois low-pass
     audio_filtrado = _high_pass_filter(audio, LIMITE_MIN_FREQ, SR_PADRAO, order=5)
     audio_filtrado = _low_pass_filter(audio, LIMITE_MAX_FREQ, SR_PADRAO, order=5)
+    audio_filtrado = audio_filtrado.astype(np.float32)
 
 
     mel_spec = librosa.feature.melspectrogram(
@@ -77,23 +80,39 @@ def criar_espectrogramas(audio: np.array):
 
     mel_spec_db = librosa.power_to_db(
         mel_spec,
-        ref=np.max
+        ref=np.max,
+        top_db=LIMITE_DB
     )
 
     harmonic_mel_spec_db = librosa.power_to_db(
         harmonic_mel_spec,
-        ref=np.max
+        ref=np.max,
+        top_db=LIMITE_DB
     )
 
     percussive_mel_spec_db = librosa.power_to_db(
         percussive_mel_spec,
-        ref=np.max
+        ref=np.max,
+        top_db=LIMITE_DB
     )
 
     matriz_espectrogramas = np.stack([mel_spec_db, harmonic_mel_spec_db, percussive_mel_spec_db], axis=-1)
 
-    helpers._exibir_e_salvar(mel_spec_db, "mel_spectrograma")
-    helpers._exibir_e_salvar(harmonic_mel_spec_db, "harmonic_mel_spec")
-    helpers._exibir_e_salvar(percussive_mel_spec_db, "percussive_mel_spec")
+    return mel_spec_db, harmonic_mel_spec_db, percussive_mel_spec_db, matriz_espectrogramas
+
+
+def criar_espectrogramas(audio: np.array, caminho_saida=SAIDA_TESTE):
+    """
+        Recebe o vetor de áudio, gera os espectrogramas, os exibe e salva:
+        - Mel-Log Espectrograma;
+        - Espectrograma de Percussão;
+        - Espectrograma de Harmonica;
+        - Imagem com os três espcetrogramas juntos;
+    """
+    mel_spec_db, harmonic_mel_spec_db, percussive_mel_spec_db, matriz_espectrogramas = gerar_espectrogramas(audio)
+
+    helpers._exibir_e_salvar(mel_spec_db, "mel_spectrograma", path=caminho_saida)
+    helpers._exibir_e_salvar(harmonic_mel_spec_db, "harmonic_mel_spec", path=caminho_saida)
+    helpers._exibir_e_salvar(percussive_mel_spec_db, "percussive_mel_spec", path=caminho_saida)
     
     return mel_spec_db, harmonic_mel_spec_db, percussive_mel_spec_db, matriz_espectrogramas

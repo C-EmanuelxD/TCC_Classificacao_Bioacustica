@@ -24,7 +24,14 @@ dataset_images/*
 !dataset_images/teste/
 dataset_images/teste/*
 !dataset_images/teste/.gitkeep
+dataset_images/ruido/
 *.csv.tmp
+
+# ============================================
+# Vetores de características extraídos (regeneráveis)
+# ============================================
+dataset_extracao/*
+!dataset_extracao/.gitkeep
 
 # ============================================
 # Áudio temporário gerado pelos testes/demos

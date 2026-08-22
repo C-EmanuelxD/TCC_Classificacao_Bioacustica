@@ -33,3 +33,7 @@ TCC (undergrad thesis) research repo: bird species identification from audio via
 - **Explique antes de codar:** descreva em tópicos o que vai implementar, depois gere o código.
 - **Código completo:** inclua todos os imports e anotações, pronto para copiar.
 - Se eu disser **"apenas código"**, forneça somente o código, sem explicações.
+
+## Insight
+- Para o **Plan**: Você está planejando para o modelo *MiMo-v2.5-free*. Otimize susas instruções para que o modelo entenda de forma mais óptima na hora de construir.
+- Para o **Build**: Você deve sempre deixar escrito em uma linha como executar o código que pedi. Sempre execute testes simples de compilação, building e run.

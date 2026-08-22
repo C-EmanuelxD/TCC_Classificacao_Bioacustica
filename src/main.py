@@ -1,46 +1,39 @@
 import sys
 import os
-import librosa
-import numpy as np
+
+sys.stdout.reconfigure(encoding='utf-8')
 
 pasta_atual = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(os.path.join(pasta_atual, "src"))
 
-import pre_processamento.espectrograma_gen as spec
-import pre_processamento.remocao_ruido_img as ruido
-import pre_processamento.helpers as helper_pre
-from dataset_path import DS_AUDIOS_TESTE
+import pre_processamento.helpers as helpers
+import extracao.extracao_lote as extracao_lote
+import extracao.normalizacao as normalizacao
+from dataset_path import PATH_SAIDA_EXTRACAO
+
+# Quantidade de labels (categorias) a processar — fácil de alterar
+N_LABELS = 5
 
 if __name__ == "__main__":
+    helpers.MODO_NAO_BLOQUEANTE = True
+
     try:
-        print("Carregando áudio teste pela biblioteca librosa")
+        labels = extracao_lote.listar_labels()[:N_LABELS]
 
-        audio_teste1 = DS_AUDIOS_TESTE.get('23158', {})['iNat1261183']
-        print(audio_teste1)
-        audio, _ = librosa.load(audio_teste1, sr=32000)
-        print(audio)
+        total_audios = sum(len(extracao_lote.listar_audios_label(label)) for label in labels)
 
-        print("Padronizando tempo...")
-        audio_padronizado = helper_pre._padronizar_tempo_audio(audio)
+        print(f"Pipeline completo — processando {len(labels)} labels (primeiras alfabéticas):")
+        for label in labels:
+            print(f"  - {label}: {len(extracao_lote.listar_audios_label(label))} áudios")
+        print(f"Total de áudios: {total_audios}")
 
-        duracao_segundos = librosa.get_duration(y=audio_padronizado, sr=32000)
-        print(f"Audio padronizado com {duracao_segundos} segundos.")
+        print("\n[1/2] Extraindo vetores de características...")
+        extracao_lote.processar_labels(labels, PATH_SAIDA_EXTRACAO)
 
-        print("Gerando e salvando espectrogramas...")
+        print("\n[2/2] Normalizando vetores (StandardScaler entre amostras)...")
+        normalizacao.ajustar_e_normalizar(PATH_SAIDA_EXTRACAO)
 
-        mel_spec, harmonica_spec, percussiva_spec, _ = spec.criar_espectrogramas(audio_padronizado)
-
-        print("Removendo ruido da imagem...")
-
-        img = ruido.remover_fundo_mediana()
-
-        ruido.aplicar_mascara_colorida_bitwise(img)
+        print("\nPipeline completo concluído. Vetores normalizados e scaler.joblib salvo.")
 
     except Exception as e:
-        raise RuntimeError(
-            f"Erro ao executar as operações (Carregamento de áudio / Padronização / Espectrograma): {e}"
-        ) from e
-
-
-
-
+        raise RuntimeError(f"Erro ao executar o pipeline (Extração / Normalização): {e}") from e

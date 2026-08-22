@@ -33,34 +33,12 @@ def remover_ruido_vertical(img_final):
 
     _, img_final = cv2.threshold(img_limpa, TRESHOLD_CORTE, 255, cv2.THRESH_TOZERO)
 
-
-    nome_janela_1 = 'Original'
-    nome_janela_4 = 'Imagem Final Limpa'
-
-    cv2.namedWindow(nome_janela_1, cv2.WINDOW_NORMAL)
-    cv2.namedWindow(nome_janela_4, cv2.WINDOW_NORMAL)
-
-    # 6.2 Definimos o tamanho desejado (Largura x Altura)
-    # Ajuste esses valores conforme necessário para a sua tela
-    largura = 800
-    altura = 600
-
-    # 6.3 Forçamos o redimensionamento de cada janela
-    cv2.resizeWindow(nome_janela_1, largura, altura)
-    cv2.resizeWindow(nome_janela_4, largura, altura)
-
-    # 6.4 Por fim, mostramos as imagens dentro dessas janelas formatadas
-    cv2.imshow(nome_janela_1, img_final)
-    cv2.imshow(nome_janela_4, img_final)
-    
-    cv2.waitKey(0)
-    cv2.destroyAllWindows()
-    cv2.destroyAllWindows()
+    helpers._exibir_multiplas({'Original': img_final, 'Imagem Final Limpa': img_final})
 
     return img_final
 
-def remover_fundo_mediana():
-    imagem_cinza = cv2.imread(f'{PATH_SAIDA}/mel_spectrograma.png', cv2.IMREAD_GRAYSCALE)
+def remover_fundo_mediana(caminho_saida=PATH_SAIDA):
+    imagem_cinza = cv2.imread(f'{caminho_saida}/mel_spectrograma.png', cv2.IMREAD_GRAYSCALE)
     if imagem_cinza is None: return None
 
     img_float = np.float32(imagem_cinza)
@@ -79,35 +57,15 @@ def remover_fundo_mediana():
 
     _, img_final = cv2.threshold(img_final, 10, 255, cv2.THRESH_TOZERO)
 
-    nome_janela_1 = 'Original'
-    nome_janela_4 = 'Imagem Final Limpa'
-
-    cv2.namedWindow(nome_janela_1, cv2.WINDOW_NORMAL)
-    cv2.namedWindow(nome_janela_4, cv2.WINDOW_NORMAL)
-
-
-    largura = 800
-    altura = 600
-
-
-    cv2.resizeWindow(nome_janela_1, largura, altura)
-    cv2.resizeWindow(nome_janela_4, largura, altura)
-
-
-    cv2.imshow(nome_janela_1, imagem_cinza)
-    cv2.imshow(nome_janela_4, img_final)
-    
-    cv2.waitKey(0)
-    cv2.destroyAllWindows()
-    cv2.destroyAllWindows()
+    helpers._exibir_multiplas({'Original': imagem_cinza, 'Imagem Final Limpa': img_final})
 
     img_final_sem_ruido = remover_ruido_vertical(img_final)
 
     return img_final_sem_ruido
 
-def aplicar_mascara_colorida_bitwise(img_final_cinza):
+def aplicar_mascara_colorida_bitwise(img_final_cinza, caminho_saida=PATH_SAIDA):
     # 1. Carrega a imagem original COLORIDA
-    img_colorida = cv2.imread(f'{PATH_SAIDA}/mel_spectrograma.png', cv2.IMREAD_COLOR)
+    img_colorida = cv2.imread(f'{caminho_saida}/mel_spectrograma.png', cv2.IMREAD_COLOR)
     if img_colorida is None: 
         print("Erro: Imagem colorida não encontrada.")
         return None
@@ -136,21 +94,10 @@ def aplicar_mascara_colorida_bitwise(img_final_cinza):
 
     img_colorida_limpa = cv2.bitwise_and(img_colorida, img_colorida, mask=mascara_binaria)
 
-    # 6. Exibição
-    cv2.namedWindow('Colorida Original', cv2.WINDOW_NORMAL)
-    cv2.namedWindow('Máscara', cv2.WINDOW_NORMAL)
-    cv2.namedWindow('Colorida Limpa', cv2.WINDOW_NORMAL)
-
-    # Ajustando tamanho para visualização
-    cv2.resizeWindow('Colorida Original', 800, 600)
-    cv2.resizeWindow('Máscara', 800, 600)
-    cv2.resizeWindow('Colorida Limpa', 800, 600)
-
-    cv2.imshow('Colorida Original', img_colorida)
-    cv2.imshow('Máscara', mascara_binaria)
-    cv2.imshow('Colorida Limpa', img_colorida_limpa)
-    
-    cv2.waitKey(0)
-    cv2.destroyAllWindows()
+    helpers._exibir_multiplas({
+        'Colorida Original': img_colorida,
+        'Máscara': mascara_binaria,
+        'Colorida Limpa': img_colorida_limpa
+    })
 
     return img_colorida_limpa
