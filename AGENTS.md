@@ -1,6 +1,6 @@
 # AGENTS.md
 
-TCC (undergrad thesis) research repo: bird species identification from audio via spectrogram images. Code, comments and docs are in Brazilian Portuguese.
+TCC (undergrad thesis) research repo: species identification from audio via spectrogram images. Code, comments and docs are in Brazilian Portuguese.
 
 ## Environment
 - Windows + PowerShell. Python venv lives at `.venv/` (use `.venv\Scripts\python.exe`).
@@ -35,6 +35,6 @@ TCC (undergrad thesis) research repo: bird species identification from audio via
 - Se eu disser **"apenas código"**, forneça somente o código, sem explicações.
 
 ## Insight
-- Para o **Plan**: Você está planejando para o modelo *MiMo-v2.5-free*. Otimize susas instruções para que o modelo entenda de forma mais óptima na hora de construir.
+- Para o **Plan**: Você está planejando para o modelo *Deepseek-v4-Flash*. Otimize susas instruções para que o modelo entenda de forma mais óptima na hora de construir.
 - Para o **Build**: Você deve sempre deixar escrito em uma linha como executar o código que pedi. Sempre execute testes simples de compilação, building e run.
 - Para qualquer informação extra leia **details.md**

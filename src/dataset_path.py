@@ -28,6 +28,8 @@ PATH_SAIDA_RUIDO_SOUNDSCAPE = r'C:\Users\Emanuel Barbosa\Documents\UEM\TCC\codig
 
 PATH_SAIDA_EXTRACAO = r'C:\Users\Emanuel Barbosa\Documents\UEM\TCC\codigo\dataset_extracao'
 
+PATH_SAIDA_AVALIACOES = r'C:\Users\Emanuel Barbosa\Documents\UEM\TCC\codigo\avaliacoes'
+
 
 def selecionar_audio_aleatorio() -> tuple:
     """

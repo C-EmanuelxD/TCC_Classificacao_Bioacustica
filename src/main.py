@@ -11,8 +11,8 @@ import extracao.extracao_lote as extracao_lote
 import extracao.normalizacao as normalizacao
 from dataset_path import PATH_SAIDA_EXTRACAO
 
-# Quantidade de labels (categorias) a processar — fácil de alterar
-N_LABELS = 5
+# Quantidade de labels (categorias) a processar
+N_LABELS = 206
 
 if __name__ == "__main__":
     helpers.MODO_NAO_BLOQUEANTE = True
