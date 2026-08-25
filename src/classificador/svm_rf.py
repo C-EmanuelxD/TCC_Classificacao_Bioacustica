@@ -17,7 +17,7 @@ from classificador import avaliacao as avaliacao_mod
 
 # ============================ PARÂMETROS ============================
 # Modo de votação do ensemble: 'soft' ou 'hard'
-VOTING = 'soft'
+VOTING = 'hard'
 
 # SVM
 SVM_KERNEL = 'rbf'
@@ -28,6 +28,7 @@ CALIB_CV = 3
 # Random Forest
 RF_N_ESTIMATORS = 200
 RF_MAX_DEPTH = None
+RF_N_JOBS = -1
 RF_RANDOM_STATE = treino_mod.RANDOM_STATE
 
 
@@ -53,6 +54,7 @@ def criar_modelo():
         n_estimators=RF_N_ESTIMATORS,
         max_depth=RF_MAX_DEPTH,
         random_state=RF_RANDOM_STATE,
+        n_jobs=RF_N_JOBS,
     )
 
     return VotingClassifier(

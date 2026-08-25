@@ -3,8 +3,11 @@ import os
 
 sys.stdout.reconfigure(encoding='utf-8')
 
-pasta_atual = os.path.dirname(os.path.abspath(__file__))
-sys.path.append(os.path.join(pasta_atual, "src"))
+# Garante que a pasta 'src' (que contém este arquivo) esteja no sys.path,
+# independentemente de como o script for invocado.
+pasta_src = os.path.dirname(os.path.abspath(__file__))
+if pasta_src not in sys.path:
+    sys.path.insert(0, pasta_src)
 
 import pre_processamento.helpers as helpers
 import extracao.extracao_lote as extracao_lote

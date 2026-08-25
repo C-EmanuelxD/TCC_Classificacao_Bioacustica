@@ -46,7 +46,12 @@ def _inicializar_torch():
     global _kernels_torch, _usa_torch
 
     if _usa_torch is None:
-        import torch
+        try:
+            import torch
+        except ImportError:
+            # torch não instalado: cai para o caminho CPU sem travar o pipeline
+            _usa_torch = False
+            return _usa_torch
 
         _usa_torch = bool(USAR_GPU and torch.cuda.is_available())
 

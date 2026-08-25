@@ -28,14 +28,14 @@ Avaliação planejada: **K-fold cross validation** com métricas de classificaç
 
 ## 3. Dados de Entrada
 
-- **Dataset de áudio** (FORA do repositório): `C:\Users\Emanuel Barbosa\Documents\UEM\TCC\dataset`
+- **Dataset de áudio** (FORA do repositório): raiz resolvida pela env var `TCC_DATASET_PATH` (fallback `~/Documents/UEM/TCC/dataset`).
   - `train_audio/`: áudios `.ogg` organizados em pastas enumeradas (ex.: `23158/`), cada pasta é uma espécie (taxon id do iNaturalist) e contém vários arquivos `iNat<id>.ogg`. **Total: 206 labels, 35.549 áudios** (média ~172 áudios/label, máx. 499).
   - `train_soundscapes/`: gravações contínuas de paisagens sonoras (ambientes naturais sem animal isolado). **Atualmente não utilizados** no fluxo principal.
   - Estrutura estilo **Kaggle BirdCLEF**.
 - **Metadados (dentro do repositório, em `dataset_caracteristicas/`)**:
   - `train.csv`: metadados por áudio — `primary_label` (= iNaturalist taxon id, usado como rótulo/classe), `secondary_labels`, `type`, coordenadas, nomes científico/comum, `filename`, etc.
   - `taxonomy.csv`, `train_soundscapes_labels.csv`, `sample_submission.csv`.
-- Os caminhos absolutos do dataset estão **hardcoded** em `src/dataset_path.py`.
+- A raiz do dataset é resolvida em `src/dataset_path.py` a partir da env var `TCC_DATASET_PATH` (fallback `~/Documents/UEM/TCC/dataset`); as pastas de saída são derivadas da raiz do repositório.
 
 ## 4. Fluxo do Pipeline (estado atual)
 
@@ -161,22 +161,23 @@ As janelas de mel/harmonic/percussive são `float32` em dB e são convertidas pa
 
 ## 11. Como executar
 
+- **Setup do ambiente (Ubuntu, headless)**: `bash setup_ubuntu.sh` — cria o venv em `.venv/`, instala as dependências e o torch (CPU por padrão). Se o dataset não estiver em `~/Documents/UEM/TCC/dataset`, exporte `TCC_DATASET_PATH` antes de rodar o pipeline.
 - **Pipeline completo** (extração de N labels + normalização, headless):
   ```
-  python src\main.py
+  python src/main.py
   ```
-  - `N_LABELS = 5` (constante no topo de `src/main.py`). As labels processadas são as primeiras em ordem alfabética de `train_audio/`.
+  - `N_LABELS = 206` (constante no topo de `src/main.py`). As labels processadas são as primeiras em ordem alfabética de `train_audio/`.
 - **Apenas extração** (sem normalizar):
   ```
-  python src\extracao\extracao_lote.py
+  python src/extracao/extracao_lote.py
   ```
 - **Apenas normalização** (fit StandardScaler sobre todos os `.npz` + reescrever):
   ```
-  python src\extracao\normalizacao.py
+  python src/extracao/normalizacao.py
   ```
 - **Conferir um `.npz`** (shape, NaN, amostras, nomes):
   ```
-  python src\verificar_caracteristicas.py [nome_do_arquivo.npz]
+  python src/verificar_caracteristicas.py [nome_do_arquivo.npz]
   ```
 
 ## 12. Bibliotecas Utilizadas
@@ -191,7 +192,7 @@ As janelas de mel/harmonic/percussive são `float32` em dB e são convertidas pa
 | **soundfile** | — | Leitura/escrita de áudio (`.wav`) | Instalada |
 | **scikit-learn** | 1.9.0 | `StandardScaler` (Z-score) | Instalada |
 | **scikit-image** | 0.26.0 | `graycomatrix`/`graycoprops` (GLCM), `local_binary_pattern` (LBP) | Instalada |
-| **torch** | 2.9.0+cu126 | Gabor na GPU (`conv2d`); futuros cenários CNN | Instalada |
+| **torch** | 2.9.0+cu126 (Windows) | Gabor na GPU (`conv2d`); futuros cenários CNN | Instalada (no Ubuntu: build CPU ou CUDA conforme `setup_ubuntu.sh`) |
 | **numba** | 0.65.1 | (presente no ambiente; sem uso ativo no fluxo atual) | Instalada |
 | **joblib** | — | Persistência do scaler | Instalada |
 
@@ -219,7 +220,7 @@ As janelas de mel/harmonic/percussive são `float32` em dB e são convertidas pa
 ## 15. Convenções Importantes
 
 - **Idioma**: código, comentários e documentação em **português do Brasil**.
-- **Execução**: rodar os scripts a partir da **raiz do repositório** (os imports `import dataset_path` e `import pre_processamento.*` só resolvem com a raiz no `sys.path`). Python venv em `.venv\Scripts\python.exe`.
+- **Execução**: rodar os scripts a partir da **raiz do repositório** (os imports `import dataset_path` e `import pre_processamento.*` só resolvem com a raiz no `sys.path`). Python venv em `.venv/bin/python` (Linux) ou `.venv\Scripts\python.exe` (Windows).
 - **Taxa de amostragem**: sempre `sr=32000`.
 - **Headless**: `main.py` define `helpers.MODO_NAO_BLOQUEANTE = True`; o pipeline atual não abre janelas.
 - **Constantes duplicadas**: `SR_PADRAO = 32000` e `TEMPO_PADRAO_AUDIO = 40` existem em `helpers.py` e `espectrograma_gen.py` — manter em sincronia ao alterar.

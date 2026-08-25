@@ -1,12 +1,28 @@
+import os
 from pathlib import Path
 import scipy
 import librosa
 import numpy as np
+import cv2
+import shutil
+
+# ============================================================================
+# Detecção de ambiente headless (servidor/SSH sem display gráfico).
+# No Linux sem DISPLAY/WAYLAND_DISPLAY, desliga janelas (cv2/plt) e usa o
+# backend 'Agg' do matplotlib. No Windows mantém o comportamento visual.
+# ============================================================================
+SEM_DISPLAY = os.name != 'nt' and not (os.environ.get('DISPLAY') or os.environ.get('WAYLAND_DISPLAY'))
+
+if SEM_DISPLAY:
+    # MPLBACKEND garante o backend 'Agg' mesmo se outro módulo importar
+    # matplotlib.pyplot antes de helpers (o env var vale a partir da importação).
+    os.environ.setdefault('MPLBACKEND', 'Agg')
+    import matplotlib
+    matplotlib.use('Agg')
+
 import matplotlib.pyplot as plt
 import random as rand
 import soundfile as sf
-import cv2
-import shutil
 
 from dataset_path import PATH_SAIDA
 
@@ -21,8 +37,9 @@ LIMITE_MAX_FREQ = 15999
 #Em segunodos
 TEMPO_PADRAO_AUDIO = 40
 
-# Quando True, o pipeline não abre/aguarda janelas (headless)
-MODO_NAO_BLOQUEANTE = False
+# Quando True, o pipeline não abre/aguarda janelas (headless).
+# Por padrão acompanha o ambiente: sem display => headless.
+MODO_NAO_BLOQUEANTE = SEM_DISPLAY
 
 def _padronizar_tempo_audio(audio: np.array) -> np.array:
 

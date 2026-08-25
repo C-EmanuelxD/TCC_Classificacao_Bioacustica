@@ -1,34 +1,48 @@
+import os
 import random
 from pathlib import Path
 
-DS_PATH = r'C:\Users\Emanuel Barbosa\Documents\UEM\TCC\dataset'
+# Raiz do repositório (pasta 'codigo', que contém 'src')
+RAIZ_REPO = Path(__file__).resolve().parents[1]
+
+# ============================================================================
+# Dataset de áudio (FORA do repositório)
+# Prioridade: variável de ambiente TCC_DATASET_PATH; senão o padrão
+# ~/Documents/UEM/TCC/dataset. Nada de caminho hardcoded por SO.
+# ============================================================================
+_RAIZ_DATASET_ENV = os.environ.get('TCC_DATASET_PATH')
+
+if _RAIZ_DATASET_ENV:
+    DS_PATH = Path(_RAIZ_DATASET_ENV).expanduser()
+else:
+    DS_PATH = Path.home() / 'Documents' / 'UEM' / 'TCC' / 'dataset'
 
 """Contém pastas enumeradas e dentro contém os áudios em .ogg"""
-DS_TRAIN_PATH = r'C:\Users\Emanuel Barbosa\Documents\UEM\TCC\dataset\train_audio'
+DS_TRAIN_PATH = DS_PATH / 'train_audio'
 
 """Contém diretamente os áudios apenas com sons naturais (sem animal)"""
-DS_TRAIN_SOUNDSCAPE_PATH = r'C:\Users\Emanuel Barbosa\Documents\UEM\TCC\dataset\train_soundscapes'
+DS_TRAIN_SOUNDSCAPE_PATH = DS_PATH / 'train_soundscapes'
 
-DS_METADATA_PATH = r'dataset_caracteristicas'
+DS_METADATA_PATH = RAIZ_REPO / 'dataset_caracteristicas'
 
 DS_AUDIOS_TESTE = {
     '23158': {
-        'iNat1303872': r"C:\Users\Emanuel Barbosa\Documents\UEM\TCC\dataset\train_audio\23158\iNat1303872.ogg",
-        'iNat1261183': r"C:\Users\Emanuel Barbosa\Documents\UEM\TCC\dataset\train_audio\23158\iNat1261183.ogg",
-        'iNat847906': r"C:\Users\Emanuel Barbosa\Documents\UEM\TCC\dataset\train_audio\23158\iNat847906.ogg"
+        'iNat1303872': DS_TRAIN_PATH / '23158' / 'iNat1303872.ogg',
+        'iNat1261183': DS_TRAIN_PATH / '23158' / 'iNat1261183.ogg',
+        'iNat847906': DS_TRAIN_PATH / '23158' / 'iNat847906.ogg'
         }
                    }
 
 
-PATH_SAIDA = r'C:\Users\Emanuel Barbosa\Documents\UEM\TCC\codigo\dataset_images\teste'
+PATH_SAIDA = RAIZ_REPO / 'dataset_images' / 'teste'
 
-PATH_SAIDA_RUIDO = r'C:\Users\Emanuel Barbosa\Documents\UEM\TCC\codigo\dataset_images\ruido\teste_ruido'
+PATH_SAIDA_RUIDO = RAIZ_REPO / 'dataset_images' / 'ruido' / 'teste_ruido'
 
-PATH_SAIDA_RUIDO_SOUNDSCAPE = r'C:\Users\Emanuel Barbosa\Documents\UEM\TCC\codigo\dataset_images\ruido\soundscape'
+PATH_SAIDA_RUIDO_SOUNDSCAPE = RAIZ_REPO / 'dataset_images' / 'ruido' / 'soundscape'
 
-PATH_SAIDA_EXTRACAO = r'C:\Users\Emanuel Barbosa\Documents\UEM\TCC\codigo\dataset_extracao'
+PATH_SAIDA_EXTRACAO = RAIZ_REPO / 'dataset_extracao'
 
-PATH_SAIDA_AVALIACOES = r'C:\Users\Emanuel Barbosa\Documents\UEM\TCC\codigo\avaliacoes'
+PATH_SAIDA_AVALIACOES = RAIZ_REPO / 'avaliacoes'
 
 
 def selecionar_audio_aleatorio() -> tuple:

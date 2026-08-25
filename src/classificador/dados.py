@@ -1,6 +1,8 @@
 from pathlib import Path
+import os
 import sys
 import numpy as np
+from concurrent.futures import ThreadPoolExecutor
 from sklearn.preprocessing import LabelEncoder
 
 CAMINHO_SRC = Path(__file__).resolve().parents[1]
@@ -13,9 +15,22 @@ from dataset_path import PATH_SAIDA_EXTRACAO
 MIN_AMOSTRAS_POR_CLASSE = 20
 
 
-def carregar_dados(diretorio=PATH_SAIDA_EXTRACAO):
+def _carregar_npz(caminho):
     """
-        Carrega os vetores de características de dataset_extracao/*.npz.
+        Lê um único .npz e retorna (vetor, rotulo, nomes).
+    """
+    with np.load(caminho, allow_pickle=True) as dados:
+        return (
+            dados['vetor'].astype(np.float32),
+            str(dados['rotulo']),
+            [str(n) for n in dados['nomes']],
+        )
+
+
+def carregar_dados(diretorio=PATH_SAIDA_EXTRACAO, max_workers=None):
+    """
+        Carrega os vetores de características de dataset_extracao/*.npz,
+        lendo os arquivos em paralelo (ThreadPoolExecutor).
 
         Retorna (X, y, nomes, encoder):
         - X: np.ndarray (N, n_features) com os vetores;
@@ -28,16 +43,15 @@ def carregar_dados(diretorio=PATH_SAIDA_EXTRACAO):
     if not arquivos:
         raise FileNotFoundError(f"Nenhum .npz encontrado em {diretorio}")
 
-    vetores = []
-    rotulos = []
-    nomes = None
+    if max_workers is None:
+        max_workers = os.cpu_count()
 
-    for arquivo in arquivos:
-        with np.load(arquivo, allow_pickle=True) as dados:
-            vetores.append(dados['vetor'].astype(np.float32))
-            rotulos.append(str(dados['rotulo']))
-            if nomes is None:
-                nomes = [str(n) for n in dados['nomes']]
+    with ThreadPoolExecutor(max_workers=max_workers) as executor:
+        resultados = list(executor.map(_carregar_npz, arquivos))
+
+    vetores = [r[0] for r in resultados]
+    rotulos = [r[1] for r in resultados]
+    nomes = resultados[0][2]
 
     X = np.array(vetores)
     encoder = LabelEncoder()

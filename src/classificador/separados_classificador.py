@@ -25,9 +25,13 @@ CALIB_CV = 3
 # Random Forest
 RF_N_ESTIMATORS = 200
 RF_MAX_DEPTH = None
+RF_N_JOBS = -1
 RF_RANDOM_STATE = treino_mod.RANDOM_STATE
 
 TOP_N_FEATURES = metricas_mod.TOP_N_FEATURES
+
+# Quais classificadores executar: 'ambos', 'svm' ou 'rf'
+CLASSIFICADORES = 'ambos'
 
 
 def criar_svm():
@@ -48,6 +52,7 @@ def criar_rf():
         n_estimators=RF_N_ESTIMATORS,
         max_depth=RF_MAX_DEPTH,
         random_state=RF_RANDOM_STATE,
+        n_jobs=RF_N_JOBS,
     )
 
 
@@ -144,8 +149,18 @@ def _imprimir_resumo(nome, metricas, acuracias):
     print(f"F1 (macro): {metricas['f1_macro']:.4f}")
 
 
-def rodar():
-    print("Classificadores separados: SVM (RBF) e Random Forest")
+def rodar(classificadores=None):
+    if classificadores is None:
+        classificadores = CLASSIFICADORES
+
+    classificadores = str(classificadores).strip().lower()
+
+    if classificadores not in ('ambos', 'svm', 'rf'):
+        raise ValueError(
+            f"Opção inválida '{classificadores}'. Use 'ambos', 'svm' ou 'rf'."
+        )
+
+    print(f"Classificadores selecionados: {classificadores}")
 
     X, y, nomes, encoder = dados_mod.carregar_dados()
     X, y, encoder = dados_mod.filtrar_classes(X, y, nomes, dados_mod.MIN_AMOSTRAS_POR_CLASSE, encoder)
@@ -155,10 +170,15 @@ def rodar():
 
     classes = [str(c) for c in encoder.classes_]
 
-    rodar_svm(X, y, classes, encoder)
-    rodar_rf(X, y, nomes, classes, encoder)
+    if classificadores in ('ambos', 'svm'):
+        rodar_svm(X, y, classes, encoder)
+
+    if classificadores in ('ambos', 'rf'):
+        rodar_rf(X, y, nomes, classes, encoder)
 
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding='utf-8')
-    rodar()
+
+    escolha = sys.argv[1] if len(sys.argv) > 1 else CLASSIFICADORES
+    rodar(escolha)
