@@ -2,6 +2,10 @@
 # Dependências diretas do pipeline (TCC — identificação de aves por espectrograma)
 # Instalação: pip install -r requirements.txt
 #
+# Versões com ">=" (mínimos): o pip resolve a mais recente compatível com o
+# Python da máquina (VPS Ubuntu pode ter 3.10/3.12). Para reproduzir as versões
+# exatas usadas no Windows, veja details.md §12.
+#
 # torch NÃO está aqui: escolha o build no seu setup_ubuntu.sh
 #   - CPU:  pip install torch --index-url https://download.pytorch.org/whl/cpu
 #   - CUDA: pip install torch --index-url https://download.pytorch.org/whl/cu126
@@ -10,12 +14,13 @@
 # opencv-python-headless: sem GUI (servidor/SSH). Para desktop com janelas,
 # troque por opencv-python.
 # ============================================================================
-numpy==2.4.6
-scipy==1.17.1
-librosa==0.11.0
-soundfile==0.14.0
-opencv-python-headless==4.13.0.92
-matplotlib==3.11.0
-scikit-learn==1.9.0
-scikit-image==0.26.0
-joblib==1.5.3
+numpy>=1.26.0
+scipy>=1.10.0
+librosa>=0.10.0
+soundfile>=0.12.1
+opencv-python-headless>=4.8.0
+matplotlib>=3.7.0
+scikit-learn>=1.3.0
+scikit-image>=0.22.0
+xgboost>=2.0
+joblib>=1.3.0

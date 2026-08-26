@@ -9,9 +9,10 @@ TCC (undergrad thesis) research repo: species identification from audio via spec
 - No tests, linter, CI, or git repo here. There is nothing to "run to verify" beyond executing the script and checking printed output / saved images.
 
 ## Data layout
-- Audio dataset (`train_audio/`, `train_soundscapes/`, `.ogg` files) is **outside the repo**. Its root is resolved in `src/dataset_path.py` from the env var `TCC_DATASET_PATH` (fallback: `~/Documents/UEM/TCC/dataset`). Never re-derive or assume these paths.
+- Audio dataset (`train_audio/`, `train_soundscapes/`, `.ogg` files) is **outside the repo**. Its root is resolved in `src/dataset_path.py` from the env var `TCC_DATASET_PATH`; fallback: `/workspace/dataset` (VPS) if it exists, else `~/Documents/UEM/TCC/dataset`. Never re-derive or assume these paths.
 - Kaggle BirdCLEF-style metadata CSVs live in `dataset_caracteristicas/` (`train.csv` keyed by `primary_label` = iNaturalist taxon id).
 - Generated spectrogram images are written to `dataset_images/` (`PATH_SAIDA` in `dataset_path.py`).
+- **Saídas de extração e avaliações ficam FORA do repositório**, no disco da VPS: `TCC_SAIDA_EXTRACAO` (padrão `/extracao`) e `TCC_SAIDA_AVALIACOES` (padrão `/avaliacoes`). Antes de rodar, o código verifica se essas pastas são graváveis (`dataset_path.verificar_dirs_saida()`); se não, para com instruções.
 
 ## Codebase structure
 - `src/` - Source code, this is where the code will be mainly writen, read or manipulated.

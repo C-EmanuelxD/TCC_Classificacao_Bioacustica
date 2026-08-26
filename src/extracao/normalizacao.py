@@ -9,6 +9,7 @@ if str(CAMINHO_SRC) not in sys.path:
     sys.path.insert(0, str(CAMINHO_SRC))
 
 from dataset_path import PATH_SAIDA_EXTRACAO
+import extracao.extrator as extrator
 
 # ============================ PARÂMETROS ============================
 NOME_SCALER = 'scaler.joblib'
@@ -56,6 +57,7 @@ def ajustar_e_normalizar(diretorio=PATH_SAIDA_EXTRACAO):
     scaler = StandardScaler()
     matriz_normalizada = scaler.fit_transform(matriz).astype(np.float32)
 
+    print(f"[Descritores] {extrator.resumo_descritores()}")
     print(f"Normalizando {len(arquivos)} vetores | shape={matriz.shape}")
 
     for arquivo, vetor_norm, extra in zip(arquivos, matriz_normalizada, metadados):

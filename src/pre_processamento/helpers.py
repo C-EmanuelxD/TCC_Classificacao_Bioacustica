@@ -37,9 +37,39 @@ LIMITE_MAX_FREQ = 15999
 #Em segunodos
 TEMPO_PADRAO_AUDIO = 40
 
+# Duração (s) do fade-in/fade-out aplicado antes do np.tile (evita artefatos de emenda)
+TAPER_SEG = 0.05
+
 # Quando True, o pipeline não abre/aguarda janelas (headless).
 # Por padrão acompanha o ambiente: sem display => headless.
 MODO_NAO_BLOQUEANTE = SEM_DISPLAY
+
+def _aplicar_taper(audio: np.array, taper_seg: float = TAPER_SEG, sr: int = SR_PADRAO) -> np.array:
+    """
+        Aplica um fade-in (início) e fade-out (fim) no áudio com cosseno elevado
+        (sin²/cos²), suavizando as bordas para que, ao repetir o áudio com
+        np.tile, as emendas fiquem contínuas (sem clique) e a amplitude do
+        miolo seja mantida.
+
+        n é limitado à metade do comprimento para evitar sobreposição dos dois
+        fades em áudios muito curtos. Preserva o dtype do áudio.
+    """
+    n = int(taper_seg * sr)
+    n = min(n, len(audio) // 2)
+
+    if n <= 0:
+        return audio.copy()
+
+    janela = np.ones(len(audio), dtype=audio.dtype)
+
+    # fade-in: 0 -> 1 (sin²)
+    janela[:n] = np.sin(np.linspace(0.0, np.pi / 2, n)) ** 2
+
+    # fade-out: 1 -> 0 (cos²)
+    janela[-n:] = np.cos(np.linspace(0.0, np.pi / 2, n)) ** 2
+
+    return audio * janela
+
 
 def _padronizar_tempo_audio(audio: np.array) -> np.array:
 
@@ -52,8 +82,11 @@ def _padronizar_tempo_audio(audio: np.array) -> np.array:
     if len(audio) >= target_samples:
         return audio[:target_samples]
 
-    repeticoes = int(np.ceil(target_samples / len(audio)))
-    return np.tile(audio, repeticoes)[:target_samples]
+    # Aplica taper antes de repetir, para suavizar as emendas do np.tile
+    audio_taper = _aplicar_taper(audio)
+
+    repeticoes = int(np.ceil(target_samples / len(audio_taper)))
+    return np.tile(audio_taper, repeticoes)[:target_samples]
 
 
 def _exibir_e_salvar(spec, title="Spectrogram", path=SAIDA_TESTE):

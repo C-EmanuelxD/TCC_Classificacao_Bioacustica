@@ -92,6 +92,8 @@ def processar_labels(labels: list, diretorio_saida=PATH_SAIDA_EXTRACAO, max_work
 
     inicio = time.time()
 
+    print(f"[Descritores] {extrator.resumo_descritores()}")
+
     with ThreadPoolExecutor(max_workers=max_workers) as executor:
         futuros = {
             executor.submit(processar_audio, caminho, nome, rotulo, diretorio_saida): (rotulo, nome)

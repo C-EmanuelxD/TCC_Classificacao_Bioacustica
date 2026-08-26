@@ -90,3 +90,12 @@ def filtrar_classes(X, y, nomes, min_amostras=MIN_AMOSTRAS_POR_CLASSE, encoder=N
     print(f"Amostras: {len(X)} -> {len(X_f)} | Classes: {len(contagem)} -> {len(classes_mantidas)}")
 
     return X_f, y_f, novo_encoder
+
+
+def resumo_vetor(nomes) -> str:
+    """
+        Texto informativo com o tamanho do vetor de características e os
+        descritores presentes nos nomes das colunas realmente carregados.
+    """
+    descritores = sorted({str(n).split('_')[1] for n in nomes})
+    return f"Vetor de características: {len(nomes)} ({' + '.join(descritores)})"

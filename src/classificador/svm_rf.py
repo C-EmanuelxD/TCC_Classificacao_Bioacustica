@@ -23,12 +23,14 @@ VOTING = 'hard'
 SVM_KERNEL = 'rbf'
 SVM_C = 1.0
 SVM_GAMMA = 'scale'
+SVM_CLASS_WEIGHT = 'balanced'   # pondera classes pelo inverso da frequência
 CALIB_CV = 3
 
 # Random Forest
 RF_N_ESTIMATORS = 200
-RF_MAX_DEPTH = None
-RF_N_JOBS = -1
+RF_MAX_DEPTH = 30        # limitado para reduzir memória (evita OOM na VPS)
+RF_MIN_SAMPLES_LEAF = 10 # cap garantido de folhas (~10x menos memória)
+RF_N_JOBS = 3            # 5 folds x 3 threads = 15 núcleos (16 na VPS)
 RF_RANDOM_STATE = treino_mod.RANDOM_STATE
 
 
@@ -42,6 +44,7 @@ def criar_modelo():
         kernel=SVM_KERNEL,
         C=SVM_C,
         gamma=SVM_GAMMA,
+        class_weight=SVM_CLASS_WEIGHT,
         random_state=treino_mod.RANDOM_STATE,
     )
 
@@ -53,6 +56,7 @@ def criar_modelo():
     rf = RandomForestClassifier(
         n_estimators=RF_N_ESTIMATORS,
         max_depth=RF_MAX_DEPTH,
+        min_samples_leaf=RF_MIN_SAMPLES_LEAF,
         random_state=RF_RANDOM_STATE,
         n_jobs=RF_N_JOBS,
     )
@@ -75,6 +79,8 @@ def rodar():
 
     if len(np.unique(y)) < 2:
         raise ValueError("Dataset insuficiente para classificação (classes < 2).")
+
+    print(f"[Descritores] {dados_mod.resumo_vetor(nomes)} | Classificador: SVM+RF (voting={VOTING})")
 
     modelo = criar_modelo()
 
@@ -100,6 +106,7 @@ def rodar():
         'svm_kernel': SVM_KERNEL,
         'svm_C': SVM_C,
         'svm_gamma': SVM_GAMMA,
+        'svm_class_weight': SVM_CLASS_WEIGHT,
         'svm_calib_cv': CALIB_CV,
         'rf_n_estimators': RF_N_ESTIMATORS,
         'rf_max_depth': RF_MAX_DEPTH,

@@ -59,7 +59,10 @@ def calcular_metricas(y_true, y_pred, classes):
 
 def importancias_rf(modelos_rf, nomes):
     """
-        Média das feature_importances_ de vários modelos RandomForest (um por fold).
+        Média das feature_importances_ de vários folds (Random Forest).
+
+        modelos_rf: lista de np.ndarray (n_features,) — um array de
+        importâncias por fold (o modelo em si não é devolvido, só o vetor).
 
         Retorna (importancias, nomes):
         - importancias: np.ndarray (n_features,) com a média;
@@ -68,7 +71,7 @@ def importancias_rf(modelos_rf, nomes):
     if not modelos_rf:
         return np.array([]), nomes
 
-    importancias = np.mean([m.feature_importances_ for m in modelos_rf], axis=0)
+    importancias = np.mean(modelos_rf, axis=0)
     return importancias, nomes
 
 
@@ -93,6 +96,12 @@ def agregar_importancia(importancias, nomes):
             descritor = 'lbp'
         elif 'gabor' in partes:
             descritor = 'gabor'
+        elif 'bsif' in partes:
+            descritor = 'bsif'
+        elif 'lpq' in partes:
+            descritor = 'lpq'
+        elif 'rlbp' in partes:
+            descritor = 'rlbp'
         else:
             descritor = 'outros'
 

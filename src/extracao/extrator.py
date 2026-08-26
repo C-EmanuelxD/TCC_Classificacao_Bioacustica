@@ -83,6 +83,17 @@ def _limites_blocos() -> list:
     ]
 
 
+def resumo_descritores() -> str:
+    """
+        Texto informativo com o tamanho do vetor de características e os
+        descritores ativos (na ordem dos blocos), ex.: "1416 (glcm + lbp + gabor)".
+    """
+    blocos = _limites_blocos()
+    tamanho = len(nomes_colunas())
+    descritores = " + ".join(nome for nome, _, _ in blocos)
+    return f"Vetor de características: {tamanho} ({descritores})"
+
+
 def extrair_vetor_de_janelas(janelas_por_tipo: dict) -> np.ndarray:
     """
         Extrai o vetor final de características a partir das janelas em memória.

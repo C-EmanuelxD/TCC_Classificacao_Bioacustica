@@ -28,14 +28,14 @@ Avaliação planejada: **K-fold cross validation** com métricas de classificaç
 
 ## 3. Dados de Entrada
 
-- **Dataset de áudio** (FORA do repositório): raiz resolvida pela env var `TCC_DATASET_PATH` (fallback `~/Documents/UEM/TCC/dataset`).
+- **Dataset de áudio** (FORA do repositório): raiz resolvida pela env var `TCC_DATASET_PATH` (fallback `/workspace/dataset` na VPS; senão `~/Documents/UEM/TCC/dataset`).
   - `train_audio/`: áudios `.ogg` organizados em pastas enumeradas (ex.: `23158/`), cada pasta é uma espécie (taxon id do iNaturalist) e contém vários arquivos `iNat<id>.ogg`. **Total: 206 labels, 35.549 áudios** (média ~172 áudios/label, máx. 499).
   - `train_soundscapes/`: gravações contínuas de paisagens sonoras (ambientes naturais sem animal isolado). **Atualmente não utilizados** no fluxo principal.
   - Estrutura estilo **Kaggle BirdCLEF**.
 - **Metadados (dentro do repositório, em `dataset_caracteristicas/`)**:
   - `train.csv`: metadados por áudio — `primary_label` (= iNaturalist taxon id, usado como rótulo/classe), `secondary_labels`, `type`, coordenadas, nomes científico/comum, `filename`, etc.
   - `taxonomy.csv`, `train_soundscapes_labels.csv`, `sample_submission.csv`.
-- A raiz do dataset é resolvida em `src/dataset_path.py` a partir da env var `TCC_DATASET_PATH` (fallback `~/Documents/UEM/TCC/dataset`); as pastas de saída são derivadas da raiz do repositório.
+- A raiz do dataset é resolvida em `src/dataset_path.py` a partir da env var `TCC_DATASET_PATH` (fallback `/workspace/dataset` na VPS); as pastas de saída são derivadas da raiz do repositório.
 
 ## 4. Fluxo do Pipeline (estado atual)
 
@@ -52,7 +52,7 @@ O pipeline atual é **em memória e headless** (sem janelas/bloqueio). O ponto d
   → [7] Agregação estatística por bloco (máx/média/desvio)
   → [8] Vetor final (1416 características)
   → [9] Normalização StandardScaler (Z-score, entre amostras)
-  → Salvar dataset_extracao/<rotulo>_<stem>.npz  +  scaler.joblib
+  → Salvar <saida>/<rotulo>_<stem>.npz  +  scaler.joblib   (saida = TCC_SAIDA_EXTRACAO, padrão /extracao)
 ```
 
 As etapas 1–5 são do pacote `pre_processamento/`; as etapas 6–9 do pacote `extracao/`.
@@ -118,6 +118,31 @@ As janelas de mel/harmonic/percussive são `float32` em dB e são convertidas pa
 ### 6.4 Vetor por janela
 - `[GLCM(60), LBP(26), Gabor(32)]` = **118 características/janela**.
 
+### 6.5 LPQ + RLBP — extração alternativa (`lpq_rlbp.py`, vetor separado)
+
+Conjunto **independente** de descritores, com **próprio vetor** (não concatenado ao
+GLCM+LBP+Gabor). **Não usa StandardScaler**: cada histograma é normalizado para
+**somar 1** (frequência relativa) por janela, antes da agregação.
+
+- **LPQ** (Ojansivu & Heikkilä, 2008) — `LPQ_M = 7`, `LPQ_RHO = 0.9`:
+  - STFT 2D sobre janela 7×7 com 4 frequências baixas **uniformes** `(a,0), (0,a), (a,a), (a,-a)`, `a = 1/M`.
+  - Base de 8 filtros (real+imag dos 4 coeficientes) **decorrelacionada** (whitening) via covariância Markov com `ρ = 0.9`.
+  - Correlaciona cada filtro, binariza o sinal (`≥ 0`), empacota em código de 8 bits → **histograma de 256 bins**.
+- **RLBP** (Robust LBP simplificado) — `RLBP_P = 24`, `RLBP_R = 3`, `RLBP_LIMIAR = 3`:
+  - Mesmos P/R do LBP atual; amostra os vizinhos no círculo (bilinear) e binariza por `(g_p − g_c ≥ T)` (ignora diferenças < T → robustez a ruído).
+  - Mapeamento **uniforme** (≤2 transições circulares) → **P + 2 = 26 bins**.
+- **Normalização**: `histograma / soma` → cada janela vira distribuição de probabilidade.
+- **Agregação**: as 5 janelas → `max/media/desvio` (reusa `agregacao.agregar`).
+- **Vetor final**: por janela `[LPQ(256), RLBP(26)] = 282`; por tipo 282×3 = **846**; 4 tipos = **3384 características** (`float32`).
+
+**GPU**: ambos os descritores são convoluções → rodam via **`torch.nn.functional.conv2d` batcheado** (as 5 janelas de um tipo de uma vez). Os kernels LPQ (8 filtros whitened 7×7) e RLBP (24 kernels 7×7 "vizinho−centro") são **pré-computados uma vez** (numpy float32) e compartilhados pelo CPU e GPU — garantindo **consistência bit a bit (CPU==GPU)**, pois o CPU usa o mesmo `torch conv2d` (fallback quando CUDA ausente). Histograma via `scatter_add_` (`torch.bincount` é CPU-only). Só se o `torch` não existir no ambiente é que se usa `scipy` (pode divergir levemente). Medido ~3 s/áudio na GTX 1050 Ti (vs ~17 s só CPU).
+
+**Execução** (limpa a pasta de extração antes — a VPS tem pouco espaço):
+```
+python src/extracao/lpq_rlbp.py
+```
+Grava `/extracao/<rotulo>_<stem>.npz` (ou onde apontar `TCC_SAIDA_EXTRACAO`) com `vetor` (3384), `nomes` (3384), `rotulo`, `audio`. Depois, rode um classificador (`separados`/`svm_rf`/`xg_rf`) — **não** rode `main.py` (que aplica StandardScaler ao vetor antigo).
+
 ## 7. Agregação e vetor final (`agregacao.py`, `extrator.py`)
 
 - Para cada tipo, monta-se a matriz **5 janelas × 118 características** e agrega-se por coluna em:
@@ -131,10 +156,10 @@ As janelas de mel/harmonic/percussive são `float32` em dB e são convertidas pa
 ## 8. Normalização (`normalizacao.py`)
 
 - `ajustar_e_normalizar(diretorio)`:
-  1. Lê **todos** os `.npz` de `dataset_extracao/` e empilha os `vetor` em uma matriz `(N, 1416)`.
+  1. Lê **todos** os `.npz` de `PATH_SAIDA_EXTRACAO` (padrão `/extracao`) e empilha os `vetor` em uma matriz `(N, 1416)`.
   2. `StandardScaler().fit_transform(...)` — **Z-score entre amostras** (por característica): `(x - média)/desvio`.
   3. Reescreve cada `.npz` com o vetor **normalizado** (substitui o bruto) — chaves `vetor`, `nomes`, `rotulo`, `audio` mantidas.
-  4. Persiste o scaler em `dataset_extracao/scaler.joblib`.
+  4. Persiste o scaler em `PATH_SAIDA_EXTRACAO/scaler.joblib`.
 - Exige **≥ 2 vetores** (senão levanta erro).
 - `carregar_scaler()` e `normalizar_vetor()` aplicam o scaler salvo a um único vetor novo.
 
@@ -151,17 +176,17 @@ As janelas de mel/harmonic/percussive são `float32` em dB e são convertidas pa
 
 ## 10. Saídas
 
-- `dataset_extracao/<rotulo>_<stem_audio>.npz` — um por áudio, com:
+- `<PATH_SAIDA_EXTRACAO>/<rotulo>_<stem_audio>.npz` — um por áudio (padrão `/extracao`), com:
   - `vetor`: `(1416,)` `float32` (normalizado após rodar a normalização).
   - `nomes`: `(1416,)` nomes das colunas.
   - `rotulo`: taxon id (string).
   - `audio`: caminho completo do `.ogg` de origem.
-- `dataset_extracao/scaler.joblib` — scaler StandardScaler persistido (média `mean_` e escala `scale_` de 1416 dimensões).
-- A pasta `dataset_extracao/` está no `.gitignore` (mantém apenas `.gitkeep`).
+- `<PATH_SAIDA_EXTRACAO>/scaler.joblib` — scaler StandardScaler persistido (média `mean_` e escala `scale_` de 1416 dimensões).
+- A pasta de saída fica **fora do repositório** (no disco da VPS): `TCC_SAIDA_EXTRACAO` (padrão `/extracao`). As avaliações ficam em `TCC_SAIDA_AVALIACOES` (padrão `/avaliacoes`).
 
 ## 11. Como executar
 
-- **Setup do ambiente (Ubuntu, headless)**: `bash setup_ubuntu.sh` — cria o venv em `.venv/`, instala as dependências e o torch (CPU por padrão). Se o dataset não estiver em `~/Documents/UEM/TCC/dataset`, exporte `TCC_DATASET_PATH` antes de rodar o pipeline.
+- **Setup do ambiente (Ubuntu, headless)**: `bash setup_ubuntu.sh` — cria o venv em `.venv/`, instala as dependências e o torch (CPU por padrão). O dataset é procurado em `/workspace/dataset` (VPS) ou via `TCC_DATASET_PATH`.
 - **Pipeline completo** (extração de N labels + normalização, headless):
   ```
   python src/main.py
@@ -199,11 +224,12 @@ As janelas de mel/harmonic/percussive são `float32` em dB e são convertidas pa
 ## 13. Estrutura do Repositório (relevante)
 
 - `src/main.py` — **ponto de entrada do pipeline atual** (N labels → extração → normalização, headless).
-- `src/dataset_path.py` — caminhos absolutos (dataset, metadados, `PATH_SAIDA_EXTRACAO`).
+- `src/dataset_path.py` — caminhos (dataset, metadados, saídas). Saídas fora do repo via env vars `TCC_SAIDA_EXTRACAO`/`TCC_SAIDA_AVALIACOES` (padrões `/extracao` e `/avaliacoes`).
 - `src/pre_processamento/` — pré-processamento (carregamento, filtros, espectrogramas, janelas, máscara):
   - `helpers.py`, `espectrograma_gen.py`, `segmentacao.py`, `remocao_ruido_img.py` (legado), `limpeza_janelas.py` (legado), `pipeline_lote.py` (batch de soundscapes — **fora do fluxo atual**), `pre_proc.md`.
 - `src/extracao/` — extração e normalização:
   - `glcm.py`, `lbp.py`, `gabor.py`, `agregacao.py`, `extrator.py`, `extracao_lote.py`, `normalizacao.py`, `__init__.py`.
+  - `bsif.py` (com `filtros_bsif/`) — **mantido no repo, porém fora do fluxo atual** (reativável).
 - `src/verificar_caracteristicas.py` — leitor de um `.npz` de características.
 - `src/teste_gpu.py` — benchmark da GPU (torch CUDA).
 - `src/teste_matriz_espectrogramas.py` — exibe a matriz 3 canais dos espectrogramas.
