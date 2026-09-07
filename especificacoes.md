@@ -66,7 +66,7 @@ Conclusões:
 ## 7. Disco
 - `train_audio`: **10 GB** (`.ogg`).
 - `train_soundscapes`: **5 GB**.
-- `PATH_SAIDA_EXTRACAO` (`/extracao`, fora do repo): ~**434 MB** de `.npz` (vetores de 1416 features).
+- `PATH_SAIDA_EXTRACAO` (`dataset_extracao/`, dentro do repo): ~**434 MB** de `.npz` (vetores de 1416 features).
 - Recomendação: **≥ 50 GB SSD** (100 GB para folga + futuros datasets).
 
 ## 8. Recomendação de VPS (resumo)
@@ -74,4 +74,4 @@ Conclusões:
 - **RAM**: **32 GB** (ideal) ou 16 GB se limitar os folds paralelos.
 - **GPU**: opcional no cenário clássico; para CNN futuro, NVIDIA com **≥ 8 GB VRAM**, CUDA 12.x.
 - **Disco**: 50–100 GB SSD.
-- **Observação**: o projeto roda no **Linux (Ubuntu, headless)** via `setup_ubuntu.sh`; também funciona no Windows (caminhos via env var `TCC_DATASET_PATH` em `dataset_path.py`; fallback `/workspace/dataset` na VPS).
+- **Observação**: o projeto roda no **Linux (Ubuntu, headless)** via `setup_ubuntu.sh`; também funciona no Windows (caminhos via env var `TCC_DATASET_PATH` em `dataset_path.py`; fallback `~/dataset`).

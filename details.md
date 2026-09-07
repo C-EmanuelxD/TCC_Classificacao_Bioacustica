@@ -24,22 +24,22 @@ O trabalho planeja comparar **três cenários de classificação**, variando té
 
 Avaliação planejada: **K-fold cross validation** com métricas de classificação.
 
-> **Status atual**: a extração manual de características (cenário 1) está **implementada** (GLCM + LBP + Gabor → vetor de 1416 características, com normalização StandardScaler). Os cenários 2 e 3 ainda não são executáveis.
+> **Status atual**: o cenário 1 está **implementado** — extração de imagens (GLCM+LBP+Gabor → 1416 features; LPQ+RLBP → 3384 features por espectrograma) e de áudio (MFCC+ZCR+RMS+F0+contraste → 150 features). Classificadores: SVM(RBF), RF, SVM+RF, XGBoost+RF, SVM chi² por visão, e híbrido multimodal SVM chi² + XGBoost. Os cenários 2 e 3 (CNN) ainda não são executáveis.
 
 ## 3. Dados de Entrada
 
-- **Dataset de áudio** (FORA do repositório): raiz resolvida pela env var `TCC_DATASET_PATH` (fallback `/workspace/dataset` na VPS; senão `~/Documents/UEM/TCC/dataset`).
+- **Dataset de áudio** (FORA do repositório): raiz resolvida pela env var `TCC_DATASET_PATH` (fallback `~/dataset`; senão `/workspace/dataset` na VPS).
   - `train_audio/`: áudios `.ogg` organizados em pastas enumeradas (ex.: `23158/`), cada pasta é uma espécie (taxon id do iNaturalist) e contém vários arquivos `iNat<id>.ogg`. **Total: 206 labels, 35.549 áudios** (média ~172 áudios/label, máx. 499).
   - `train_soundscapes/`: gravações contínuas de paisagens sonoras (ambientes naturais sem animal isolado). **Atualmente não utilizados** no fluxo principal.
   - Estrutura estilo **Kaggle BirdCLEF**.
 - **Metadados (dentro do repositório, em `dataset_caracteristicas/`)**:
   - `train.csv`: metadados por áudio — `primary_label` (= iNaturalist taxon id, usado como rótulo/classe), `secondary_labels`, `type`, coordenadas, nomes científico/comum, `filename`, etc.
   - `taxonomy.csv`, `train_soundscapes_labels.csv`, `sample_submission.csv`.
-- A raiz do dataset é resolvida em `src/dataset_path.py` a partir da env var `TCC_DATASET_PATH` (fallback `/workspace/dataset` na VPS); as pastas de saída são derivadas da raiz do repositório.
+- A raiz do dataset é resolvida em `src/dataset_path.py` a partir da env var `TCC_DATASET_PATH` (fallback `~/dataset`); as pastas de saída ficam dentro do repositório.
 
 ## 4. Fluxo do Pipeline (estado atual)
 
-O pipeline atual é **em memória e headless** (sem janelas/bloqueio). O ponto de entrada é `src/main.py`, que processa as `N_LABELS` primeiras labels (alfabéticas) de `train_audio`, extrai o vetor de cada áudio e, ao final, normaliza tudo.
+O pipeline atual é **em memória e headless** (sem janelas/bloqueio). O ponto de entrada é `src/main.py`, que processa as `N_LABELS` primeiras labels (alfabéticas) de `train_audio` e salva os vetores brutos (sem normalização).
 
 ```
 Áudio .ogg
@@ -50,12 +50,11 @@ O pipeline atual é **em memória e headless** (sem janelas/bloqueio). O ponto d
   → [5] Máscara binária + recorte das janelas da máscara
   → [6] Extração por janela: GLCM + LBP + Gabor
   → [7] Agregação estatística por bloco (máx/média/desvio)
-  → [8] Vetor final (1416 características)
-  → [9] Normalização StandardScaler (Z-score, entre amostras)
-  → Salvar <saida>/<rotulo>_<stem>.npz  +  scaler.joblib   (saida = TCC_SAIDA_EXTRACAO, padrão /extracao)
+  → [8] Vetor final (1416 características, bruto, sem normalização)
+  → Salvar <saida>/<rotulo>_<stem>.npz   (saida = TCC_SAIDA_EXTRACAO, padrão dataset_extracao/)
 ```
 
-As etapas 1–5 são do pacote `pre_processamento/`; as etapas 6–9 do pacote `extracao/`.
+As etapas 1–5 são do pacote `pre_processamento/`; as etapas 6–8 do pacote `extracao/`. A normalização (StandardScaler) **não é mais aplicada na extração** — ela é feita por fold no cross-validation (`treino.py`, constante `APLICAR_SCALER`).
 
 ## 5. Etapas do pré-processamento (parâmetros)
 
@@ -85,15 +84,16 @@ As etapas 1–5 são do pacote `pre_processamento/`; as etapas 6–9 do pacote `
 - `segmentar_janelas_np(matriz_espectrogramas)` recorta as 5 janelas de **cada canal** (mel, harmonic, percussive) + a composição 3-canais (`composicao`). Retorna `(janelas_por_tipo, colunas)`.
 - O recorte é **fatiamento cru** do espectrograma (sem máscara aplicada aos espectrogramas).
 
-### 5.5 Máscara binária (`segmentacao.py`)
+### 5.5 Máscara binária / ROI (`segmentacao.py`)
 - `_gerar_mascara_binaria(mel_db)`:
   1. Normaliza o `mel_db` (dB) para `uint8` [0,255] via min-max (`_normalizar_para_uint8`).
   2. `helpers._criar_mascara_binaria(img_uint8, LIMIAR_MASCARA=10)`: subtração de fundo por **mediana** ao longo da frequência (por linha) e ao longo do tempo (por coluna), clampa a 0, `cv2.threshold` (THRESH_TOZERO com limiar) e depois THRESH_BINARY → máscara binária estrita (0/255).
 - `recortar_mascara(mascara)` recorta as **5 janelas da máscara** (mesmas colunas das janelas).
+- **Modo ROI** (`TIPO_MASCARA = 'ROI'`, `NOME_TIPO_MASCARA = 'roi'`): quando ativado, o 4º tipo não é a máscara binária, mas sim o **mel em escala de cinza mascarado pela ROI** (`_aplicar_mascara_colorida`). O fundo é zerado (0) e o restante mantém o valor original (0–255 após uint8). A máscara binária continua sendo usada internamente para gerar essa composição, mas é apenas um estágio intermediário.
 
 ## 6. Extração de características (`src/extracao/`)
 
-A extração é aplicada sobre as janelas **em tons de cinza (uint8)** de 4 tipos: `TIPOS = ['mel', 'harmonic', 'percussive', 'mascara']`. A composição (3 canais) **não** é usada na extração por enquanto.
+A extração é aplicada sobre as janelas **em tons de cinza (uint8)** de 4 tipos: `TIPOS = ['mel', 'harmonic', 'percussive', NOME_TIPO_MASCARA]` (atualmente `NOME_TIPO_MASCARA = 'roi'`). A composição (3 canais) **não** é usada na extração por enquanto.
 
 As janelas de mel/harmonic/percussive são `float32` em dB e são convertidas para `uint8` com **faixa fixa**: `DB_MIN = -120.0`, `DB_MAX = 0.0` → `(x - DB_MIN)/(DB_MAX - DB_MIN) * 255`, com `clip` [0,255]. A máscara já é `uint8`.
 
@@ -153,15 +153,15 @@ Grava `/extracao/<rotulo>_<stem>.npz` (ou onde apontar `TCC_SAIDA_EXTRACAO`) com
   - Ex.: `mel_glcm_contrast_d1_a0_maximo`, `mel_glcm_contrast_d1_a45_maximo`, ..., `mel_glcm_contrast_d1_a0_media`, ...
   - `nomes_colunas()` gera os 1416 nomes nessa ordem (casado com a ordem do vetor).
 
-## 8. Normalização (`normalizacao.py`)
+## 8. Normalização (`normalizacao.py`) — ⚠️ LEGADO
+
+> **Este módulo não é mais chamado pelo pipeline.** A normalização StandardScaler agora é aplicada **por fold** no cross-validation (`treino.py`, constante `APLICAR_SCALER`). O módulo abaixo é mantido apenas para referência.
 
 - `ajustar_e_normalizar(diretorio)`:
-  1. Lê **todos** os `.npz` de `PATH_SAIDA_EXTRACAO` (padrão `/extracao`) e empilha os `vetor` em uma matriz `(N, 1416)`.
+  1. Lê **todos** os `.npz` de `PATH_SAIDA_EXTRACAO` e empilha os `vetor` em uma matriz `(N, 1416)`.
   2. `StandardScaler().fit_transform(...)` — **Z-score entre amostras** (por característica): `(x - média)/desvio`.
-  3. Reescreve cada `.npz` com o vetor **normalizado** (substitui o bruto) — chaves `vetor`, `nomes`, `rotulo`, `audio` mantidas.
+  3. Reescreve cada `.npz` com o vetor **normalizado** (substitui o bruto).
   4. Persiste o scaler em `PATH_SAIDA_EXTRACAO/scaler.joblib`.
-- Exige **≥ 2 vetores** (senão levanta erro).
-- `carregar_scaler()` e `normalizar_vetor()` aplicam o scaler salvo a um único vetor novo.
 
 ## 9. Aceleração (multithreading + GPU)
 
@@ -174,36 +174,128 @@ Grava `/extracao/<rotulo>_<stem>.npz` (ou onde apontar `TCC_SAIDA_EXTRACAO`) com
 - GPU: **NVIDIA GeForce GTX 1050 Ti** (Pascal, compute capability 6.1, 4 GB), driver 582.66.
 - PyTorch build **CUDA 12.6** (obrigatório: builds CUDA 12.8+/13.0 removem suporte a Pascal/Maxwell).
 
+## 9. Extração de áudio — Visão 5 (`src/audio_carac/`)
+
+### 9.1 Características extraídas (150 features)
+
+| Grupo | Qtd | Detalhe |
+|---|---|---|
+| MFCC | 13×3 = 39 | 13 coeficientes, max/média/desvio |
+| Delta MFCC | 13×3 = 39 | 1ª derivada |
+| Deltadelta MFCC | 13×3 = 39 | 2ª derivada |
+| Centroide espectral | 1×3 = 3 | max/média/desvio |
+| Zero-crossing rate | 1×3 = 3 | max/média/desvio |
+| RMS energy | 1×3 = 3 | max/média/desvio |
+| F0 (pyin) | 1×3 = 3 | frequência fundamental (ignora NaN → 0) |
+| Contraste espectral | 7×3 = 21 | 6 bandas + sub-banda, max/média/desvio |
+| **Total** | **150** | |
+
+### 9.2 Parâmetros de extração
+
+- `SR_PADRAO = 32000` (librosa.load).
+- Sem padronização temporal — usa a duração natural do áudio (sem `TEMPO_PADRAO_AUDIO`).
+- `N_FFT = 2048`, `HOP_LENGTH = 512`.
+- **Dynamic n_fft**: `n_fft_ajustado = min(N_FFT, 2 ** int(np.floor(np.log2(len(audio)))))` — ajusta automaticamente para áudios curtos (elimina warning "n_fft too large").
+- `PYIN_HOP_LENGTH = 1024` (hop próprio do pyin, maior que HOP_LENGTH → mais rápido).
+- `pyin(frame_length=n_fft_ajustado, hop_length=min(PYIN_HOP_LENGTH, n_fft_ajustado))`.
+- `N_MFCC = 13`, `N_BANDAS_CONTRASTE = 6`.
+- `F0_FMIN = 250`, `F0_FMAX = 10000`.
+
+### 9.3 Implementações
+
+| Script | Executor | `MAX_WORKERS` | Observação |
+|---|---|---|---|
+| `extracao_audio.py` | ThreadPoolExecutor | 14 | Legado; pyin GIL-bound → não paraleliza bem |
+| `todacpu_extracao_audio.py` | ProcessPoolExecutor | 16 (fixo) | Recomendado na VPS |
+
+- `todacpu_extracao_audio.py` bloqueia BLAS 1 thread por processo (`OMP_NUM_THREADS=1` etc.) no início do módulo.
+- Saída: `extracao_carac_audio/<label>/<stem>.npz` (`PATH_SAIDA_EXTRACAO_AUDIO`), mesmas chaves do image (.npz).
+- **Tempo estimado na VPS**: ~0.65 s/s de áudio com pyin → ~15–18 h para 35.549 áudios (338 h).
+
+## 9.5 Classificação (`src/classificador/`)
+
+### Classificadores disponíveis
+
+| Script | Descrição | Dataset lido | Scaler |
+|---|---|---|---|
+| `separados_classificador.py` | SVM(RBF) e/ou RF isoladamente | `dataset_extracao/` | `APLICAR_SCALER=True` (default) |
+| `svm_rf.py` | VotingClassifier (SVM+RF) | `dataset_extracao/` | `APLICAR_SCALER=True` |
+| `xg_rf.py` | VotingClassifier (XGBoost GPU + RF) | `dataset_extracao/` | `APLICAR_SCALER=True` |
+| `svm_chi2.py` | SVM chi² por visão + soft voting | `dataset_extracao/` (LPQ+RLBP) | `APLICAR_SCALER=False` (override) |
+| `svm_chi2_audio.py` | Híbrido: imagem (SVM chi²) + áudio (XGBoost) | `dataset_extracao/` + `extracao_carac_audio/` | False (imagem) / True (áudio) |
+
+### svm_chi2.py — SVM chi² por espectrograma
+
+- `AdditiveChi2Sampler(sample_steps=2)` → dim de saída: `n_features × (2×sample_steps + 1)` (846 → 4230 por tipo).
+- `LinearSVC(C=SVM_C=1.0)` + `CalibratedClassifierCV(cv=CALIB_CV=3)`.
+- ThreadPoolExecutor(N_THREADS_SVM=4): treina 4 visões em paralelo.
+- Soft voting (média das probabilidades calibradas).
+
+### svm_chi2_audio.py — Híbrido multimodal
+
+- Imagem: 4 × SVM chi² (LPQ+RLBP, `svm_chi2.SVMChi2PorEspectrograma`) → soft voting intermediário → probabilidade 4 classes.
+- Áudio: `XGBBalanceado` (xg_rf, n_estimators=200, GPU) → probabilidade 1 classe.
+- **Soft voting final**: `P = PESO_IMAGEM × P_img + PESO_AUDIO × P_audio` (padrão 0.5/0.5).
+- **Folds em paralelo** via `joblib.Parallel` (backend `loky`, `N_JOBS_FOLDS=5`). Dentro de cada fold: **SVM chi² primeiro (CPU, 4 threads), depois XGBoost (GPU)** — sequencial, sem `ThreadPoolExecutor` aninhado.
+- **Device fork-safe**: `_detectar_device()` é chamado **dentro de cada worker** (não no pai), evitando CUDA-before-fork.
+- **Instrumentação**: loga `t_svm`, `t_xgb` por fold e `t_carga` no carregamento.
+- `gc.collect()` por fold para liberar VRAM.
+
+### Subsampling (`dados.py`)
+
+- `MIN_AMOSTRAS_POR_CLASSE = 20` — filtra classes com menos de 20 áudios.
+- `N_LABELS_TREINO = None` — se int, subsample N labels aleatórias.
+- `SUBSAMPLE_SEED = 42` — reprodutibilidade.
+
 ## 10. Saídas
 
-- `<PATH_SAIDA_EXTRACAO>/<rotulo>_<stem_audio>.npz` — um por áudio (padrão `/extracao`), com:
-  - `vetor`: `(1416,)` `float32` (normalizado após rodar a normalização).
+- `<PATH_SAIDA_EXTRACAO>/<rotulo>_<stem_audio>.npz` — um por áudio (padrão `dataset_extracao/`), com:
+  - `vetor`: `(1416,)` `float32` (bruto, sem normalização — o scaler é aplicado por fold no CV).
   - `nomes`: `(1416,)` nomes das colunas.
   - `rotulo`: taxon id (string).
   - `audio`: caminho completo do `.ogg` de origem.
 - `<PATH_SAIDA_EXTRACAO>/scaler.joblib` — scaler StandardScaler persistido (média `mean_` e escala `scale_` de 1416 dimensões).
-- A pasta de saída fica **fora do repositório** (no disco da VPS): `TCC_SAIDA_EXTRACAO` (padrão `/extracao`). As avaliações ficam em `TCC_SAIDA_AVALIACOES` (padrão `/avaliacoes`).
+- A pasta de saída fica **dentro do repositório**: `TCC_SAIDA_EXTRACAO` (padrão `dataset_extracao/`). As avaliações ficam em `TCC_SAIDA_AVALIACOES` (padrão `avaliacoes/`).
 
 ## 11. Como executar
 
-- **Setup do ambiente (Ubuntu, headless)**: `bash setup_ubuntu.sh` — cria o venv em `.venv/`, instala as dependências e o torch (CPU por padrão). O dataset é procurado em `/workspace/dataset` (VPS) ou via `TCC_DATASET_PATH`.
-- **Pipeline completo** (extração de N labels + normalização, headless):
-  ```
-  python src/main.py
-  ```
-  - `N_LABELS = 206` (constante no topo de `src/main.py`). As labels processadas são as primeiras em ordem alfabética de `train_audio/`.
-- **Apenas extração** (sem normalizar):
-  ```
-  python src/extracao/extracao_lote.py
-  ```
-- **Apenas normalização** (fit StandardScaler sobre todos os `.npz` + reescrever):
-  ```
-  python src/extracao/normalizacao.py
-  ```
-- **Conferir um `.npz`** (shape, NaN, amostras, nomes):
-  ```
-  python src/verificar_caracteristicas.py [nome_do_arquivo.npz]
-  ```
+### Setup
+
+```bash
+bash setup_ubuntu.sh   # Ubuntu headless: venv + deps + torch (CPU por padrão)
+```
+
+### Extração (gera .npz)
+
+| Comando | Descrição | Saída |
+|---|---|---|
+| `python src/main.py` | GLCM+LBP+Gabor (1416, bruto) | `dataset_extracao/` |
+| `python src/extracao/lpq_rlbp.py` | LPQ+RLBP (3384, sem scaler) — **limpa** dataset_extracao/ antes | `dataset_extracao/` |
+| `python src/audio_carac/todacpu_extracao_audio.py` | Áudio (150), ProcessPoolExecutor 16 procs | `extracao_carac_audio/` |
+| `python src/audio_carac/extracao_audio.py` | Áudio (150), ThreadPoolExecutor (legado) | `extracao_carac_audio/` |
+
+### Classificação (lê os .npz)
+
+| Comando | Descrição | Depende de |
+|---|---|---|
+| `python src/classificador/separados_classificador.py [ambos\|svm\|rf]` | SVM e/ou RF isolados | `lpq_rlbp.py` ou `main.py` |
+| `python src/classificador/svm_rf.py` | VotingClassifier SVM+RF | `lpq_rlbp.py` ou `main.py` |
+| `python src/classificador/xg_rf.py` | VotingClassifier XGBoost(GPU)+RF | `lpq_rlbp.py` ou `main.py` |
+| `python src/classificador/svm_chi2.py` | SVM chi² por visão + soft voting | `lpq_rlbp.py` (LPQ+RLBP) |
+| `python src/classificador/svm_chi2_audio.py` | Híbrido: imagem (SVM chi²) + áudio (XGBoost) | `lpq_rlbp.py` + `todacpu_extracao_audio.py` |
+
+### Conferência
+
+```bash
+python src/verificar_caracteristicas.py [nome_do_arquivo.npz]  # checa shape, NaN, nomes
+```
+
+### Dependências entre pipelines
+
+- `svm_chi2.py` e `svm_chi2_audio.py` leem **LPQ+RLBP** → exigem `lpq_rlbp.py` rodado antes (que limpa `dataset_extracao/`).
+- `svm_chi2_audio.py` exige **também** `todacpu_extracao_audio.py` completo (áudio em `extracao_carac_audio/`).
+- `separados`/`svm_rf`/`xg_rf` leem `dataset_extracao/` (contém LPQ+RLBP após `lpq_rlbp.py`, ou GLCM+LBP+Gabor após `main.py`).
+- `svm_chi2.py`/`svm_chi2_audio.py` usam `APLICAR_SCALER=False`; os demais usam o default `True` (scaler por fold no CV).
 
 ## 12. Bibliotecas Utilizadas
 
@@ -218,22 +310,29 @@ Grava `/extracao/<rotulo>_<stem>.npz` (ou onde apontar `TCC_SAIDA_EXTRACAO`) com
 | **scikit-learn** | 1.9.0 | `StandardScaler` (Z-score) | Instalada |
 | **scikit-image** | 0.26.0 | `graycomatrix`/`graycoprops` (GLCM), `local_binary_pattern` (LBP) | Instalada |
 | **torch** | 2.9.0+cu126 (Windows) | Gabor na GPU (`conv2d`); futuros cenários CNN | Instalada (no Ubuntu: build CPU ou CUDA conforme `setup_ubuntu.sh`) |
+| **xgboost** | — | Classificador (XGBoost GPU, `tree_method='hist'`) | Instalada |
 | **numba** | 0.65.1 | (presente no ambiente; sem uso ativo no fluxo atual) | Instalada |
 | **joblib** | — | Persistência do scaler | Instalada |
 
 ## 13. Estrutura do Repositório (relevante)
 
-- `src/main.py` — **ponto de entrada do pipeline atual** (N labels → extração → normalização, headless).
-- `src/dataset_path.py` — caminhos (dataset, metadados, saídas). Saídas fora do repo via env vars `TCC_SAIDA_EXTRACAO`/`TCC_SAIDA_AVALIACOES` (padrões `/extracao` e `/avaliacoes`).
-- `src/pre_processamento/` — pré-processamento (carregamento, filtros, espectrogramas, janelas, máscara):
-  - `helpers.py`, `espectrograma_gen.py`, `segmentacao.py`, `remocao_ruido_img.py` (legado), `limpeza_janelas.py` (legado), `pipeline_lote.py` (batch de soundscapes — **fora do fluxo atual**), `pre_proc.md`.
-- `src/extracao/` — extração e normalização:
-  - `glcm.py`, `lbp.py`, `gabor.py`, `agregacao.py`, `extrator.py`, `extracao_lote.py`, `normalizacao.py`, `__init__.py`.
+- `src/main.py` — **ponto de entrada** para extração GLCM+LBP+Gabor (1416, bruto, sem normalização).
+- `src/dataset_path.py` — caminhos (dataset, metadados, saídas). Saídas dentro do repo via env vars `TCC_SAIDA_EXTRACAO`/`TCC_SAIDA_AVALIACOES`/`TCC_SAIDA_EXTRACAO_AUDIO` (padrões `dataset_extracao/`, `avaliacoes/`, `extracao_carac_audio/`).
+- `src/pre_processamento/` — pré-processamento (carregamento, filtros, espectrogramas, janelas, ROI):
+  - `helpers.py`, `espectrograma_gen.py`, `segmentacao.py` (ROI), `remocao_ruido_img.py` (legado), `limpeza_janelas.py` (legado), `pre_proc.md`.
+- `src/extracao/` — extração de imagens:
+  - `glcm.py`, `lbp.py`, `gabor.py`, `agregacao.py`, `extrator.py`, `extracao_lote.py`, `lpq_rlbp.py`, `normalizacao.py` (**legado** — não chamado pelo pipeline).
   - `bsif.py` (com `filtros_bsif/`) — **mantido no repo, porém fora do fluxo atual** (reativável).
+- `src/audio_carac/` — extração de características de áudio (150 features):
+  - `extracao_audio.py` (ThreadPoolExecutor, legado).
+  - `todacpu_extracao_audio.py` (ProcessPoolExecutor, recomendado na VPS).
+- `src/classificador/` — classificadores:
+  - `separados_classificador.py` (SVM/RF isolados), `svm_rf.py` (Voting SVM+RF), `xg_rf.py` (XGBoost+RF).
+  - `svm_chi2.py` (SVM chi² por visão), `svm_chi2_audio.py` (híbrido multimodal).
+  - `dados.py` (carregamento, filtering, subsampling), `treino.py` (CV), `avaliacao.py`, `metricas.py`.
 - `src/verificar_caracteristicas.py` — leitor de um `.npz` de características.
-- `src/teste_gpu.py` — benchmark da GPU (torch CUDA).
-- `src/teste_matriz_espectrogramas.py` — exibe a matriz 3 canais dos espectrogramas.
-- `dataset_extracao/` — saída dos vetores de características (`*.npz`) + `scaler.joblib` (ignorada no git, exceto `.gitkeep`).
+- `dataset_extracao/` — saída dos vetores de imagem (`*.npz`).
+- `extracao_carac_audio/` — saída dos vetores de áudio (`*.npz`).
 - `backup_code/pre_processamento_v1/` — versão arquivada do pipeline (somente leitura).
 
 ## 14. Status dos módulos legados

@@ -50,7 +50,7 @@ def criar_pasta_avaliacao(raiz=PATH_SAIDA_AVALIACOES) -> Path:
         raiz.mkdir(parents=True, exist_ok=True)
     except Exception as e:
         print(f"[ERRO] Não é possível criar/gravar na pasta de avaliações {raiz}: {e}")
-        print("       Crie com: sudo mkdir -p /avaliacoes && sudo chown -R $USER /avaliacoes")
+        print("       Verifique a variável de ambiente TCC_SAIDA_AVALIACOES.")
         sys.exit(1)
 
     numero = _proximo_numero(raiz)

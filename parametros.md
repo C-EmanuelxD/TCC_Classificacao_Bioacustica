@@ -41,7 +41,8 @@ Documento de referência com **todos** os parâmetros ajustáveis do pipeline
 |---|---|---|---|
 | `N_JANELAS` | 5 | 🔴 | Nº de janelas fixas. Não muda a contagem de features, mas muda o conteúdo agregado. |
 | `FRACAO_JANELA` | 1/3 | 🔴 | Largura de cada janela (contexto temporal). |
-| `LIMIAR_MASCARA` | 10 | 🔴 | Sensibilidade da máscara binária → muda as janelas `mascara`. |
+| `LIMIAR_MASCARA` | 10 | 🔴 | Sensibilidade da máscara binária → muda as janelas `mascara`/`roi`. |
+| `TIPO_MASCARA` | 'ROI' | 🔴 | `'ROI'` → 4º tipo = ROI (mel mascarado em cinza). Outro valor → máscara binária. |
 | `MOSTRAR_IMAGEM` / `SALVAR_JANELAS` / `NOME_BASE_JANELA` | — | 🟢 | Só exibição/IO (demo). |
 
 ### Módulos legados (não usados no fluxo atual)
@@ -102,7 +103,7 @@ Documento de referência com **todos** os parâmetros ajustáveis do pipeline
 | Parâmetro | Valor | Impacto | O que muda |
 |---|---|---|---|
 | `ESTATISTICAS` | [maximo, media, desvio] | 🔴 | Add/remove → dimensionalidade × n_estat. |
-| `TIPOS` | [mel, harmonic, percussive, mascara] | 🔴 | Add/remove → dimensionalidade × n_tipos. |
+| `TIPOS` | [mel, harmonic, percussive, NOME_TIPO_MASCARA] | 🔴 | Add/remove → dimensionalidade × n_tipos. Atualmente `NOME_TIPO_MASCARA='roi'` (ROI em cinza). |
 | `DB_MIN` / `DB_MAX` | -120 / 0 | 🔴 | Faixa fixa dB→uint8. **Deve casar com `LIMITE_DB = 120`.** |
 
 ### `src/extracao/lpq_rlbp.py` — vetor alternativo (LPQ + RLBP)
@@ -131,7 +132,7 @@ Documento de referência com **todos** os parâmetros ajustáveis do pipeline
 |---|---|---|---|---|
 | `main.py` | `N_LABELS` | 206 | 🟢 | Escopo do pipeline (quantas labels processar). |
 | `extracao_lote.py` | `N_LABELS` | 5 | 🟢 | Escopo standalone (≠ do `main.py`). |
-| `extracao_lote.py` | `MAX_WORKERS` | `os.cpu_count()` | 🟢 | Threads (performance/memória). |
+| `extracao_lote.py` | `MAX_WORKERS` | `os.cpu_count()` | 🟢 | Threads para extração de imagens (performance/memória). Não confundir com `MAX_WORKERS=16` na extração de áudio. |
 | `normalizacao.py` | `NOME_SCALER` | 'scaler.joblib' | 🟢 | Só nome do arquivo do scaler. |
 
 ---
@@ -143,6 +144,8 @@ Documento de referência com **todos** os parâmetros ajustáveis do pipeline
 | Arquivo | Parâmetro | Valor | Impacto | O que muda |
 |---|---|---|---|---|
 | `dados.py` | `MIN_AMOSTRAS_POR_CLASSE` | 20 | 🟡 | Filtra classes raras → muda nº de classes/amostras (sem re-extrair features). |
+| `dados.py` | `N_LABELS_TREINO` | None | 🟡 | Se int, subsample N labels aleatórias para treino. None = todas (após filtro de min amostras). |
+| `dados.py` | `SUBSAMPLE_SEED` | 42 | 🟡 | Semente para reprodutibilidade do subsampling. |
 | `treino.py` | `K_FOLDS` | 5 | 🟡 | Mais/menos folds → acurácia/variância/tempo/memória. |
 | `treino.py` | `RANDOM_STATE` | 42 | 🟡 | Semente → resultados mudam levemente. |
 | `treino.py` | `N_JOBS_FOLDS` | -1 | 🟢 | Processos paralelos do CV (memória/tempo). |
@@ -189,6 +192,40 @@ Documento de referência com **todos** os parâmetros ajustáveis do pipeline
 | `XGB_BALANCEAR_CLASSES` | True | 🟡 | Balanceia classes via `sample_weight` (XGBoost não tem `class_weight` nativo). |
 | `N_JOBS_FOLDS` | 1 | 🟢 | Folds em série (limita VRAM). `-1` → 5 folds paralelos (mais rápido, mais VRAM). |
 | `RF_*` | idem | 🟡 / 🟢 | Idem. |
+
+### `src/classificador/svm_chi2.py` (SVM chi² por espectrograma)
+
+| Parâmetro | Valor | Impacto | O que muda |
+|---|---|---|---|
+| `SVM_C` | 1.0 | 🟡 | Regularização do LinearSVC (acurácia/tempo). |
+| `CHI2_SAMPLE_STEPS` | 2 | 🔴 | Dim de saída: `n_features × (2×steps + 1)` (846→4230 por tipo). Mudar requer re-treinar. |
+| `CALIB_CV` | 3 | 🟡 | Folds da calibração (概率). |
+| `N_THREADS_SVM` | 4 | 🟢 | Threads paralelas para treinar as 4 visões (ThreadPoolExecutor). |
+| `N_JOBS_FOLDS` | 1 | 🟢 | Folds em série (limita VRAM). |
+
+### `src/classificador/svm_chi2_audio.py` (Híbrido multimodal)
+
+| Parâmetro | Valor | Impacto | O que muda |
+|---|---|---|---|
+| `PESO_IMAGEM` | 0.5 | 🔴 | Peso do ensemble de imagem no voting final. |
+| `PESO_AUDIO` | 0.5 | 🔴 | Peso do XGBoost no voting final. |
+| `N_JOBS_FOLDS` | 5 | 🟡 | Folds em paralelo via joblib loky. Cada fold: SVM chi² (4 threads) **sequencial** + XGBoost (GPU). |
+| `MAX_N_JOBS_XGB_CPU` | 16 | 🟡 | Teto de threads do XGBoost no fallback CPU (`os.cpu_count()` retorna 128 na VPS). |
+| SVM chi² params | idem `svm_chi2.py` | — | Reusados (AdditiveChi2Sampler + LinearSVC). |
+| XGB params | idem `xg_rf.py` | — | Reusados (GPU, n_estimators=200). |
+
+### `src/audio_carac/todacpu_extracao_audio.py` (Extração de áudio — ProcessPoolExecutor)
+
+| Parâmetro | Valor | Impacto | O que muda |
+|---|---|---|---|
+| `N_MFCC` | 13 | 🔴 | Nº de coeficientes MFCC → dimensionalidade. |
+| `N_BANDAS_CONTRASTE` | 6 | 🔴 | Bandas do contraste espectral → dimensionalidade. |
+| `N_FFT` | 2048 | 🟡 | Tamanho da janela FFT (resolução/tempo). |
+| `HOP_LENGTH` | 512 | 🟡 | Passo da STFT (temporal resolution). |
+| `PYIN_HOP_LENGTH` | 1024 | 🟡 | Passo do pyin (maior → mais rápido). |
+| `F0_FMIN` / `F0_FMAX` | 250 / 10000 | 🟡 | Faixa de frequência fundamental. |
+| `MAX_WORKERS` | 16 | 🟢 | Processos (fixo; `os.cpu_count()` retornava 128 na VPS). |
+| `n_fft_ajustado` | dinâmico | 🟡 | `min(2048, 2**floor(log2(len(audio))))` — ajusta para áudios curtos. |
 
 ---
 

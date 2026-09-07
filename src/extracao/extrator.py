@@ -18,7 +18,7 @@ from dataset_path import PATH_SAIDA_RUIDO_SOUNDSCAPE
 
 # ============================ PARÂMETROS ============================
 # Tipos de espectrograma usados na extração (pastas dentro de janelas/)
-TIPOS = ['mel', 'harmonic', 'percussive', 'mascara']
+TIPOS = ['mel', 'harmonic', 'percussive', segmentacao.NOME_TIPO_MASCARA]
 
 # Faixa fixa de dB usada na normalização -> uint8 [0, 255]
 DB_MIN = -120.0
@@ -157,14 +157,13 @@ def extrair_vetor_de_audio(caminho_audio) -> np.ndarray:
 
     janelas_por_tipo, _ = segmentacao.segmentar_janelas_np(matriz)
 
-    mascara = segmentacao._gerar_mascara_binaria(mel_db)
-    recortes_mascara, _ = segmentacao.recortar_mascara(mascara)
+    recortes_mascara = segmentacao.gerar_recortes_mascara(mel_db)
 
     dados_janelas = {
         'mel': janelas_por_tipo['mel'],
         'harmonic': janelas_por_tipo['harmonic'],
         'percussive': janelas_por_tipo['percussive'],
-        'mascara': recortes_mascara,
+        segmentacao.NOME_TIPO_MASCARA: recortes_mascara,
     }
 
     return extrair_vetor_de_janelas(dados_janelas)

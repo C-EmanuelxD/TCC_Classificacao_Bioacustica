@@ -7,16 +7,17 @@ RAIZ_REPO = Path(__file__).resolve().parents[1]
 
 # ============================================================================
 # Dataset de áudio (FORA do repositório)
-# Prioridade: variável de ambiente TCC_DATASET_PATH; senão /workspace/dataset
-# (VPS) se existir; senão ~/Documents/UEM/TCC/dataset (dev). 
+# Prioridade: variável de ambiente TCC_DATASET_PATH; senão ~/dataset;
+# senão /workspace/dataset (VPS).
 # ============================================================================
 _RAIZ_DATASET_ENV = os.environ.get('TCC_DATASET_PATH')
 
 if _RAIZ_DATASET_ENV:
     DS_PATH = Path(_RAIZ_DATASET_ENV).expanduser()
 else:
+    _HOME_DATASET = Path.home() / 'dataset'
     _VPS_DATASET = Path('/workspace/dataset')
-    DS_PATH = _VPS_DATASET if _VPS_DATASET.exists() else Path.home() / 'Documents' / 'UEM' / 'TCC' / 'dataset'
+    DS_PATH = _HOME_DATASET if _HOME_DATASET.exists() else _VPS_DATASET
 
 """Contém pastas enumeradas e dentro contém os áudios em .ogg"""
 DS_TRAIN_PATH = DS_PATH / 'train_audio'
@@ -42,27 +43,37 @@ PATH_SAIDA_RUIDO = RAIZ_REPO / 'dataset_images' / 'ruido' / 'teste_ruido'
 PATH_SAIDA_RUIDO_SOUNDSCAPE = RAIZ_REPO / 'dataset_images' / 'ruido' / 'soundscape'
 
 # ============================================================================
-# Saída da extração (vetores .npz) — FORA do repositório, no disco da VPS.
-# Prioridade: variável de ambiente TCC_SAIDA_EXTRACAO; senão /extracao.
+# Saída da extração (vetores .npz) — dentro do repositório.
+# Prioridade: variável de ambiente TCC_SAIDA_EXTRACAO; senão dataset_extracao/.
 # ============================================================================
 _SAIDA_EXTRACAO_ENV = os.environ.get('TCC_SAIDA_EXTRACAO')
 
 if _SAIDA_EXTRACAO_ENV:
     PATH_SAIDA_EXTRACAO = Path(_SAIDA_EXTRACAO_ENV).expanduser()
 else:
-    PATH_SAIDA_EXTRACAO = Path('/extracao')
+    PATH_SAIDA_EXTRACAO = RAIZ_REPO / 'dataset_extracao'
 
 # ============================================================================
-# Saída das avaliações — FORA do repositório, no disco da VPS.
-# Prioridade: variável de ambiente TCC_SAIDA_AVALIACOES; senão /avaliacoes.
-# (Fica fora de /extracao para não ser apagada pela limpeza da extração.)
+# Saída das avaliações — dentro do repositório.
+# Prioridade: variável de ambiente TCC_SAIDA_AVALIACOES; senão avaliacoes/.
 # ============================================================================
 _SAIDA_AVALIACOES_ENV = os.environ.get('TCC_SAIDA_AVALIACOES')
 
 if _SAIDA_AVALIACOES_ENV:
     PATH_SAIDA_AVALIACOES = Path(_SAIDA_AVALIACOES_ENV).expanduser()
 else:
-    PATH_SAIDA_AVALIACOES = Path('/avaliacoes')
+    PATH_SAIDA_AVALIACOES = RAIZ_REPO / 'avaliacoes'
+
+# ============================================================================
+# Saída da extração de características de áudio (Visão 5) — dentro do repo.
+# Prioridade: variável de ambiente TCC_SAIDA_EXTRACAO_AUDIO; senão extracao_carac_audio/.
+# ============================================================================
+_SAIDA_EXTRACAO_AUDIO_ENV = os.environ.get('TCC_SAIDA_EXTRACAO_AUDIO')
+
+if _SAIDA_EXTRACAO_AUDIO_ENV:
+    PATH_SAIDA_EXTRACAO_AUDIO = Path(_SAIDA_EXTRACAO_AUDIO_ENV).expanduser()
+else:
+    PATH_SAIDA_EXTRACAO_AUDIO = RAIZ_REPO / 'extracao_carac_audio'
 
 
 def verificar_dirs_saida() -> dict:

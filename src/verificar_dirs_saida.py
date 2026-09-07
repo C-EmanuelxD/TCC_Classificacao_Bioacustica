@@ -32,10 +32,9 @@ def main():
 
     print()
     if not ok_total:
-        print("Não é possível escrever nas pastas de saída. Na VPS, crie com permissão:")
-        print("  sudo mkdir -p /extracao /avaliacoes")
-        print("  sudo chown -R $USER /extracao /avaliacoes")
-        print("(ou rode o pipeline como root.)")
+        print("Não é possível escrever nas pastas de saída.")
+        print("Verifique as variáveis de ambiente TCC_SAIDA_EXTRACAO / TCC_SAIDA_AVALIACOES,")
+        print("ou conceda permissão de escrita nas pastas padrão.")
         sys.exit(1)
 
     print("OK: pastas de saída acessíveis e graváveis.")

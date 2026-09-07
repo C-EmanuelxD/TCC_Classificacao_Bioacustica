@@ -152,4 +152,6 @@ if __name__ == "__main__":
     print(f"Salvando vetores em {PATH_SAIDA_EXTRACAO}...")
     processar_labels(labels)
 
-    print("\nDica: rode `python src/extracao/normalizacao.py` para normalizar os vetores.")
+    print("\nDica: a normalização (StandardScaler) agora é feita por fold no "
+          "cross-validation (APLICAR_SCALER em src/classificador/treino.py). "
+          "Rode um classificador em src/classificador/ para avaliar.")

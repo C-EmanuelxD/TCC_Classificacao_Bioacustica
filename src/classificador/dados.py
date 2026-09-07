@@ -9,10 +9,18 @@ CAMINHO_SRC = Path(__file__).resolve().parents[1]
 if str(CAMINHO_SRC) not in sys.path:
     sys.path.insert(0, str(CAMINHO_SRC))
 
-from dataset_path import PATH_SAIDA_EXTRACAO
+from dataset_path import PATH_SAIDA_EXTRACAO, PATH_SAIDA_EXTRACAO_AUDIO
 
 # ============================ PARÂMETROS ============================
 MIN_AMOSTRAS_POR_CLASSE = 20
+
+# Subamostragem de labels para o treino:
+#   None -> usa todas as labels (comportamento atual).
+#   int  -> sorteia N labels (com SUBSAMPLE_SEED) e treina só nelas.
+N_LABELS_TREINO = None
+
+# Seed do sorteio de labels (reprodutibilidade entre execuções).
+SUBSAMPLE_SEED = 42
 
 
 def _carregar_npz(caminho):
@@ -92,6 +100,39 @@ def filtrar_classes(X, y, nomes, min_amostras=MIN_AMOSTRAS_POR_CLASSE, encoder=N
     return X_f, y_f, novo_encoder
 
 
+def subamostrar_labels(X, y, encoder, n_labels=None, seed=SUBSAMPLE_SEED):
+    """
+        Sorteia `n_labels` classes (seed fixa) e mantém apenas as amostras
+        dessas classes, re-ajustando o LabelEncoder.
+
+        Se `n_labels` for None (ou >= total de classes), retorna intacto.
+    """
+    if n_labels is None:
+        return X, y, encoder
+
+    rotulos_originais = encoder.inverse_transform(y)
+    unicos = np.unique(rotulos_originais)
+    n_labels = min(int(n_labels), len(unicos))
+
+    rng = np.random.default_rng(seed)
+    escolhidos = rng.choice(unicos, size=n_labels, replace=False)
+    escolhidos_set = set(escolhidos.tolist())
+
+    mascara = np.array([r in escolhidos_set for r in rotulos_originais])
+
+    X_f = X[mascara]
+    rotulos_f = rotulos_originais[mascara]
+
+    novo_encoder = LabelEncoder()
+    y_f = novo_encoder.fit_transform(rotulos_f)
+
+    print(f"Subamostragem: {n_labels} labels escolhidas de {len(unicos)} (seed={seed}) "
+          f"| Amostras: {len(X)} -> {len(X_f)}")
+    print(f"  Labels: {sorted(escolhidos.tolist())}")
+
+    return X_f, y_f, novo_encoder
+
+
 def resumo_vetor(nomes) -> str:
     """
         Texto informativo com o tamanho do vetor de características e os
@@ -99,3 +140,95 @@ def resumo_vetor(nomes) -> str:
     """
     descritores = sorted({str(n).split('_')[1] for n in nomes})
     return f"Vetor de características: {len(nomes)} ({' + '.join(descritores)})"
+
+
+def carregar_dados_multimodais(dir_img=PATH_SAIDA_EXTRACAO,
+                               dir_audio=PATH_SAIDA_EXTRACAO_AUDIO,
+                               max_workers=None):
+    """
+        Carrega e ALINHA as duas modalidades pela chave do nome do arquivo
+        (<rotulo>_<nome>), idêntico nos dois diretórios (ambas as extrações usam
+        listar_audios_label). Usa a interseção: a amostra só entra se existir
+        nas duas modalidades.
+
+        Retorna (X_img, X_audio, y, nomes_img, encoder):
+        - X_img:   (N, 3384) LPQ+RLBP (4 visões de imagem);
+        - X_audio: (N, 150)  características de áudio;
+        - y/encoder: rótulos codificados a partir do rótulo da imagem.
+    """
+    arquivos_img = {p.stem: p for p in Path(dir_img).glob('*.npz')}
+    arquivos_audio = {p.stem: p for p in Path(dir_audio).glob('*.npz')}
+
+    if not arquivos_img:
+        raise FileNotFoundError(f"Nenhum .npz de imagem em {dir_img}. Rode lpq_rlbp.py antes.")
+    if not arquivos_audio:
+        raise FileNotFoundError(f"Nenhum .npz de áudio em {dir_audio}. Rode todacpu_extracao_audio.py antes.")
+
+    chaves = sorted(arquivos_img.keys() & arquivos_audio.keys())
+    if not chaves:
+        raise FileNotFoundError("Nenhuma amostra em comum entre imagem e áudio.")
+
+    if max_workers is None:
+        max_workers = os.cpu_count()
+
+    def _carregar_par(chave):
+        with np.load(arquivos_img[chave], allow_pickle=True) as img, \
+             np.load(arquivos_audio[chave], allow_pickle=True) as aud:
+            return (
+                img['vetor'].astype(np.float32),
+                aud['vetor'].astype(np.float32),
+                str(img['rotulo']),
+                [str(n) for n in img['nomes']],
+            )
+
+    with ThreadPoolExecutor(max_workers=max_workers) as executor:
+        resultados = list(executor.map(_carregar_par, chaves))
+
+    X_img = np.array([r[0] for r in resultados])
+    X_audio = np.array([r[1] for r in resultados])
+    rotulos = [r[2] for r in resultados]
+    nomes_img = resultados[0][3]
+
+    encoder = LabelEncoder()
+    y = encoder.fit_transform(rotulos)
+
+    return X_img, X_audio, y, nomes_img, encoder
+
+
+def filtrar_multimodal(X_img, X_audio, y, encoder):
+    """
+        Aplica filtrar_classes (min amostras) + subamostrar_labels (N_LABELS_TREINO)
+        na dupla alinhada, com UMA máscara aplicada às duas matrizes. Re-ajusta o
+        LabelEncoder sobre as classes mantidas.
+
+        Retorna (X_img_f, X_audio_f, y_f, encoder_novo).
+    """
+    rotulos = encoder.inverse_transform(y)
+
+    contagem = {}
+    for r in rotulos:
+        contagem[r] = contagem.get(r, 0) + 1
+
+    mantidas = {r for r, n in contagem.items() if n >= MIN_AMOSTRAS_POR_CLASSE}
+    removidas = [r for r, n in contagem.items() if n < MIN_AMOSTRAS_POR_CLASSE]
+    if removidas:
+        print(f"Classes removidas (<{MIN_AMOSTRAS_POR_CLASSE} amostras): {removidas}")
+
+    mascara = np.array([r in mantidas for r in rotulos])
+
+    if N_LABELS_TREINO is not None:
+        unicos = np.unique(rotulos[mascara])
+        n = min(int(N_LABELS_TREINO), len(unicos))
+        rng = np.random.default_rng(SUBSAMPLE_SEED)
+        escolhidos = set(rng.choice(unicos, size=n, replace=False).tolist())
+        mascara = mascara & np.array([r in escolhidos for r in rotulos])
+        print(f"Subamostragem: {n} labels escolhidas de {len(unicos)} (seed={SUBSAMPLE_SEED}) "
+              f"| Amostras: {int(mascara.sum())} mantidas")
+
+    novo_encoder = LabelEncoder()
+    y_f = novo_encoder.fit_transform(rotulos[mascara])
+
+    print(f"Amostras: {len(X_img)} -> {len(X_img[mascara])} | "
+          f"Classes: {len(contagem)} -> {len(novo_encoder.classes_)}")
+
+    return X_img[mascara], X_audio[mascara], y_f, novo_encoder

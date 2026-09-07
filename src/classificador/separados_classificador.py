@@ -82,6 +82,7 @@ def rodar_svm(X, y, classes, encoder):
         'svm_gamma': SVM_GAMMA,
         'svm_class_weight': SVM_CLASS_WEIGHT,
         'svm_calib_cv': CALIB_CV,
+        'n_labels_treino': dados_mod.N_LABELS_TREINO,
     }
 
     pasta = avaliacao_mod.criar_pasta_avaliacao()
@@ -126,6 +127,7 @@ def rodar_rf(X, y, nomes, classes, encoder):
         'rf_max_depth': RF_MAX_DEPTH,
         'rf_random_state': RF_RANDOM_STATE,
         'top_n_features': TOP_N_FEATURES,
+        'n_labels_treino': dados_mod.N_LABELS_TREINO,
     }
 
     pasta = avaliacao_mod.criar_pasta_avaliacao()
@@ -172,6 +174,7 @@ def rodar(classificadores=None):
 
     X, y, nomes, encoder = dados_mod.carregar_dados()
     X, y, encoder = dados_mod.filtrar_classes(X, y, nomes, dados_mod.MIN_AMOSTRAS_POR_CLASSE, encoder)
+    X, y, encoder = dados_mod.subamostrar_labels(X, y, encoder, dados_mod.N_LABELS_TREINO)
 
     if len(np.unique(y)) < 2:
         raise ValueError("Dataset insuficiente para classificação (classes < 2).")

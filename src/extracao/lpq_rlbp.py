@@ -448,14 +448,13 @@ def extrair_vetor_de_audio_lpq_rlbp(caminho_audio) -> np.ndarray:
 
     janelas_por_tipo, _ = segmentacao.segmentar_janelas_np(matriz)
 
-    mascara = segmentacao._gerar_mascara_binaria(mel_db)
-    recortes_mascara, _ = segmentacao.recortar_mascara(mascara)
+    recortes_mascara = segmentacao.gerar_recortes_mascara(mel_db)
 
     dados_janelas = {
         'mel': janelas_por_tipo['mel'],
         'harmonic': janelas_por_tipo['harmonic'],
         'percussive': janelas_por_tipo['percussive'],
-        'mascara': recortes_mascara,
+        segmentacao.NOME_TIPO_MASCARA: recortes_mascara,
     }
 
     return extrair_vetor_de_janelas_lpq_rlbp(dados_janelas)
@@ -591,4 +590,5 @@ if __name__ == "__main__":
     processar_labels_lpq_rlbp(labels)
 
     print("\nDica: rode o classificador (separados/svm_rf/xg_rf) para avaliar "
-          "os vetores LPQ+RLBP. Não rode main.py (StandardScaler) para este vetor.")
+          "os vetores LPQ+RLBP. Antes, defina APLICAR_SCALER = False em "
+          "src/classificador/treino.py (este vetor não usa StandardScaler).")

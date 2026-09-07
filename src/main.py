@@ -11,7 +11,6 @@ if pasta_src not in sys.path:
 
 import pre_processamento.helpers as helpers
 import extracao.extracao_lote as extracao_lote
-import extracao.normalizacao as normalizacao
 from dataset_path import PATH_SAIDA_EXTRACAO
 
 # Quantidade de labels (categorias) a processar
@@ -30,13 +29,12 @@ if __name__ == "__main__":
             print(f"  - {label}: {len(extracao_lote.listar_audios_label(label))} áudios")
         print(f"Total de áudios: {total_audios}")
 
-        print("\n[1/2] Extraindo vetores de características...")
+        print("\nExtraindo vetores de características (brutos, sem normalização)...")
         extracao_lote.processar_labels(labels, PATH_SAIDA_EXTRACAO)
 
-        print("\n[2/2] Normalizando vetores (StandardScaler entre amostras)...")
-        normalizacao.ajustar_e_normalizar(PATH_SAIDA_EXTRACAO)
-
-        print("\nPipeline completo concluído. Vetores normalizados e scaler.joblib salvo.")
+        print("\nExtração concluída. Vetores brutos salvos.")
+        print("A normalização (StandardScaler) é aplicada por fold no cross-validation "
+              "(ver APLICAR_SCALER em src/classificador/treino.py).")
 
     except Exception as e:
-        raise RuntimeError(f"Erro ao executar o pipeline (Extração / Normalização): {e}") from e
+        raise RuntimeError(f"Erro ao executar o pipeline (Extração): {e}") from e

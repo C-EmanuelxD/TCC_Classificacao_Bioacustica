@@ -141,6 +141,7 @@ def rodar():
 
     X, y, nomes, encoder = dados_mod.carregar_dados()
     X, y, encoder = dados_mod.filtrar_classes(X, y, nomes, dados_mod.MIN_AMOSTRAS_POR_CLASSE, encoder)
+    X, y, encoder = dados_mod.subamostrar_labels(X, y, encoder, dados_mod.N_LABELS_TREINO)
 
     if len(np.unique(y)) < 2:
         raise ValueError("Dataset insuficiente para classificação (classes < 2).")
@@ -180,6 +181,7 @@ def rodar():
         'rf_max_depth': RF_MAX_DEPTH,
         'rf_min_samples_leaf': RF_MIN_SAMPLES_LEAF,
         'rf_n_jobs': RF_N_JOBS,
+        'n_labels_treino': dados_mod.N_LABELS_TREINO,
     }
 
     pasta = avaliacao_mod.criar_pasta_avaliacao()

@@ -16,6 +16,16 @@ N_JANELAS = 5
 FRACAO_JANELA = 1 / 3
 LIMIAR_MASCARA = 10
 
+# Conteúdo do 4º tipo de janela ('mascara'):
+#   'MASCARA' -> máscara binária (0/255).
+#   'ROI'     -> máscara binária aplicada sobre o mel em cinza (0-255),
+#                preservando as intensidades originais da região de interesse.
+TIPO_MASCARA = 'ROI'
+
+# Nome do 4º tipo nas colunas do vetor de características (segue TIPO_MASCARA):
+#   'ROI' -> 'roi'; 'MASCARA' -> 'mascara'.
+NOME_TIPO_MASCARA = 'roi' if TIPO_MASCARA == 'ROI' else 'mascara'
+
 # Controle de exibição
 MOSTRAR_IMAGEM = True
 
@@ -46,6 +56,25 @@ def recortar_mascara(mascara: np.ndarray):
     colunas = np.array(janelas, dtype=np.int32).reshape(-1, 2)
     recortes = [mascara[:, esq:dir + 1].copy() for esq, dir in janelas]
     return recortes, colunas
+
+
+def gerar_recortes_mascara(mel_db: np.ndarray) -> list:
+    """
+        Gera os recortes do 4º tipo conforme TIPO_MASCARA:
+          'MASCARA' -> máscara binária (0/255);
+          'ROI'     -> máscara aplicada sobre o mel em cinza (0-255),
+                       preservando as intensidades originais.
+    """
+    img_uint8 = _normalizar_para_uint8(mel_db)
+    mascara_binaria = helpers._criar_mascara_binaria(img_uint8, LIMIAR_MASCARA)
+
+    if TIPO_MASCARA == 'ROI':
+        imagem = cv2.bitwise_and(img_uint8, img_uint8, mask=mascara_binaria)
+    else:
+        imagem = mascara_binaria
+
+    recortes, _ = recortar_mascara(imagem)
+    return recortes
 
 
 def _calcular_janelas_fixas(largura: int) -> list:

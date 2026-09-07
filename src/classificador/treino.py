@@ -6,11 +6,18 @@ from joblib import Parallel, delayed
 from sklearn.model_selection import StratifiedKFold
 from sklearn.decomposition import PCA
 from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
 
 # ============================ PARÂMETROS ============================
 K_FOLDS = 5
 RANDOM_STATE = 42
 N_JOBS_FOLDS = -1  # -1 = todos os núcleos
+
+# Aplica StandardScaler DENTRO de cada fold do cross-validation (fit no treino,
+# transform no teste), evitando vazamento de dados (sem normalização global).
+#   True  -> vetores GLCM+LBP+Gabor (1416), que precisam de escala.
+#   False -> vetores LPQ+RLBP (3384), cujos histogramas já somam 1 (sem scaler).
+APLICAR_SCALER = True
 
 # Redução de dimensionalidade via PCA antes de classificar.
 # None/0 desativa. O PCA é ajustado dentro de cada fold (sem vazamento).
@@ -52,14 +59,27 @@ def _avaliar_fold(modelo, X, y, idx_treino, idx_teste, fold, retornar_importanci
         feature_importances_ (pequeno) em vez do modelo inteiro, evitando
         serializar ~GB de árvores de volta para o processo pai (causa de OOM).
 
+        Se APLICAR_SCALER=True, o modelo é envolto em Pipeline
+        [StandardScaler -> modelo]: o scaler é ajustado só no treino do fold.
         Executado dentro do worker (processo) do joblib.
     """
     modelo_cv = copy.deepcopy(modelo)
-    modelo_cv.fit(X[idx_treino], y[idx_treino])
-    pred = modelo_cv.predict(X[idx_teste])
+
+    if APLICAR_SCALER:
+        # StandardScaler ajustado apenas no treino do fold (fit) e aplicado ao
+        # teste (transform) — sem estatísticas do teste vazando para o treino.
+        pipeline = Pipeline([('scaler', StandardScaler()), ('clf', modelo_cv)])
+        pipeline.fit(X[idx_treino], y[idx_treino])
+        pred = pipeline.predict(X[idx_teste])
+        modelo_fitado = pipeline.named_steps['clf']
+    else:
+        modelo_cv.fit(X[idx_treino], y[idx_treino])
+        pred = modelo_cv.predict(X[idx_teste])
+        modelo_fitado = modelo_cv
+
     acuracia = float(np.mean(pred == y[idx_teste]))
     if retornar_importancia:
-        return fold, y[idx_teste], pred, acuracia, modelo_cv.feature_importances_
+        return fold, y[idx_teste], pred, acuracia, modelo_fitado.feature_importances_
     return fold, y[idx_teste], pred, acuracia, None
 
 
@@ -68,6 +88,7 @@ def avaliar_cv(modelo, X, y, n_splits=K_FOLDS, random_state=RANDOM_STATE,
     """
         Roda a validação cruzada com StratifiedKFold, treinando os folds em
         paralelo (joblib loky) e exibindo uma barra de progresso ao vivo.
+        Aplica StandardScaler por fold conforme APLICAR_SCALER.
 
         Retorna (y_true_out, y_pred_out, acuracias_por_fold) e, se
         retornar_importancias=True, também a lista de feature_importances_

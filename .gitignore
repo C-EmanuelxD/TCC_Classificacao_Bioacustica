@@ -33,6 +33,8 @@ dataset_images/ruido/
 dataset_extracao/*
 !dataset_extracao/.gitkeep
 
+extracao_carac_audio/
+
 # ============================================
 # Áudio temporário gerado pelos testes/demos
 # ============================================
