@@ -177,10 +177,17 @@ def _metricas_para_json(metricas, acuracias_fold, nome_modelo, tempo, parametros
     return dados
 
 
-def salvar_avaliacao(pasta, nome_modelo, metricas, acuracias_fold, tempo, parametros=None):
+def salvar_avaliacao(pasta, nome_modelo, metricas, acuracias_fold, tempo, parametros=None,
+                     eh_cv=True):
     """
         Salva resumo.txt e metricas.json na pasta de avaliação, incluindo os
         parâmetros usados (folds, classificadores, etc.) quando informados.
+
+        eh_cv:
+          True  (default) -> fluxo de cross-validation clássico (escreve
+                             "Acurácia por fold" e "média ± desvio").
+          False           -> avaliação única sem folds (ex.: CNN no teste);
+                             escreve apenas "Acurácia no teste".
 
         Se a escrita falhar (memória/disco), apenas exibe o aviso no terminal.
 
@@ -204,8 +211,11 @@ def salvar_avaliacao(pasta, nome_modelo, metricas, acuracias_fold, tempo, parame
             linhas.extend(_formatar_parametros(parametros))
 
         linhas.append("")
-        linhas.append("Acurácia por fold: " + ", ".join(f"{a:.4f}" for a in acuracias_fold))
-        linhas.append(f"Acurácia média ± desvio: {np.mean(acuracias_fold):.4f} ± {np.std(acuracias_fold):.4f}")
+        if eh_cv:
+            linhas.append("Acurácia por fold: " + ", ".join(f"{a:.4f}" for a in acuracias_fold))
+            linhas.append(f"Acurácia média ± desvio: {np.mean(acuracias_fold):.4f} ± {np.std(acuracias_fold):.4f}")
+        else:
+            linhas.append(f"Acurácia no teste: {metricas['accuracy']:.4f}")
         linhas.append("")
         linhas.append(f"Acurácia (out-of-fold): {metricas['accuracy']:.4f}")
         linhas.append(f"Precisão (macro): {metricas['precision_macro']:.4f}")

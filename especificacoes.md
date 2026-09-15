@@ -13,6 +13,8 @@ projeto real (2026).
 | GPU | NVIDIA GTX 1050 Ti (Pascal, compute capability 6.1, **4 GB VRAM**) |
 | CUDA build do torch | **2.9.0+cu126 (CUDA 12.6)** |
 
+> **VPS** (RTX A4000, Ampere): build do torch é **2.6.0+cu124** — instalado assim porque o **driver do sistema suporta apenas CUDA 12.4** (sem acesso root p/ atualizar). O requisito `cu126` vale só para a GTX 1050 Ti local (Pascal).
+
 ## 2. Escala do problema
 - Dataset de áudio: 206 rótulos, **35.549 arquivos `.ogg`**.
 - Após filtrar classes com <20 amostras: **35.297 amostras / 170 classes**.
@@ -43,10 +45,11 @@ Conclusões:
 - Recomendação: **16 GB no mínimo; 32 GB para rodar os 5 folds paralelos com folga**.
 
 ## 5. GPU / CUDA
-- Build atual: **torch 2.9.0+cu126 → exige CUDA 12.6**.
-- ⚠️ Builds **CUDA 12.8+ / 13.0 removem suporte a Pascal/Maxwell**. A GTX 1050 Ti (Pascal) só funciona com **CUDA ≤ 12.6**.
+- **Local (GTX 1050 Ti, Pascal):** build **torch 2.9.0+cu126 → exige CUDA 12.6**.
+- **VPS (RTX A4000, Ampere):** build **torch 2.6.0+cu124** — casado com o driver do sistema (CUDA 12.4, sem root p/ atualizar). Validado: `torch.cuda.is_available() = True`, `device=cuda:0`.
+- ⚠️ Builds **CUDA 12.8+ / 13.0 removem suporte a Pascal/Maxwell**. A GTX 1050 Ti (Pascal) só funciona com **CUDA ≤ 12.6**. (Ampere da VPS não sofre essa restrição.)
 - Para o **cenário clássico** (LBP/GLCM/Gabor + SVM/RF), GPU é **opcional** (só o Gabor usa); 4 GB bastam.
-- Na **VPS atual** (RTX A4000, 16 GB VRAM, 66 GB RAM), o Gabor também roda na GPU.
+- Na **VPS atual** (RTX A4000, 16 GB VRAM, 66 GB RAM), o Gabor e o treino CNN rodam na GPU.
 - Para **cenários futuros CNN** (DenseNet fine-tuned / deep features), recomendável GPU NVIDIA com **≥ 8 GB VRAM** e CUDA 12.x.
 
 ## 6. Dependências (versões instaladas)
@@ -58,7 +61,7 @@ Conclusões:
 | scikit-learn | 1.9.0 | StandardScaler, SVC, RandomForest, LabelEncoder, StratifiedKFold |
 | scikit-image | 0.26.0 | GLCM, LBP |
 | opencv-python | 4.13.0.92 | kernels Gabor (build CPU-only) |
-| torch | 2.9.0+cu126 | Gabor na GPU + futuros CNN |
+| torch | 2.9.0+cu126 (local) / 2.6.0+cu124 (VPS) | Gabor na GPU + CNN (ponto-a-ponto) |
 | joblib | 1.5.3 | persistência + paralelismo de folds |
 | numba | 0.65.1 | presente, sem uso ativo |
 | matplotlib / soundfile | — | visualização / E/S |

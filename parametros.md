@@ -32,6 +32,7 @@ Documento de referência com **todos** os parâmetros ajustáveis do pipeline
 | `LIMITE_MIN_FREQ` | 300 | 🔴 | Cutoff do passa-alta Butterworth (remove graves). Muda o espectrograma. |
 | `LIMITE_MAX_FREQ` | 6000 | 🔴 | Cutoff do passa-baixa (remove agudos). Muda o espectrograma. |
 | `LIMITE_DB` | 120 | 🔴 | Faixa dinâmica do `power_to_db`. **Deve casar com `DB_MIN = -120` em `extrator.py`.** |
+| `DB_MIN_COMP` / `DB_MAX_COMP` | -120 / 0 | 🔴 | Faixa fixa dB→uint8 para a composição RGB (CNN). **Deve casar com `DB_MIN`/`DB_MAX` em `extrator.py`.** |
 | `SR_PADRAO` / `TEMPO_PADRAO_AUDIO` | 32000 / 40 | 🔴 | Idem `helpers.py` (duplicados). |
 | `n_fft`, `fmin`, `fmax` | 2048 / 0 / 16000 | 🔴 | **Hardcoded na função** (não são constantes de módulo). `n_fft` muda resolução freq/tempo; `fmax` muda o nº de bandas mel. |
 
@@ -134,6 +135,35 @@ Documento de referência com **todos** os parâmetros ajustáveis do pipeline
 | `extracao_lote.py` | `N_LABELS` | 5 | 🟢 | Escopo standalone (≠ do `main.py`). |
 | `extracao_lote.py` | `MAX_WORKERS` | `os.cpu_count()` | 🟢 | Threads para extração de imagens (performance/memória). Não confundir com `MAX_WORKERS=16` na extração de áudio. |
 | `normalizacao.py` | `NOME_SCALER` | 'scaler.joblib' | 🟢 | Só nome do arquivo do scaler. |
+| `cnn_ponto_ponto/gerar_dataset_comp.py` | `N_LABELS` | 206 | 🟢 | Escopo do batch (quantas labels processar). |
+| `cnn_ponto_ponto/gerar_dataset_comp.py` | `MAX_WORKERS` | 16 | 🟢 | **Processos** (ProcessPoolExecutor) para gerar PNGs. O gargalo (filtros + STFT/HPSS) é CPU-bound e segue o GIL → threads não escalam; processos sim. Não afeta resultado. |
+| `cnn_ponto_ponto/estratificacao.py` | `SEED` | 42 | 🟡 | Semente da divisão (reproduzível). Mudar → splits diferentes. |
+| `cnn_ponto_ponto/estratificacao.py` | `FRACAO_TESTE` | 0.15 | 🟡 | Fração de teste por classe (validação recebe o mesmo). Mudar → proporções diferentes. |
+| `cnn_ponto_ponto/estratificacao.py` | `MIN_AMOSTRAS_POR_CLASSE` | 5 | 🔴 | Classes com < N amostras são **removidas** do dataset (evita split vazio). Muda nº de classes/amostras e exige re-treinar. |
+| `cnn_ponto_ponto/dataset_cnn.py` | `TAMANHO_ALVO_COLUNAS` | 512 | 🟡 | Largura alvo (colunas) após resize. Afeta input da CNN. |
+| `cnn_ponto_ponto/dataset_cnn.py` | `LARGURA_MIN` | 0.30 | 🟡 | Fração mínima da largura p/ random crop (treino). Mudar → augmentation diferente. |
+| `cnn_ponto_ponto/dataset_cnn.py` | `LARGURA_MAX` | 1.00 | 🟡 | Fração máxima da largura p/ random crop (treino). |
+| `cnn_ponto_ponto/dataset_cnn.py` | `N_JANELAS_TESTE` | 5 | 🟡 | Nº de janelas fixas no modo teste (inferência multi-crop). |
+| `cnn_ponto_ponto/dataset_cnn.py` | `MEDIA_IMAGENET` / `DESVIO_IMAGENET` | (0.485,0.456,0.406) / (0.229,0.224,0.225) | 🟡 | Normalização ImageNet (aplicada sempre, após /255). |
+| `cnn_ponto_ponto/modelo.py` | `NOME_MODELO` | 'convnext_tiny' | 🟡 | Modelo do timm (trocar p/ resnet50, efficientnet_b0...). |
+| `cnn_ponto_ponto/modelo.py` | `NUM_CLASSES` | 206 (default) | 🟡 | **Default/fallback.** No treino e na inferência é sobrescrito pelo nº REAL de classes do dataset (após `estratificacao.py` remover classes < `MIN_AMOSTRAS_POR_CLASSE`). |
+| `cnn_ponto_ponto/modelo.py` | `PRETRAINED` | True | 🟡 | True baixa pesos ImageNet; False inicia do zero. |
+| `cnn_ponto_ponto/modelo.py` | `IN_CHANS` | 3 | 🟡 | Canais de entrada (3: mel/harmônica/percussiva). |
+| `cnn_ponto_ponto/modelo.py` | `DEVICE` | auto (cuda/cpu) | 🟢 | GPU se disponível, senão CPU. |
+| `cnn_ponto_ponto/treino_utils.py` | `LR` | 1e-4 | 🟡 | Learning rate do AdamW. |
+| `cnn_ponto_ponto/treino_utils.py` | `WEIGHT_DECAY` | 1e-2 | 🟡 | Weight decay (L2) do AdamW. |
+| `cnn_ponto_ponto/treino_utils.py` | `ETA_MIN` | 0.0 | 🟡 | LR mínimo do CosineAnnealingLR. |
+| `cnn_ponto_ponto/treino_cnn.py` | `N_EPOCHS` | 25 | 🟡 | Nº de épocas do treino. |
+| `cnn_ponto_ponto/treino_cnn.py` | `WARMUP_EPOCHS` | 3 | 🟡 | Épocas de warmup do LR (0 → LR) antes do cosseno. Elimina o burn-in inicial. |
+| `cnn_ponto_ponto/treino_cnn.py` | `BATCH_SIZE` | 128 | 🟡 | Lote (otimizado p/ ~20 GB VRAM). Reduzir se OOM. |
+| `cnn_ponto_ponto/treino_cnn.py` | `NUM_WORKERS` | 12 | 🟢 | Workers do DataLoader (performance/IO). |
+| `cnn_ponto_ponto/treino_cnn.py` | `CSV_TREINO` / `CSV_VAL` | `rotulos_cnn/treino.csv` / `val.csv` | 🟢 | Splits usados no treino/val. |
+| `cnn_ponto_ponto/treino_cnn.py` | `CHECKPOINT_DIR` | `avaliacoes/checkpoints_cnn/` | 🟢 | Pasta do checkpoint do melhor modelo (por F1-macro de val). |
+| `cnn_ponto_ponto/treino_cnn.py` | `NOME_CHECKPOINT` | 'melhor_modelo_f1.pt' | 🟢 | Nome do arquivo de checkpoint. |
+| `cnn_ponto_ponto/inferencia.py` | `CSV_TESTE` | `rotulos_cnn/test.csv` | 🟢 | Split de teste avaliado. |
+| `cnn_ponto_ponto/inferencia.py` | `CHECKPOINT` | `avaliacoes/checkpoints_cnn/melhor_modelo_f1.pt` | 🟢 | Checkpoint carregado para inferência. |
+| `cnn_ponto_ponto/inferencia.py` | `BATCH_SIZE_INF` | 64 | 🟢 | Lote da inferência (sem backward — pode ser maior que treino). |
+| `cnn_ponto_ponto/inferencia.py` | `NUM_WORKERS` | 12 | 🟢 | Workers do DataLoader (performance/IO). |
 
 ---
 
@@ -234,6 +264,7 @@ Documento de referência com **todos** os parâmetros ajustáveis do pipeline
 | Local | Parâmetro | Valor | Impacto |
 |---|---|---|---|
 | `src/dataset_path.py` | `TCC_DATASET_PATH` (env var) | `/workspace/dataset` (VPS) | 🟢 Só de onde lê os áudios (não muda features). |
+| `src/dataset_path.py` | `TCC_SAIDA_CNN_COMP` (env var) | `/dataset_cnn_comp` (fora do repo, raiz da VPS) | 🟢 Onde salva os PNGs da composição RGB (CNN). |
 
 ---
 

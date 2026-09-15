@@ -255,6 +255,8 @@ Grava `/extracao/<rotulo>_<stem>.npz` (ou onde apontar `TCC_SAIDA_EXTRACAO`) com
   - `rotulo`: taxon id (string).
   - `audio`: caminho completo do `.ogg` de origem.
 - `<PATH_SAIDA_EXTRACAO>/scaler.joblib` — scaler StandardScaler persistido (média `mean_` e escala `scale_` de 1416 dimensões).
+- `<PATH_SAIDA_CNN_COMP>/<rotulo>/<stem>.png` — composição RGB (3 canais: mel→R, harmônica→G, percussiva→B) como PNG uint8, uma imagem por áudio inteiro (sem recorte), organizado em subpastas por rótulo (pronto p/ `ImageFolder`). Padrão: `/dataset_cnn_comp` (fora do repo, raiz da VPS).
+- `rotulos_cnn/treino.csv`, `rotulos_cnn/val.csv`, `rotulos_cnn/test.csv` — divisão estratificada intra-classe (70/15/15) do dataset CNN. Colunas: `caminho_arq` (relativo a `/dataset_cnn_comp`), `rotulo` (taxon_id), `rotulo_id` (int **contíguo 0..M-1**, re-mapeado após remover classes pequenas). Seed fixo 42. Classes com < `MIN_AMOSTRAS_POR_CLASSE=5` amostras são **removidas** do dataset (evita split vazio no `train_test_split`).
 - A pasta de saída fica **dentro do repositório**: `TCC_SAIDA_EXTRACAO` (padrão `dataset_extracao/`). As avaliações ficam em `TCC_SAIDA_AVALIACOES` (padrão `avaliacoes/`).
 
 ## 11. Como executar
@@ -273,6 +275,14 @@ bash setup_ubuntu.sh   # Ubuntu headless: venv + deps + torch (CPU por padrão)
 | `python src/extracao/lpq_rlbp.py` | LPQ+RLBP (3384, sem scaler) — **limpa** dataset_extracao/ antes | `dataset_extracao/` |
 | `python src/audio_carac/todacpu_extracao_audio.py` | Áudio (150), ProcessPoolExecutor 16 procs | `extracao_carac_audio/` |
 | `python src/audio_carac/extracao_audio.py` | Áudio (150), ThreadPoolExecutor (legado) | `extracao_carac_audio/` |
+| `python src/cnn_ponto_ponto/gerar_dataset_comp.py` | Composição RGB (3 canais), PNG inteiro por áudio + estratificação 70/15/15 intra-classe. **ProcessPoolExecutor (16 procs)** | `/dataset_cnn_comp/` + `rotulos_cnn/` |
+| `python src/cnn_ponto_ponto/estratificacao.py` | Estratificação standalone (SEM regenerar PNGs): re-lê os PNGs em `/dataset_cnn_comp/` e regrava os CSVs. Remove classes com < `MIN_AMOSTRAS_POR_CLASSE` (5) amostras | `rotulos_cnn/` |
+| `python src/cnn_ponto_ponto/treino_cnn.py` | Treino CNN (AMP, F1-macro de val, checkpoint do melhor) | `gerar_dataset_comp.py` |
+| `python src/cnn_ponto_ponto/inferencia.py` | Inferência multi-crop no teste (média de softmax das 5 janelas) + avaliação detalhada | `treino_cnn.py` |
+
+> **Tempos estimados (VPS, RTX A4000, 16 GB, com ~24.430 treino / ~5.247 val / ~191 classes):**
+> - `treino_cnn.py` (25 épocas, batch 128, AMP, warmup 3): **~5–12 h** (medido ~95–100 s/época → ~25 épocas ≈ ~2,5–4,2 h de GPU; conservador até ~12 h com validação/I-O).
+> - `inferencia.py` (teste multi-crop): **~20–40 min**.
 
 ### Classificação (lê os .npz)
 
@@ -309,7 +319,8 @@ python src/verificar_caracteristicas.py [nome_do_arquivo.npz]  # checa shape, Na
 | **soundfile** | — | Leitura/escrita de áudio (`.wav`) | Instalada |
 | **scikit-learn** | 1.9.0 | `StandardScaler` (Z-score) | Instalada |
 | **scikit-image** | 0.26.0 | `graycomatrix`/`graycoprops` (GLCM), `local_binary_pattern` (LBP) | Instalada |
-| **torch** | 2.9.0+cu126 (Windows) | Gabor na GPU (`conv2d`); futuros cenários CNN | Instalada (no Ubuntu: build CPU ou CUDA conforme `setup_ubuntu.sh`) |
+| **torch** | 2.9.0+cu126 (local/Windows, GTX 1050 Ti Pascal) / **2.6.0+cu124 (VPS RTX A4000)** | Gabor na GPU (`conv2d`); cenários CNN (ponto-a-ponto) | Instalada (VPS usa `cu124` para casar com o driver CUDA 12.4 do sistema, sem root p/ atualizar driver) |
+| **timm** | 1.0.29 | Modelos pré-treinados (`timm.create_model`, ex.: convnext_tiny) | Instalada (puxa `torchvision` como dependência — manter build casando com o `torch` de cada máquina) |
 | **xgboost** | — | Classificador (XGBoost GPU, `tree_method='hist'`) | Instalada |
 | **numba** | 0.65.1 | (presente no ambiente; sem uso ativo no fluxo atual) | Instalada |
 | **joblib** | — | Persistência do scaler | Instalada |
@@ -317,7 +328,7 @@ python src/verificar_caracteristicas.py [nome_do_arquivo.npz]  # checa shape, Na
 ## 13. Estrutura do Repositório (relevante)
 
 - `src/main.py` — **ponto de entrada** para extração GLCM+LBP+Gabor (1416, bruto, sem normalização).
-- `src/dataset_path.py` — caminhos (dataset, metadados, saídas). Saídas dentro do repo via env vars `TCC_SAIDA_EXTRACAO`/`TCC_SAIDA_AVALIACOES`/`TCC_SAIDA_EXTRACAO_AUDIO` (padrões `dataset_extracao/`, `avaliacoes/`, `extracao_carac_audio/`).
+- `src/dataset_path.py` — caminhos (dataset, metadados, saídas). Saídas dentro do repo via env vars `TCC_SAIDA_EXTRACAO`/`TCC_SAIDA_AVALIACOES`/`TCC_SAIDA_EXTRACAO_AUDIO` (padrões `dataset_extracao/`, `avaliacoes/`, `extracao_carac_audio/`). Composição CNN fica fora do repo em `/dataset_cnn_comp` (env var `TCC_SAIDA_CNN_COMP`).
 - `src/pre_processamento/` — pré-processamento (carregamento, filtros, espectrogramas, janelas, ROI):
   - `helpers.py`, `espectrograma_gen.py`, `segmentacao.py` (ROI), `remocao_ruido_img.py` (legado), `limpeza_janelas.py` (legado), `pre_proc.md`.
 - `src/extracao/` — extração de imagens:
@@ -330,9 +341,19 @@ python src/verificar_caracteristicas.py [nome_do_arquivo.npz]  # checa shape, Na
   - `separados_classificador.py` (SVM/RF isolados), `svm_rf.py` (Voting SVM+RF), `xg_rf.py` (XGBoost+RF).
   - `svm_chi2.py` (SVM chi² por visão), `svm_chi2_audio.py` (híbrido multimodal).
   - `dados.py` (carregamento, filtering, subsampling), `treino.py` (CV), `avaliacao.py`, `metricas.py`.
+- `src/cnn_ponto_ponto/` — cenário 3 (CNN ponto-a-ponto):
+  - `gerar_dataset_comp.py` — gera composição RGB (3 canais) como PNG por áudio.
+  - `estratificacao.py` — divisão intra-classe 70/15/15 → CSVs (treino/val/test).
+  - `dataset_cnn.py` — Dataset PyTorch (treino: random crop + resize 512; val: crop central fixo; teste: 5 janelas empilhadas).
+  - `modelo.py` — carrega modelo pré-treinado via `timm.create_model` (convnext_tiny, 3 canais). `num_classes` é **derivado do dataset** (nº real de classes após a estratificação), não fixo em 206.
+  - `treino_utils.py` — pesos balanced (inverso da frequência, CrossEntropyLoss) + AdamW + CosineAnnealingLR.
+  - `treino_cnn.py` — loop de treino com mixed precision (AMP, `torch.amp`): treina por época + avalia val (F1-macro); salva checkpoint em `avaliacoes/checkpoints_cnn/` só quando o F1-macro melhora.
+  - `inferencia.py` — inferência multi-crop no teste: média das probabilidades softmax entre as 5 janelas → classe final; salva avaliação detalhada em `avaliacoes/` (modelo, parâmetros, técnica e CNN usada).
 - `src/verificar_caracteristicas.py` — leitor de um `.npz` de características.
 - `dataset_extracao/` — saída dos vetores de imagem (`*.npz`).
 - `extracao_carac_audio/` — saída dos vetores de áudio (`*.npz`).
+- `/dataset_cnn_comp/` — saída das composições RGB (PNGs organizados por rótulo, para CNN). **Fora do repositório** (raiz da VPS).
+- `rotulos_cnn/` — CSVs de estratificação intra-classe (treino/val/test.csv) para o cenário CNN.
 - `backup_code/pre_processamento_v1/` — versão arquivada do pipeline (somente leitura).
 
 ## 14. Status dos módulos legados

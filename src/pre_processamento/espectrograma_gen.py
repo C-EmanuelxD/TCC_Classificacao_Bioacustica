@@ -22,6 +22,12 @@ LIMITE_DB = 120
 #Em segunodos
 TEMPO_PADRAO_AUDIO = 40
 
+# Faixa de dB usada na normalização da composição (3 canais) para uint8 RGB.
+# Deve manter-se consistente com extrator.DB_MIN/DB_MAX (-120..0), que usa
+# a mesma faixa para converter as janelas individualmente em tons de cinza.
+DB_MIN_COMP = -120.0
+DB_MAX_COMP = 0.0
+
 
 
 def _high_pass_filter(audio, cutoff, sr, order=5):
@@ -99,6 +105,19 @@ def gerar_espectrogramas(audio: np.array):
     matriz_espectrogramas = np.stack([mel_spec_db, harmonic_mel_spec_db, percussive_mel_spec_db], axis=-1)
 
     return mel_spec_db, harmonic_mel_spec_db, percussive_mel_spec_db, matriz_espectrogramas
+
+
+def matriz_para_rgb(matriz_espectrogramas: np.ndarray) -> np.ndarray:
+    """
+        Converte a matriz de composição (H, W, 3) float (dB) para RGB uint8
+        (H, W, 3): cada canal é normalizado pela faixa fixa [DB_MIN_COMP,
+        DB_MAX_COMP] → [0, 255], com clip. Ordem dos canais:
+        mel → R, harmonic → G, percussive → B.
+    """
+    normalizada = (
+        (matriz_espectrogramas - DB_MIN_COMP) / (DB_MAX_COMP - DB_MIN_COMP) * 255.0
+    )
+    return np.clip(normalizada, 0, 255).astype(np.uint8)
 
 
 def criar_espectrogramas(audio: np.array, caminho_saida=SAIDA_TESTE):

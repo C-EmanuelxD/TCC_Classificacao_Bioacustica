@@ -27,13 +27,20 @@ def calcular_metricas(y_true, y_pred, classes):
 
     acuracia = float(accuracy_score(y_true, y_pred))
 
+    # labels fixo (0..len(classes)-1): garante um valor por classe mesmo quando
+    # nem todas aparecem em y_true/y_pred (ex.: predição CNN que não cobre todas).
+    rotulos_indices = np.arange(len(classes))
+
     precision_macro = float(precision_score(y_true, y_pred, average='macro', zero_division=0))
     recall_macro = float(recall_score(y_true, y_pred, average='macro', zero_division=0))
     f1_macro = float(f1_score(y_true, y_pred, average='macro', zero_division=0))
 
-    precision_por = precision_score(y_true, y_pred, average=None, zero_division=0)
-    recall_por = recall_score(y_true, y_pred, average=None, zero_division=0)
-    f1_por = f1_score(y_true, y_pred, average=None, zero_division=0)
+    precision_por = precision_score(y_true, y_pred, average=None, zero_division=0,
+                                    labels=rotulos_indices)
+    recall_por = recall_score(y_true, y_pred, average=None, zero_division=0,
+                              labels=rotulos_indices)
+    f1_por = f1_score(y_true, y_pred, average=None, zero_division=0,
+                      labels=rotulos_indices)
 
     metricas_por_classe = []
     for i, classe in enumerate(classes):
@@ -44,7 +51,7 @@ def calcular_metricas(y_true, y_pred, classes):
             'f1': float(f1_por[i]),
         })
 
-    matriz = confusion_matrix(y_true, y_pred, labels=np.arange(len(classes)))
+    matriz = confusion_matrix(y_true, y_pred, labels=rotulos_indices)
 
     return {
         'accuracy': acuracia,

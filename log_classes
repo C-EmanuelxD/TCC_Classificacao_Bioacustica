@@ -1,0 +1,167 @@
+== Diagnóstico de classes — /workspace/pasta_mae/rotulos_cnn ===
+
+===== Split 'treino' =====
+Amostras: 24430 | Classes: 191
+
+Histograma de classes por nº de amostras:
+    1 amostra(s):    0 classe(s)
+    2 amostra(s):    0 classe(s)
+    3 amostra(s):    4 classe(s)
+    4 amostra(s):    5 classe(s)
+    5 amostra(s):    1 classe(s)
+    6 amostra(s):    1 classe(s)
+    7 amostra(s):    4 classe(s)
+    8 amostra(s):    1 classe(s)
+    9 amostra(s):    2 classe(s)
+   10 amostra(s):    1 classe(s)
+  >10 amostras:  172 classe(s)
+
+Classes mais RARAS (menos amostras):
+  738183: 3
+  1595929: 3
+  66971: 3
+  23154: 3
+  22961: 4
+  67252: 4
+  760266: 4
+  22930: 4
+  22985: 4
+  22967: 5
+  555145: 6
+  22983: 7
+  24287: 7
+  74113: 7
+  1161364: 7
+  1176823: 8
+  67107: 9
+  43435: 9
+  ocecra1: 10
+  555146: 12
+
+Classes mais ABUNDANTES:
+  rubthr1: 349
+  banana: 348
+  fepowl: 347
+  houspa: 347
+  soulap1: 347
+
+Desbalanceamento (amostras por classe):
+  min=3 | mediana=95 | média=127.9 | máx=349 | desvio=106.4
+
+Consistência dos rotulo_id:
+    OK: ids contíguos 0..190 (191 classes)
+
+===== Split 'val' =====
+Amostras: 5247 | Classes: 191
+
+Histograma de classes por nº de amostras:
+    1 amostra(s):   13 classe(s)
+    2 amostra(s):    6 classe(s)
+    3 amostra(s):    6 classe(s)
+    4 amostra(s):    6 classe(s)
+    5 amostra(s):    2 classe(s)
+    6 amostra(s):    2 classe(s)
+    7 amostra(s):    3 classe(s)
+    8 amostra(s):    2 classe(s)
+    9 amostra(s):    5 classe(s)
+   10 amostra(s):    5 classe(s)
+  >10 amostras:  141 classe(s)
+
+Classes mais RARAS (menos amostras):
+  22985: 1
+  760266: 1
+  74113: 1
+  22967: 1
+  23154: 1
+  22983: 1
+  555145: 1
+  67252: 1
+  22961: 1
+  738183: 1
+  66971: 1
+  22930: 1
+  1595929: 1
+  43435: 2
+  ocecra1: 2
+  67107: 2
+  1161364: 2
+  24287: 2
+  1176823: 2
+  555146: 3
+
+Classes mais ABUNDANTES:
+  banana: 75
+  fepowl: 75
+  soulap1: 75
+  rubthr1: 75
+  bobfly1: 74
+
+Consistência dos rotulo_id:
+    OK: ids contíguos 0..190 (191 classes)
+
+===== Split 'teste' =====
+Amostras: 5347 | Classes: 191
+
+Histograma de classes por nº de amostras:
+    1 amostra(s):    8 classe(s)
+    2 amostra(s):    8 classe(s)
+    3 amostra(s):    6 classe(s)
+    4 amostra(s):    5 classe(s)
+    5 amostra(s):    5 classe(s)
+    6 amostra(s):    1 classe(s)
+    7 amostra(s):    5 classe(s)
+    8 amostra(s):    1 classe(s)
+    9 amostra(s):    4 classe(s)
+   10 amostra(s):    4 classe(s)
+  >10 amostras:  144 classe(s)
+
+Classes mais RARAS (menos amostras):
+  22985: 1
+  66971: 1
+  67252: 1
+  22961: 1
+  23154: 1
+  22930: 1
+  738183: 1
+  1595929: 1
+  22967: 2
+  24287: 2
+  555145: 2
+  760266: 2
+  22983: 2
+  1161364: 2
+  74113: 2
+  1176823: 2
+  nacnig1: 3
+  ocecra1: 3
+  555146: 3
+  67107: 3
+
+Classes mais ABUNDANTES:
+  socfly1: 75
+  coffal1: 75
+  soulap1: 75
+  fepowl: 75
+  banana: 75
+
+Consistência dos rotulo_id:
+    OK: ids contíguos 0..190 (191 classes)
+
+===== Proporção por classe (treino/val/teste) em classes pequenas =====
+  738183: treino=3 val=1 teste=1
+  23154: treino=3 val=1 teste=1
+  66971: treino=3 val=1 teste=1
+  1595929: treino=3 val=1 teste=1
+  67252: treino=4 val=1 teste=1
+  22961: treino=4 val=1 teste=1
+  22985: treino=4 val=1 teste=1
+  760266: treino=4 val=1 teste=2
+  22930: treino=4 val=1 teste=1
+  22967: treino=5 val=1 teste=2
+  555145: treino=6 val=1 teste=2
+  22983: treino=7 val=1 teste=2
+  74113: treino=7 val=1 teste=2
+  24287: treino=7 val=2 teste=2
+  1161364: treino=7 val=2 teste=2
+
+=== Diagnóstico concluído ===

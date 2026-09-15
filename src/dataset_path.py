@@ -75,6 +75,19 @@ if _SAIDA_EXTRACAO_AUDIO_ENV:
 else:
     PATH_SAIDA_EXTRACAO_AUDIO = RAIZ_REPO / 'extracao_carac_audio'
 
+# ============================================================================
+# Saída das composições RGB (matriz 3 canais como PNG) para CNN ponto-a-ponto.
+# Fica FORA do repositório, na raiz "/" da VPS (um nível acima de /workspace),
+# pois os PNGs ocupam muito disco. Prioridade: variável de ambiente
+# TCC_SAIDA_CNN_COMP; senão /dataset_cnn_comp.
+# ============================================================================
+_SAIDA_CNN_COMP_ENV = os.environ.get('TCC_SAIDA_CNN_COMP')
+
+if _SAIDA_CNN_COMP_ENV:
+    PATH_SAIDA_CNN_COMP = Path(_SAIDA_CNN_COMP_ENV).expanduser()
+else:
+    PATH_SAIDA_CNN_COMP = Path('/dataset_cnn_comp')
+
 
 def verificar_dirs_saida() -> dict:
     """
