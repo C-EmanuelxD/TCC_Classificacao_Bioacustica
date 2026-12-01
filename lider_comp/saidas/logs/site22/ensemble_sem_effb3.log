@@ -1,0 +1,16 @@
+Perch nativo (cache): 203/234 classes cobertas
+  0%|          | 0/26 [00:00<?, ?it/s]  4%|▍         | 1/26 [00:03<01:17,  3.10s/it]  8%|▊         | 2/26 [00:03<00:42,  1.75s/it] 12%|█▏        | 3/26 [00:04<00:28,  1.26s/it] 15%|█▌        | 4/26 [00:05<00:22,  1.04s/it] 19%|█▉        | 5/26 [00:06<00:19,  1.08it/s] 23%|██▎       | 6/26 [00:06<00:16,  1.19it/s] 27%|██▋       | 7/26 [00:07<00:15,  1.24it/s] 31%|███       | 8/26 [00:08<00:14,  1.26it/s] 35%|███▍      | 9/26 [00:08<00:12,  1.32it/s] 38%|███▊      | 10/26 [00:09<00:11,  1.39it/s] 42%|████▏     | 11/26 [00:10<00:10,  1.39it/s] 46%|████▌     | 12/26 [00:10<00:09,  1.41it/s] 50%|█████     | 13/26 [00:11<00:09,  1.40it/s] 54%|█████▍    | 14/26 [00:12<00:08,  1.47it/s] 58%|█████▊    | 15/26 [00:12<00:07,  1.48it/s] 62%|██████▏   | 16/26 [00:13<00:06,  1.47it/s] 65%|██████▌   | 17/26 [00:14<00:05,  1.50it/s] 69%|██████▉   | 18/26 [00:14<00:05,  1.55it/s] 73%|███████▎  | 19/26 [00:15<00:04,  1.52it/s] 77%|███████▋  | 20/26 [00:16<00:03,  1.50it/s] 81%|████████  | 21/26 [00:16<00:03,  1.47it/s] 85%|████████▍ | 22/26 [00:17<00:02,  1.51it/s] 88%|████████▊ | 23/26 [00:18<00:01,  1.55it/s] 92%|█████████▏| 24/26 [00:18<00:01,  1.52it/s] 96%|█████████▌| 25/26 [00:19<00:00,  1.49it/s]100%|██████████| 26/26 [00:20<00:00,  1.47it/s]100%|██████████| 26/26 [00:20<00:00,  1.29it/s]
+checkpoints: lider_comp/saidas/modelos/site22/effv2s_sed_especie_perch_s1/ns1.pt, lider_comp/saidas/modelos/site22/effv2s_sed_especie_perch_s2/ns2.pt, lider_comp/saidas/modelos/site22/nfnet_mlp_especie_perch_s3/ns2.pt, lider_comp/saidas/modelos/site22/nfnet_sed_especie_perch_s1/ns2.pt, lider_comp/saidas/modelos/site22/nfnet_sed_especie_protopnet_s2/ns2.pt, lider_comp/saidas/modelos/site22/nfnet_sed_genero_perch_s4/ns2.pt, lider_comp/saidas/modelos/site22/regnety032_sed_especie_perch_s1/ns2.pt, lider_comp/saidas/modelos/site22/regnety032_sed_especie_perch_s2/ns3.pt
+[site22] AUC bruto        0.7969  (todas as classes)
+[site22] AUC pós-proc.    0.8248  (todas as classes)
+--- mesmas 203 classes cobertas pelo Perch (comparação justa) ---
+[site22] AUC bruto        0.9435
+[site22] AUC pós-proc.    0.9443
+[site22] AUC Perch nativo 0.9112
+[site22] AUC rank blend   0.9482  (todas as classes: 0.8268)
+--- por grupo taxonômico (FT pós | Perch, nas classes cobertas; n = classes com positivo) ---
+  Amphibia   n= 14  FT todas 0.9412  FT cobertas 0.9543  Perch 0.8426
+  Aves       n= 19  FT todas 0.9351  FT cobertas 0.9351  Perch 0.9499
+  Insecta    n= 25  FT todas 0.6963  FT cobertas nan  Perch nan
+  Mammalia   n=  2  FT todas 0.6454  FT cobertas 1.0000  Perch 1.0000
+  Reptilia   n=  1  FT todas 0.6710  FT cobertas nan  Perch nan

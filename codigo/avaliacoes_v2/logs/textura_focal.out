@@ -1,0 +1,26 @@
+[textura_5s] focal: 95,999 janelas em 24 partes | cuda | dim 1128
+[textura_5s] parte 1/24: 7.1 ms/janela | restam ~0.19 h
+[textura_5s] parte 2/24: 7.0 ms/janela | restam ~0.18 h
+[textura_5s] parte 3/24: 7.0 ms/janela | restam ~0.17 h
+[textura_5s] parte 4/24: 7.0 ms/janela | restam ~0.16 h
+[textura_5s] parte 5/24: 7.1 ms/janela | restam ~0.15 h
+[textura_5s] parte 6/24: 7.1 ms/janela | restam ~0.14 h
+[textura_5s] parte 7/24: 7.1 ms/janela | restam ~0.14 h
+[textura_5s] parte 8/24: 7.1 ms/janela | restam ~0.13 h
+[textura_5s] parte 9/24: 7.1 ms/janela | restam ~0.12 h
+[textura_5s] parte 10/24: 7.1 ms/janela | restam ~0.11 h
+[textura_5s] parte 11/24: 7.1 ms/janela | restam ~0.10 h
+[textura_5s] parte 12/24: 7.1 ms/janela | restam ~0.10 h
+[textura_5s] parte 13/24: 7.1 ms/janela | restam ~0.09 h
+[textura_5s] parte 14/24: 7.1 ms/janela | restam ~0.08 h
+[textura_5s] parte 15/24: 7.1 ms/janela | restam ~0.07 h
+[textura_5s] parte 16/24: 7.1 ms/janela | restam ~0.06 h
+[textura_5s] parte 17/24: 7.1 ms/janela | restam ~0.06 h
+[textura_5s] parte 18/24: 7.1 ms/janela | restam ~0.05 h
+[textura_5s] parte 19/24: 7.1 ms/janela | restam ~0.04 h
+[textura_5s] parte 20/24: 7.1 ms/janela | restam ~0.03 h
+[textura_5s] parte 21/24: 7.1 ms/janela | restam ~0.02 h
+[textura_5s] parte 22/24: 7.1 ms/janela | restam ~0.02 h
+[textura_5s] parte 23/24: 7.1 ms/janela | restam ~0.01 h
+[textura_5s] parte 24/24: 7.1 ms/janela | restam ~0.00 h
+[textura_5s] /workspace/pasta_mae/codigo/dataset_extracao/textura_5s/focal.npz: (95999, 1128) | 7.6 ms/janela

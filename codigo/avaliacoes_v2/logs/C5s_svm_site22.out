@@ -1,0 +1,14 @@
+[dev C] hinge2 C=1e-05: AUC dev 0.6736 | 300 iter, 0/206 convergidas, 23 s
+[dev C] hinge2 C=0.0001: AUC dev 0.6887 | 300 iter, 0/206 convergidas, 12 s
+[dev C] hinge2 C=0.001: AUC dev 0.6796 | 300 iter, 0/206 convergidas, 12 s
+[dev C] hinge2 C=0.01: AUC dev 0.6747 | 300 iter, 0/206 convergidas, 12 s
+[dev C] escolhido C=0.0001 -> /workspace/pasta_mae/codigo/avaliacoes_v2/C_escolhido_svm_textura.json
+[C] hinge2/textura: C = 0.0001
+[Linear] 26/234 classes sem positivo no treino -> score NaN
+[Linear] hinge2 | L-BFGS em cuda | n=102088 d=3384 K=208 | até 300 iterações
+[----------------------------------------]   0.0% (0/208) classes convergidas | iter 50/300 | 2s[----------------------------------------]   0.0% (0/208) classes convergidas | iter 100/300 | 3s[----------------------------------------]   0.0% (0/208) classes convergidas | iter 150/300 | 5s[----------------------------------------]   0.0% (0/208) classes convergidas | iter 200/300 | 7s[----------------------------------------]   0.0% (0/208) classes convergidas | iter 250/300 | 8s[----------------------------------------]   0.0% (0/208) classes convergidas | iter 300/300 | 10s
+[Linear] [Aviso] 208/208 classes sem atingir a tolerância (iter=300).
+[C5s_svm] treino {'n_focal': 95999, 'n_lss': 477, 'n_pl': 5612} em 13 s | {'perda': 'hinge2', 'device': 'cuda', 'iteracoes': 300, 'classes_convergidas': 0, 'classes_ativas': 208, 'n_treino': 102088, 'tempo_s': 9.8}
+[C5s_svm] AUC 203 = 0.7397 [0.6667, 0.7944] | todas = 0.7281 | cobertura 57% | Amph 0.8009 Aves 0.6941 Inse —
+[C5s_svm_pp] AUC 203 = 0.7603 [0.6797, 0.8238] | todas = 0.7464 | cobertura 57% | Amph 0.8286 Aves 0.7119 Inse —
+[C5s_svm_pp_perch] AUC 203 = 0.8223 [0.7519, 0.8812] | todas = 0.8031 | cobertura 57% | Amph 0.8533 Aves 0.7995 Inse —

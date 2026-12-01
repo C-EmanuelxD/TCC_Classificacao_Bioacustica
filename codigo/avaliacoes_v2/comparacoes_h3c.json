@@ -1,0 +1,61 @@
+{
+  "novas": [
+    {
+      "recorte": "203",
+      "n_classes": 31,
+      "delta": -0.1665,
+      "ic95": [
+        -0.2117,
+        -0.1261
+      ],
+      "p_bootstrap": 0.0,
+      "descricao": "H3c × H3 (SVM)"
+    },
+    {
+      "recorte": "203",
+      "n_classes": 31,
+      "delta": -0.1444,
+      "ic95": [
+        -0.1871,
+        -0.1006
+      ],
+      "p_bootstrap": 0.0,
+      "descricao": "H3c × H3 (logística)"
+    },
+    {
+      "recorte": "203",
+      "n_classes": 25,
+      "delta": 0.0052,
+      "ic95": [
+        -0.0576,
+        0.0661
+      ],
+      "p_bootstrap": 0.97,
+      "descricao": "H3c SVM × E1"
+    }
+  ],
+  "holm": {
+    "H3 logística × Perch nativo": 0.064,
+    "H3 SVM × Perch nativo": 0.784,
+    "C5s × H8 (SVM)": 0.022,
+    "H8 × H3 (logística)": 0.264,
+    "H8 × H3 (SVM)": 0.034,
+    "H8 SVM sem PL × H3 SVM": 0.704,
+    "H8 SVM com × sem PL": 0.702,
+    "H8 SVM com × sem PL (pós + Perch)": 0.784,
+    "SVM × logística (H8)": 0.022,
+    "Pós × bruto (H8 logística)": 0.56,
+    "Pós × bruto (E206)": 0.022,
+    "H8 SVM × Perch nativo (bruto)": 0.94,
+    "H8 SVM (pós + Perch) × Perch nativo": 0.064,
+    "H8 SVM sem PL (pós + Perch) × Perch nativo": 0.064,
+    "H8 SVM (pós + Perch) × E206 (pós + Perch)": 0.064,
+    "H8 log. (pós + Perch) × E206 (pós + Perch)": 0.216,
+    "CP precoce × H8 (SVM)": 1.0,
+    "CP tardio × H8 (SVM)": 0.94,
+    "CP precoce × H8 (logística)": 0.94,
+    "H3c × H3 (SVM)": 0.022,
+    "H3c × H3 (logística)": 0.022,
+    "H3c SVM × E1": 1.0
+  }
+}

@@ -1,0 +1,85 @@
+espaço estendido: 63 saídas, 63 colunas da submissão; 650 focais
+LSS: 477 treino, 262 validação (site22)
+destilado carregado de /workspace/pasta_mae/lider_comp/saidas/modelos/site22/effb3_sed_estendido_perch_s1/dest.pt: 572 tensores, 0 faltando
+batch 64 x 1 = 64 (+2 LSS limpos por lote)
+ep 1/40:   0%|          | 0/10 [00:00<?, ?it/s]ep 1/40: 100%|██████████| 10/10 [00:20<00:00,  2.02s/it]
+ep 1: perda 4.0979  AUC LSS-val 0.5321  [0.5 min, VRAM pico 5.4 GB]
+ep 2/40:   0%|          | 0/10 [00:00<?, ?it/s]ep 2/40: 100%|██████████| 10/10 [00:03<00:00,  2.61it/s]
+ep 2: perda 3.7459  AUC LSS-val 0.5372  [0.1 min, VRAM pico 5.4 GB]
+ep 3/40:   0%|          | 0/10 [00:00<?, ?it/s]ep 3/40: 100%|██████████| 10/10 [00:03<00:00,  2.67it/s]
+ep 3: perda 3.0886  AUC LSS-val 0.5498  [0.1 min, VRAM pico 5.4 GB]
+ep 4/40:   0%|          | 0/10 [00:00<?, ?it/s]ep 4/40: 100%|██████████| 10/10 [00:04<00:00,  2.47it/s]
+ep 4: perda 2.6147  AUC LSS-val 0.5628  [0.1 min, VRAM pico 5.4 GB]
+ep 5/40:   0%|          | 0/10 [00:00<?, ?it/s]ep 5/40: 100%|██████████| 10/10 [00:02<00:00,  3.36it/s]
+ep 5: perda 2.0317  AUC LSS-val 0.5346  [0.1 min, VRAM pico 5.4 GB]
+ep 6/40:   0%|          | 0/10 [00:00<?, ?it/s]ep 6/40: 100%|██████████| 10/10 [00:04<00:00,  2.42it/s]
+ep 6: perda 2.0157  AUC LSS-val 0.5649  [0.1 min, VRAM pico 5.4 GB]
+ep 7/40:   0%|          | 0/10 [00:00<?, ?it/s]ep 7/40: 100%|██████████| 10/10 [00:03<00:00,  2.70it/s]
+ep 7: perda 1.6752  AUC LSS-val 0.5558  [0.1 min, VRAM pico 5.4 GB]
+ep 8/40:   0%|          | 0/10 [00:00<?, ?it/s]ep 8/40: 100%|██████████| 10/10 [00:03<00:00,  2.76it/s]
+ep 8: perda 1.4913  AUC LSS-val 0.5562  [0.1 min, VRAM pico 5.4 GB]
+ep 9/40:   0%|          | 0/10 [00:00<?, ?it/s]ep 9/40: 100%|██████████| 10/10 [00:03<00:00,  2.63it/s]
+ep 9: perda 1.5486  AUC LSS-val 0.5616  [0.1 min, VRAM pico 5.4 GB]
+ep 10/40:   0%|          | 0/10 [00:00<?, ?it/s]ep 10/40: 100%|██████████| 10/10 [00:03<00:00,  2.56it/s]
+ep 10: perda 1.5914  AUC LSS-val 0.5537  [0.1 min, VRAM pico 5.4 GB]
+ep 11/40:   0%|          | 0/10 [00:00<?, ?it/s]ep 11/40: 100%|██████████| 10/10 [00:04<00:00,  2.36it/s]
+ep 11: perda 1.7104  AUC LSS-val 0.5637  [0.1 min, VRAM pico 5.4 GB]
+ep 12/40:   0%|          | 0/10 [00:00<?, ?it/s]ep 12/40: 100%|██████████| 10/10 [00:03<00:00,  2.68it/s]
+ep 12: perda 1.2914  AUC LSS-val 0.5763  [0.1 min, VRAM pico 5.4 GB]
+ep 13/40:   0%|          | 0/10 [00:00<?, ?it/s]ep 13/40: 100%|██████████| 10/10 [00:03<00:00,  2.72it/s]
+ep 13: perda 1.3620  AUC LSS-val 0.5801  [0.1 min, VRAM pico 5.4 GB]
+ep 14/40:   0%|          | 0/10 [00:00<?, ?it/s]ep 14/40: 100%|██████████| 10/10 [00:03<00:00,  2.50it/s]
+ep 14: perda 1.4528  AUC LSS-val 0.5753  [0.1 min, VRAM pico 5.4 GB]
+ep 15/40:   0%|          | 0/10 [00:00<?, ?it/s]ep 15/40: 100%|██████████| 10/10 [00:03<00:00,  2.54it/s]
+ep 15: perda 1.3279  AUC LSS-val 0.5629  [0.1 min, VRAM pico 5.4 GB]
+ep 16/40:   0%|          | 0/10 [00:00<?, ?it/s]ep 16/40: 100%|██████████| 10/10 [00:04<00:00,  2.38it/s]
+ep 16: perda 1.3494  AUC LSS-val 0.5693  [0.1 min, VRAM pico 5.4 GB]
+ep 17/40:   0%|          | 0/10 [00:00<?, ?it/s]ep 17/40: 100%|██████████| 10/10 [00:03<00:00,  2.59it/s]
+ep 17: perda 1.4171  AUC LSS-val 0.5775  [0.1 min, VRAM pico 5.4 GB]
+ep 18/40:   0%|          | 0/10 [00:00<?, ?it/s]ep 18/40: 100%|██████████| 10/10 [00:03<00:00,  2.82it/s]
+ep 18: perda 1.1552  AUC LSS-val 0.5819  [0.1 min, VRAM pico 5.4 GB]
+ep 19/40:   0%|          | 0/10 [00:00<?, ?it/s]ep 19/40: 100%|██████████| 10/10 [00:03<00:00,  3.25it/s]
+ep 19: perda 0.8391  AUC LSS-val 0.5969  [0.1 min, VRAM pico 5.4 GB]
+ep 20/40:   0%|          | 0/10 [00:00<?, ?it/s]ep 20/40: 100%|██████████| 10/10 [00:03<00:00,  2.77it/s]
+ep 20: perda 1.0306  AUC LSS-val 0.6013  [0.1 min, VRAM pico 5.4 GB]
+ep 21/40:   0%|          | 0/10 [00:00<?, ?it/s]ep 21/40: 100%|██████████| 10/10 [00:03<00:00,  2.57it/s]
+ep 21: perda 1.3862  AUC LSS-val 0.6106  [0.1 min, VRAM pico 5.4 GB]
+ep 22/40:   0%|          | 0/10 [00:00<?, ?it/s]ep 22/40: 100%|██████████| 10/10 [00:03<00:00,  2.72it/s]
+ep 22: perda 1.1647  AUC LSS-val 0.6077  [0.1 min, VRAM pico 5.4 GB]
+ep 23/40:   0%|          | 0/10 [00:00<?, ?it/s]ep 23/40: 100%|██████████| 10/10 [00:03<00:00,  2.96it/s]
+ep 23: perda 0.9325  AUC LSS-val 0.5961  [0.1 min, VRAM pico 5.4 GB]
+ep 24/40:   0%|          | 0/10 [00:00<?, ?it/s]ep 24/40: 100%|██████████| 10/10 [00:04<00:00,  2.44it/s]
+ep 24: perda 1.1401  AUC LSS-val 0.5898  [0.1 min, VRAM pico 5.4 GB]
+ep 25/40:   0%|          | 0/10 [00:00<?, ?it/s]ep 25/40: 100%|██████████| 10/10 [00:04<00:00,  2.32it/s]
+ep 25: perda 1.2564  AUC LSS-val 0.5953  [0.1 min, VRAM pico 5.4 GB]
+ep 26/40:   0%|          | 0/10 [00:00<?, ?it/s]ep 26/40: 100%|██████████| 10/10 [00:03<00:00,  2.51it/s]
+ep 26: perda 1.3546  AUC LSS-val 0.5987  [0.1 min, VRAM pico 5.4 GB]
+ep 27/40:   0%|          | 0/10 [00:00<?, ?it/s]ep 27/40: 100%|██████████| 10/10 [00:03<00:00,  2.57it/s]
+ep 27: perda 1.2280  AUC LSS-val 0.5989  [0.1 min, VRAM pico 5.4 GB]
+ep 28/40:   0%|          | 0/10 [00:00<?, ?it/s]ep 28/40: 100%|██████████| 10/10 [00:04<00:00,  2.42it/s]
+ep 28: perda 1.2316  AUC LSS-val 0.5958  [0.1 min, VRAM pico 5.4 GB]
+ep 29/40:   0%|          | 0/10 [00:00<?, ?it/s]ep 29/40: 100%|██████████| 10/10 [00:03<00:00,  3.06it/s]
+ep 29: perda 0.9269  AUC LSS-val 0.5846  [0.1 min, VRAM pico 5.4 GB]
+ep 30/40:   0%|          | 0/10 [00:00<?, ?it/s]ep 30/40: 100%|██████████| 10/10 [00:04<00:00,  2.37it/s]
+ep 30: perda 1.2128  AUC LSS-val 0.5867  [0.1 min, VRAM pico 5.4 GB]
+ep 31/40:   0%|          | 0/10 [00:00<?, ?it/s]ep 31/40: 100%|██████████| 10/10 [00:03<00:00,  2.83it/s]
+ep 31: perda 1.0134  AUC LSS-val 0.5842  [0.1 min, VRAM pico 5.4 GB]
+ep 32/40:   0%|          | 0/10 [00:00<?, ?it/s]ep 32/40: 100%|██████████| 10/10 [00:04<00:00,  2.33it/s]
+ep 32: perda 1.3488  AUC LSS-val 0.5818  [0.1 min, VRAM pico 5.4 GB]
+ep 33/40:   0%|          | 0/10 [00:00<?, ?it/s]ep 33/40: 100%|██████████| 10/10 [00:04<00:00,  2.28it/s]
+ep 33: perda 1.4270  AUC LSS-val 0.5858  [0.1 min, VRAM pico 5.4 GB]
+ep 34/40:   0%|          | 0/10 [00:00<?, ?it/s]ep 34/40: 100%|██████████| 10/10 [00:03<00:00,  2.90it/s]
+ep 34: perda 1.0017  AUC LSS-val 0.5779  [0.1 min, VRAM pico 5.4 GB]
+ep 35/40:   0%|          | 0/10 [00:00<?, ?it/s]ep 35/40: 100%|██████████| 10/10 [00:03<00:00,  2.75it/s]
+ep 35: perda 1.1175  AUC LSS-val 0.5806  [0.1 min, VRAM pico 5.4 GB]
+ep 36/40:   0%|          | 0/10 [00:00<?, ?it/s]ep 36/40: 100%|██████████| 10/10 [00:03<00:00,  3.07it/s]
+ep 36: perda 0.7581  AUC LSS-val 0.5788  [0.1 min, VRAM pico 5.4 GB]
+ep 37/40:   0%|          | 0/10 [00:00<?, ?it/s]ep 37/40: 100%|██████████| 10/10 [00:03<00:00,  2.83it/s]
+ep 37: perda 0.9996  AUC LSS-val 0.5800  [0.1 min, VRAM pico 5.4 GB]
+ep 38/40:   0%|          | 0/10 [00:00<?, ?it/s]ep 38/40: 100%|██████████| 10/10 [00:04<00:00,  2.44it/s]
+ep 38: perda 1.1913  AUC LSS-val 0.5838  [0.1 min, VRAM pico 5.4 GB]
+ep 39/40:   0%|          | 0/10 [00:00<?, ?it/s]ep 39/40: 100%|██████████| 10/10 [00:03<00:00,  3.07it/s]
+ep 39: perda 0.8450  AUC LSS-val 0.5798  [0.1 min, VRAM pico 5.4 GB]
+ep 40/40:   0%|          | 0/10 [00:00<?, ?it/s]ep 40/40: 100%|██████████| 10/10 [00:03<00:00,  2.81it/s]
+ep 40: perda 1.0807  AUC LSS-val 0.5825  [0.1 min, VRAM pico 5.4 GB]
+checkpoint: /workspace/pasta_mae/lider_comp/saidas/modelos/site22/effb3_sed_estendido_perch_s1/sup.pt (AUC de validação 0.6106, divisão site22)

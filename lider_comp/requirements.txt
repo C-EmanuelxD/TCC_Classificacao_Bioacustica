@@ -1,0 +1,15 @@
+numpy
+pandas
+scipy
+scikit-learn
+soundfile
+librosa
+tqdm
+torch
+timm
+# professor Perch v2 (um dos dois)
+onnx                   # exportar_onnx.py
+onnxruntime            # Perch .onnx e inferência em CPU (onnxruntime-gpu na VPS)
+# tensorflow           # se usar o SavedModel do Kaggle Models
+# professor AudioProtoPNet (opcional, diversidade)
+# transformers>=4.45,<5   # o código remoto do AudioProtoPNet quebra no 5.x (all_tied_weights_keys)

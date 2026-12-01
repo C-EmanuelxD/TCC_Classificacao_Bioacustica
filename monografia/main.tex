@@ -1,0 +1,1607 @@
+% ============================================================
+% MONOGRAFIA DE TCC - UEM/DIN - Classe abnTeX2 (compilador: pdfLaTeX)
+% VERSÃO FINAL: 1ª fase (áudios focais) + 2ª fase (protocolo de campo Site-22)
+% COMO USAR NO OVERLEAF:
+%   1. Crie um projeto em branco e cole TODO este texto no main.tex.
+%   2. Envie figuras_final.zip ao projeto e descompacte (ele cria a pasta
+%      figuras/). Sem ela o texto compila igual, com uma caixa no lugar de
+%      cada figura.
+% ============================================================
+\begin{filecontents*}[overwrite]{referencias.bib}
+@article{aguiar2021, author={Aguiar, Rafael and Maguolo, Gianluca and Nanni, Loris and Costa, Yandre and Silla Jr., Carlos}, title={On the Importance of Passive Acoustic Monitoring Filters}, journal={Journal of Marine Science and Engineering}, volume={9}, number={7}, pages={685}, year={2021}}
+@article{aide2013, author={Aide, T. Mitchell and Corrada-Bravo, Carlos and Campos-Cerqueira, Marconi and Milan, Carlos and Vega, Giovany and Alvarez, Rafael}, title={Real-time bioacoustics monitoring and automated species identification}, journal={PeerJ}, volume={1}, pages={e103}, year={2013}}
+@misc{babych2026, author={Babych, Nikita}, title={1st place solution: Noisy Student meets distillation}, howpublished={Kaggle, BirdCLEF+ 2026}, year={2026}, url={https://www.kaggle.com/competitions/birdclef-2026/writeups/1st-place-solution-noisy-student-meets-distillati}, urlaccessdate={10 nov. 2026}}
+@misc{birdclef2026, author={{KAGGLE}}, title={{BirdCLEF+} 2026}, year={2026}, url={https://www.kaggle.com/competitions/birdclef-2026}, urlaccessdate={30 out. 2026}}
+@article{breiman2001, author={Breiman, Leo}, title={Random Forests}, journal={Machine Learning}, volume={45}, number={1}, pages={5--32}, year={2001}}
+@inproceedings{brock2021, author={Brock, Andrew and De, Soham and Smith, Samuel L. and Simonyan, Karen}, title={High-Performance Large-Scale Image Recognition Without Normalization}, booktitle={Proceedings of the 38th International Conference on Machine Learning}, series={Proceedings of Machine Learning Research}, volume={139}, pages={1059--1071}, year={2021}}
+@inproceedings{chen2013, author={Chen, Jie and Kellokumpu, Vili and Zhao, Guoying and Pietik{\"a}inen, Matti}, title={{RLBP}: robust local binary pattern}, booktitle={Proceedings of the British Machine Vision Conference}, pages={122.1--122.10}, year={2013}}
+@inproceedings{chen2016, author={Chen, Tianqi and Guestrin, Carlos}, title={{XGBoost}: a scalable tree boosting system}, booktitle={Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining}, pages={785--794}, year={2016}}
+@article{cortes1995, author={Cortes, Corinna and Vapnik, Vladimir}, title={Support-vector networks}, journal={Machine Learning}, volume={20}, number={3}, pages={273--297}, year={1995}}
+@inproceedings{deng2009, author={Deng, Jia and Dong, Wei and Socher, Richard and Li, Li-Jia and Li, Kai and Fei-Fei, Li}, title={{ImageNet}: a large-scale hierarchical image database}, booktitle={IEEE Conference on Computer Vision and Pattern Recognition}, pages={248--255}, year={2009}}
+@article{efron1979, author={Efron, Bradley}, title={Bootstrap methods: another look at the jackknife}, journal={The Annals of Statistics}, volume={7}, number={1}, pages={1--26}, year={1979}}
+@article{fan2008, author={Fan, Rong-En and Chang, Kai-Wei and Hsieh, Cho-Jui and Wang, Xiang-Rui and Lin, Chih-Jen}, title={{LIBLINEAR}: a library for large linear classification}, journal={Journal of Machine Learning Research}, volume={9}, pages={1871--1874}, year={2008}}
+@article{fawcett2006, author={Fawcett, Tom}, title={An introduction to {ROC} analysis}, journal={Pattern Recognition Letters}, volume={27}, number={8}, pages={861--874}, year={2006}}
+@inproceedings{fitzgerald2010, author={FitzGerald, Derry}, title={Harmonic/Percussive Separation using Median Filtering}, booktitle={Proceedings of the 13th International Conference on Digital Audio Effects (DAFx-10)}, address={Graz}, year={2010}}
+@article{ghani2023, author={Ghani, Burooj and Denton, Tom and Kahl, Stefan and Klinck, Holger}, title={Global birdsong embeddings enable superior transfer learning for bioacoustic classification}, journal={Scientific Reports}, volume={13}, pages={22876}, year={2023}}
+@misc{graybloom2026, author={{GRAYBLOOM}}, title={Reproduction-For-{BirdCLEF2026}}, howpublished={Repositório GitHub}, year={2026}, url={https://github.com/GrayBloom/Reproduction-For-BirdCLEF2026}, urlaccessdate={10 nov. 2026}}
+@article{haralick1973, author={Haralick, Robert M. and Shanmugam, K. and Dinstein, Its'hak}, title={Textural Features for Image Classification}, journal={IEEE Transactions on Systems, Man, and Cybernetics}, volume={v.~SMC-3}, number={6}, pages={610--621}, year={1973}}
+@article{heinrich2025, author={Heinrich, Ren{\'e} and Rauch, Lukas and Sick, Bernhard and Scholz, Christoph}, title={{AudioProtoPNet}: an interpretable deep learning model for bird sound classification}, journal={Ecological Informatics}, volume={87}, pages={103081}, year={2025}}
+@misc{hinton2015, author={Hinton, Geoffrey and Vinyals, Oriol and Dean, Jeff}, title={Distilling the knowledge in a neural network}, howpublished={Preprint arXiv:1503.02531}, year={2015}}
+@incollection{goyal2025, author={Goyal, Archna and Bhakhar, Ruchika and Singh, Surbhi}, title={Limitations and challenges of {AI} in wildlife conservation}, booktitle={{AI} and Machine Learning Techniques for Wildlife Conservation}, publisher={IGI Global Scientific Publishing}, address={Hershey}, chapter={14}, pages={363--394}, year={2025}}
+@article{holm1979, author={Holm, Sture}, title={A Simple Sequentially Rejective Multiple Test Procedure}, journal={Scandinavian Journal of Statistics}, volume={6}, number={2}, pages={65--70}, year={1979}}
+@book{ipbes2019, author={{IPBES}}, title={Summary for policymakers of the global assessment report on biodiversity and ecosystem services of the Intergovernmental Science-Policy Platform on Biodiversity and Ecosystem Services}, publisher={IPBES Secretariat}, address={Bonn}, year={2019}}
+@article{jolliffe2016, author={Jolliffe, Ian T. and Cadima, Jorge}, title={Principal component analysis: a review and recent developments}, journal={Philosophical Transactions of the Royal Society A}, volume={374}, number={2065}, pages={20150202}, year={2016}}
+@article{kahl2021, author={Kahl, Stefan and Wood, Connor M. and Eibl, Maximilian and Klinck, Holger}, title={{BirdNET}: a deep learning solution for avian diversity monitoring}, journal={Ecological Informatics}, volume={61}, pages={101236}, year={2021}}
+@article{kapoor2023, author={Kapoor, Sayash and Narayanan, Arvind}, title={Leakage and the reproducibility crisis in {\mbox{machine-learning-based}} science}, journal={Patterns}, volume={4}, number={9}, pages={100804}, year={2023}}
+@article{kong2020, author={Kong, Qiuqiang and Cao, Yin and Iqbal, Turab and Wang, Yuxuan and Wang, Wenwu and Plumbley, Mark D.}, title={{PANNs}: large-scale pretrained audio neural networks for audio pattern recognition}, journal={IEEE/ACM Transactions on Audio, Speech, and Language Processing}, volume={28}, pages={2880--2894}, year={2020}}
+@article{lecun2015, author={LeCun, Yann and Bengio, Yoshua and Hinton, Geoffrey}, title={Deep learning}, journal={Nature}, volume={521}, number={7553}, pages={436--444}, year={2015}}
+@inproceedings{lee2013, author={Lee, Dong-Hyun}, title={Pseudo-label: the simple and efficient semi-supervised learning method for deep neural networks}, booktitle={ICML 2013 Workshop on Challenges in Representation Learning}, address={Atlanta}, year={2013}}
+@article{liu1989, author={Liu, Dong C. and Nocedal, Jorge}, title={On the limited memory {BFGS} method for large scale optimization}, journal={Mathematical Programming}, volume={45}, pages={503--528}, year={1989}}
+@inproceedings{liu2022, author={Liu, Zhuang and Mao, Hanzi and Wu, Chao-Yuan and Feichtenhofer, Christoph and Darrell, Trevor and Xie, Saining}, title={A {ConvNet} for the 2020s}, booktitle={IEEE/CVF Conference on Computer Vision and Pattern Recognition}, pages={11976--11986}, year={2022}}
+@inproceedings{loshchilov2019, author={Loshchilov, Ilya and Hutter, Frank}, title={Decoupled Weight Decay Regularization}, booktitle={International Conference on Learning Representations}, year={2019}}
+@inproceedings{lucio2015, author={Lucio, Diego Rafael and Costa, Yandre M. G.}, title={Bird Species Classification Using Spectrograms}, booktitle={2015 XLI Latin American Computing Conference (CLEI)}, publisher={IEEE}, year={2015}}
+@inproceedings{lucio2016, author={Lucio, Diego Rafael and Costa, Yandre M. G.}, title={Bird species classification using visual and acoustic features extracted from audio signal}, booktitle={35th International Conference of the Chilean Computer Science Society (SCCC)}, publisher={IEEE}, year={2016}}
+@article{mcnemar1947, author={McNemar, Quinn}, title={Note on the sampling error of the difference between correlated proportions or percentages}, journal={Psychometrika}, volume={12}, number={2}, pages={153--157}, year={1947}}
+@inproceedings{nanni2016ictai, author={Nanni, Loris and Costa, Yandre M. G. and Lucio, Diego R. and Silla Jr., Carlos N. and Brahnam, Sheryl}, title={Combining visual and acoustic features for bird species classification}, booktitle={2016 IEEE 28th International Conference on Tools with Artificial Intelligence (ICTAI)}, publisher={IEEE}, year={2016}}
+@article{nanni2018iet, author={Nanni, Loris and Aguiar, Rafael L. and Costa, Yandre M. G. and Brahnam, Sheryl and Silla Jr., Carlos N. and Brattin, Ricky L. and Zhao, Zhao}, title={Bird and whale species identification using sound images}, journal={IET Computer Vision}, volume={12}, number={2}, pages={178--184}, year={2018}}
+@article{nanni2020eurasip, author={Nanni, Loris and Costa, Yandre M. G. and Aguiar, Rafael L. and Mangolin, Rafael B. and Brahnam, Sheryl and Silla Jr., Carlos N.}, title={Ensemble of convolutional neural networks to improve animal audio classification}, journal={EURASIP Journal on Audio, Speech, and Music Processing}, volume={2020}, pages={8}, year={2020}}
+@article{ojala2002, author={Ojala, Timo and Pietik{\"a}inen, Matti and M{\"a}enp{\"a}{\"a}, Topi}, title={Multiresolution gray-scale and rotation invariant texture classification with local binary patterns}, journal={IEEE Transactions on Pattern Analysis and Machine Intelligence}, volume={24}, number={7}, pages={971--987}, year={2002}}
+@inproceedings{ojansivu2008, author={Ojansivu, Ville and Heikkil{\"a}, Janne}, title={Blur Insensitive Texture Classification Using Local Phase Quantization}, booktitle={Image and Signal Processing (ICISP 2008)}, publisher={Springer}, address={Berlin}, series={Lecture Notes in Computer Science}, volume={5099}, pages={236--243}, year={2008}}
+@article{priyadarshani2018, author={Priyadarshani, Nirosha and Marsland, Stephen and Castro, Isabel}, title={Automated birdsong recognition in complex acoustic environments: a review}, journal={Journal of Avian Biology}, volume={49}, number={5}, pages={e01447}, year={2018}}
+@inproceedings{radosavovic2020, author={Radosavovic, Ilija and Kosaraju, Raj Prateek and Girshick, Ross and He, Kaiming and Doll{\'a}r, Piotr}, title={Designing Network Design Spaces}, booktitle={IEEE/CVF Conference on Computer Vision and Pattern Recognition}, pages={10428--10436}, year={2020}}
+@inproceedings{rauch2025, author={Rauch, Lukas and others}, title={{BirdSet}: a large-scale dataset for audio classification in avian bioacoustics}, booktitle={International Conference on Learning Representations}, year={2025}}
+@article{roberts2017, author={Roberts, David R. and others}, title={Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure}, journal={Ecography}, volume={40}, number={8}, pages={913--929}, year={2017}}
+@book{rovero2016, author={Rovero, Francesco and Zimmermann, Fridolin}, title={Camera trapping for wildlife research}, publisher={Pelagic Publishing}, address={Exeter}, year={2016}}
+@article{stowell2022, author={Stowell, Dan}, title={Computational bioacoustics with deep learning: a review and roadmap}, journal={PeerJ}, volume={10}, pages={e13152}, year={2022}}
+@inproceedings{tan2019, author={Tan, Mingxing and Le, Quoc V.}, title={{EfficientNet}: rethinking model scaling for convolutional neural networks}, booktitle={Proceedings of the 36th International Conference on Machine Learning}, series={Proceedings of Machine Learning Research}, volume={97}, pages={6105--6114}, year={2019}}
+@inproceedings{tan2021, author={Tan, Mingxing and Le, Quoc V.}, title={{EfficientNetV2}: smaller models and faster training}, booktitle={Proceedings of the 38th International Conference on Machine Learning}, series={Proceedings of Machine Learning Research}, volume={139}, pages={10096--10106}, year={2021}}
+@misc{vanmerrienboer2025, author={van Merri{\"e}nboer, Bart and Dumoulin, Vincent and Hamer, Jenny and Harrell, Lauren and Burns, Andrea and Denton, Tom}, title={Perch 2.0: the bittern lesson for bioacoustics}, howpublished={Preprint arXiv:2508.04665}, year={2025}}
+@article{vedaldi2012, author={Vedaldi, Andrew and Zisserman, Andrew}, title={Efficient Additive Kernels via Explicit Feature Maps}, journal={IEEE Transactions on Pattern Analysis and Machine Intelligence}, volume={34}, number={3}, pages={480--492}, year={2012}}
+@inproceedings{wang2020eca, author={Wang, Qilong and Wu, Banggu and Zhu, Pengfei and Li, Peihua and Zuo, Wangmeng and Hu, Qinghua}, title={{ECA-Net}: efficient channel attention for deep convolutional neural networks}, booktitle={IEEE/CVF Conference on Computer Vision and Pattern Recognition}, pages={11534--11542}, year={2020}}
+@inproceedings{xie2020, author={Xie, Qizhe and Luong, Minh-Thang and Hovy, Eduard and Le, Quoc V.}, title={Self-training with {Noisy Student} improves {ImageNet} classification}, booktitle={IEEE/CVF Conference on Computer Vision and Pattern Recognition}, pages={10687--10698}, year={2020}}
+@inproceedings{zhang2018, author={Zhang, Hongyi and Cisse, Moustapha and Dauphin, Yann N. and Lopez-Paz, David}, title={mixup: beyond empirical risk minimization}, booktitle={International Conference on Learning Representations}, year={2018}}
+@inproceedings{zottesso2016, author={Zottesso, Rafael H. D. and Matsushita, Gustavo H. G. and Lucio, Diego Rafael and Costa, Yandre M. G.}, title={Automatic segmentation of audio signal in bird species identification}, booktitle={35th International Conference of the Chilean Computer Science Society (SCCC)}, publisher={IEEE}, year={2016}}
+@article{zottesso2018, author={Zottesso, Rafael H. D. and Costa, Yandre M. G. and Bertolini, Diego and Oliveira, Luiz E. S.}, title={Bird species identification using spectrogram and dissimilarity approach}, journal={Ecological Informatics}, volume={48}, pages={187--197}, year={2018}}
+\end{filecontents*}
+
+\documentclass[12pt,openright,oneside,a4paper,chapter=TITLE,section=TITLE,english,brazil]{abntex2}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage{indentfirst}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\usepackage[alf]{abntex2cite}
+
+% Inclui a figura se ela existir; senão, mostra uma caixa e segue compilando.
+\newcommand{\figuraarq}[2][0.92\textwidth]{%
+  \IfFileExists{figuras/#2}%
+    {\includegraphics[width=#1]{figuras/#2}}%
+    {\fbox{\parbox[c][4.5cm][c]{0.85\textwidth}{\centering Figura não encontrada: figuras/\detokenize{#2}}}}%
+}
+
+\titulo{Identificação acústica de espécies silvestres: uma análise comparativa de modelos computacionais de aprendizado de máquina}
+\autor{Carlos Emanuel Izidoro Barbosa}
+\local{Maringá -- PR}
+\data{2026}
+\orientador{Prof. Dr. Yandre Maldonado e Gomes da Costa}
+\instituicao{Universidade Estadual de Maringá\par Centro de Tecnologia\par Departamento de Informática\par Curso de Bacharelado em Ciência da Computação}
+\tipotrabalho{Monografia (Bacharelado)}
+\preambulo{Monografia apresentada ao Curso de Bacharelado em Ciência da Computação da Universidade Estadual de Maringá, como requisito parcial para a obtenção do título de Bacharel em Ciência da Computação.}
+
+\definecolor{blue}{RGB}{41,5,195}
+\makeatletter
+\hypersetup{
+  pdftitle={\@title},
+  pdfauthor={\@author},
+  pdfsubject={\imprimirpreambulo},
+  pdfcreator={LaTeX com abnTeX2},
+  colorlinks=false,
+  pdfborder={0 0 0},
+  bookmarksdepth=4
+}
+\makeatother
+
+\setlength{\parindent}{1.3cm}
+\setlength{\parskip}{0.2cm}
+
+\begin{document}
+
+\selectlanguage{brazil}
+\frenchspacing
+
+% ---------- Capa ----------
+\begin{capa}
+  \center
+  \ABNTEXchapterfont\large
+  UNIVERSIDADE ESTADUAL DE MARINGÁ\\
+  CENTRO DE TECNOLOGIA\\
+  DEPARTAMENTO DE INFORMÁTICA\\
+  CURSO DE BACHARELADO EM CIÊNCIA DA COMPUTAÇÃO
+
+  \vspace*{2.5cm}
+  CARLOS EMANUEL IZIDORO BARBOSA
+
+  \vfill
+  \ABNTEXchapterfont\bfseries\LARGE
+  IDENTIFICAÇÃO ACÚSTICA DE ESPÉCIES SILVESTRES: UMA ANÁLISE COMPARATIVA DE MODELOS COMPUTACIONAIS DE APRENDIZADO DE MÁQUINA
+  \vfill
+
+  \normalfont\large
+  Maringá -- PR\\
+  2026
+\end{capa}
+
+% ---------- Segunda folha: folha de rosto com a banca (exigência das diretrizes) ----------
+\newpage
+\thispagestyle{empty}
+\begin{center}
+  {\large CARLOS EMANUEL IZIDORO BARBOSA}
+
+  \vspace*{1.5cm}
+  {\bfseries\large IDENTIFICAÇÃO ACÚSTICA DE ESPÉCIES SILVESTRES: UMA ANÁLISE COMPARATIVA DE MODELOS COMPUTACIONAIS DE APRENDIZADO DE MÁQUINA}
+\end{center}
+
+\vspace*{1cm}
+\noindent\hspace*{0.45\textwidth}\begin{minipage}{0.53\textwidth}
+\SingleSpacing
+Monografia apresentada ao Curso de Bacharelado em Ciência da Computação da Universidade Estadual de Maringá, como requisito parcial para a obtenção do título de Bacharel em Ciência da Computação.
+
+\vspace{0.4cm}
+Orientador: Prof. Dr. Yandre Maldonado e Gomes da Costa
+\end{minipage}
+
+\vspace*{1cm}
+\begin{center}
+  \textbf{BANCA EXAMINADORA}
+
+  \vspace{0.3cm}
+  Prof. Dr. Yandre Maldonado e Gomes da Costa (Orientador)\\
+  Universidade Estadual de Maringá
+
+  \vspace{0.3cm}
+  Prof. Dr. Franklin Cesar Flores\\
+  Universidade Estadual de Maringá
+
+  \vspace{0.3cm}
+  Profa. Dra. Sandra Cossul\\
+  Universidade Estadual de Maringá
+
+  \vfill
+  Maringá -- PR\\
+  2026
+\end{center}
+\newpage
+
+% ---------- Folha de aprovação ----------
+\begin{folhadeaprovacao}
+  \begin{center}
+    {\ABNTEXchapterfont\large\imprimirautor}
+
+    \vspace*{\fill}\vspace*{\fill}
+    \begin{center}
+      \ABNTEXchapterfont\bfseries\Large\imprimirtitulo
+    \end{center}
+    \vspace*{\fill}
+
+    \hspace{.45\textwidth}
+    \begin{minipage}{.5\textwidth}
+        \imprimirpreambulo
+    \end{minipage}%
+    \vspace*{\fill}
+  \end{center}
+
+  Trabalho aprovado. Maringá, 1º de dezembro de 2026:
+
+  \assinatura{\textbf{Prof. Dr. Yandre Maldonado e Gomes da Costa} \\ Orientador}
+  \assinatura{\textbf{Prof. Dr. Franklin Cesar Flores} \\ Universidade Estadual de Maringá}
+  \assinatura{\textbf{Profa. Dra. Sandra Cossul} \\ Universidade Estadual de Maringá}
+
+  \begin{center}
+    \vspace*{0.5cm}
+    {\large\imprimirlocal}
+    \par
+    {\large\imprimirdata}
+    \vspace*{1cm}
+  \end{center}
+\end{folhadeaprovacao}
+
+% ---------- Agradecimentos (opcional) ----------
+\begin{agradecimentos}
+Agradeço a Deus pela saúde e pela força que me concedeu ao longo desta caminhada.
+
+Aos meus pais e aos meus avós, pelo apoio constante e pelo incentivo, sobretudo nos momentos mais difíceis.
+
+Ao meu orientador, Prof. Dr. Yandre Maldonado e Gomes da Costa, pela confiança, pela disponibilidade e pela orientação ao longo de todo o desenvolvimento deste trabalho, e pelas pesquisas de seu grupo em classificação de sons de animais, que serviram de base para parte deste estudo.
+\end{agradecimentos}
+
+% ---------- Resumo ----------
+\setlength{\absparsep}{18pt}
+\begin{resumo}
+O monitoramento acústico passivo permite acompanhar a biodiversidade de forma contínua e não invasiva, mas gera um volume de gravações que inviabiliza a análise manual. Este trabalho, desenvolvido em duas fases, compara modelos de aprendizado de máquina para identificar espécies silvestres a partir de áudio, usando a base do desafio BirdCLEF+ 2026, com gravações do Pantanal brasileiro. Na primeira, três cenários foram avaliados em gravações focais, com validação cruzada em 170 espécies: clássico, com descritores de textura extraídos de espectrogramas; híbrido, com características de uma rede ConvNeXt e SVM linear; e ponta a ponta, com a mesma rede ajustada à tarefa. A rede ajustada alcançou F1-macro de 0,787, contra 0,269 do melhor modelo clássico, mas perdeu grande parte do desempenho em paisagens sonoras reais. Na segunda fase, a solução vencedora do desafio, baseada na destilação do modelo de fundação Perch v2 e em treino semissupervisionado do tipo \textit{Noisy Student}, foi reimplementada do zero, e seus componentes foram levados aos três cenários. A avaliação passou a usar um protocolo de campo, com AUC-ROC macro em trechos de locais de gravação não vistos no treino. Nas classes cobertas pelo Perch, a AUC passou de 0,734, com a rede da primeira fase, para 0,943 com um classificador linear sobre o \textit{embedding} do Perch, treinado também com trechos de campo rotulados e pseudorrotulados e seguido de pós-processamento e fusão com o classificador nativo do Perch. Esse valor é próximo do obtido pelo comitê reimplementado do vencedor com a mesma fusão (0,949) e numericamente superior ao do Perch nativo, diferença que não resiste à correção para múltiplas comparações. Considerando todas as classes, porém, o comitê do vencedor obteve 0,828, contra 0,733 do classificador linear, ambos só com pós-processamento, porque os modelos adaptados não reconhecem os insetos, ausentes das gravações focais. Um controle com uma rede genérica congelada, nas mesmas condições, ficou no nível da rede da primeira fase (0,722), o que indica que o maior ganho veio do extrator do Perch, e não do novo formato de entrada; a segunda maior contribuição veio dos dados do domínio de campo, e os descritores de textura não trouxeram ganho significativo quando combinados ao Perch.
+
+\textbf{Palavras-chave}: bioacústica; monitoramento acústico passivo; modelos de fundação; destilação de conhecimento; descritores de textura.
+\end{resumo}
+
+\begin{resumo}[Abstract]
+\begin{otherlanguage*}{english}
+Passive acoustic monitoring allows biodiversity to be tracked continuously and non-invasively, but it produces a volume of recordings that makes manual analysis unfeasible. This work, carried out in two phases, compares machine learning models for identifying wildlife species from audio, using the BirdCLEF+ 2026 challenge dataset, with recordings from the Brazilian Pantanal. In the first, three scenarios were evaluated on focal recordings with cross-validation over 170 species: classical, with texture descriptors extracted from spectrograms; hybrid, with features from a ConvNeXt network and a linear SVM; and end-to-end, with the same network fine-tuned to the task. The fine-tuned network reached a macro F1 of 0.787, against 0.269 for the best classical model, but lost much of its performance on real soundscapes. In the second phase, the challenge's winning solution, based on distilling the Perch v2 foundation model and on Noisy Student semi-supervised training, was reimplemented from scratch, and its components were carried over to the three scenarios. Evaluation moved to a field protocol, scored with macro ROC-AUC on windows from recording sites unseen in training. On the classes covered by Perch, the AUC rose from 0.734, with the first-phase network, to 0.943 with a linear classifier on the Perch embedding, also trained with labeled and pseudo-labeled field windows and followed by post-processing and fusion with Perch's native classifier. This value is close to that of the reimplemented winning ensemble with the same fusion (0.949) and numerically above native Perch, a difference that does not survive correction for multiple comparisons. Over all classes, however, the winning ensemble reached 0.828, against 0.733 for the linear classifier, both with post-processing only, because the adapted models do not recognize insects, which are absent from the focal recordings. A control with a generic frozen network under the same conditions stayed at the level of the first-phase network (0.722), indicating that the largest gain came from the Perch extractor rather than from the new input format; field-domain data made the second-largest contribution, and texture descriptors brought no significant gain when combined with Perch.
+
+\vspace{\onelineskip}
+\noindent
+\textbf{Keywords}: bioacoustics; passive acoustic monitoring; foundation models; knowledge distillation; texture descriptors.
+\end{otherlanguage*}
+\end{resumo}
+
+% ---------- Listas ----------
+\pdfbookmark[0]{\listfigurename}{lof}
+\listoffigures*
+\cleardoublepage
+\pdfbookmark[0]{\listtablename}{lot}
+\listoftables*
+\cleardoublepage
+
+\begin{siglas}
+  \item[AUC] \textit{Area Under the Curve} (área sob a curva ROC)
+  \item[CNN] \textit{Convolutional Neural Network} (rede neural convolucional)
+  \item[ECA] \textit{Efficient Channel Attention}
+  \item[FFT] \textit{Fast Fourier Transform} (transformada rápida de Fourier)
+  \item[GLCM] \textit{Gray-Level Co-occurrence Matrix}
+  \item[GPU] \textit{Graphics Processing Unit} (unidade de processamento gráfico)
+  \item[HPSS] \textit{Harmonic-Percussive Source Separation}
+  \item[IC] Intervalo de confiança
+  \item[IPBES] \textit{Intergovernmental Science-Policy Platform on Biodiversity and Ecosystem Services}
+  \item[L-BFGS] \textit{Limited-memory Broyden--Fletcher--Goldfarb--Shanno}
+  \item[LBP] \textit{Local Binary Pattern}
+  \item[LPQ] \textit{Local Phase Quantization}
+  \item[LSS] \textit{Labeled soundscapes} (trechos rotulados de paisagens sonoras)
+  \item[MLP] \textit{Multilayer Perceptron} (perceptron multicamadas)
+  \item[NS] \textit{Noisy Student}
+  \item[OOF] \textit{Out-of-fold} (predições fora da partição de treino)
+  \item[OvR] \textit{One-vs-Rest} (um contra os demais)
+  \item[PAM] \textit{Passive Acoustic Monitoring} (monitoramento acústico passivo)
+  \item[PCA] \textit{Principal Component Analysis}
+  \item[PL] Pseudorrótulo (\textit{pseudo-label})
+  \item[RF] \textit{Random Forest}
+  \item[RLBP] \textit{Robust Local Binary Pattern}
+  \item[ROC] \textit{Receiver Operating Characteristic}
+  \item[ROI] \textit{Region of Interest} (região de interesse)
+  \item[SED] \textit{Sound Event Detection} (detecção de eventos sonoros)
+  \item[STFT] \textit{Short-Time Fourier Transform}
+  \item[SVM] \textit{Support Vector Machine}
+  \item[TTA] \textit{Test-Time Augmentation} (aumento de dados na inferência)
+  \item[USS] \textit{Unlabeled soundscapes} (paisagens sonoras sem rótulo)
+\end{siglas}
+
+\pdfbookmark[0]{\contentsname}{toc}
+\tableofcontents*
+\cleardoublepage
+
+\textual
+
+% ============================================================
+\chapter{Introdução}\label{cap:introducao}
+
+A conservação da biodiversidade é um dos temas centrais das discussões ambientais atuais. Segundo o relatório de avaliação global da \textit{Intergovernmental Science-Policy Platform on Biodiversity and Ecosystem Services} (IPBES), cerca de um milhão de espécies correm risco de extinção, em razão de fatores como destruição de habitats, exploração excessiva de recursos e mudanças climáticas \cite{ipbes2019}. No Brasil, essa preocupação ganha peso em biomas como o Pantanal, que tem elevada biodiversidade e cujo acesso físico é difícil em boa parte do ano.
+
+Acompanhar as populações de animais silvestres exige dados coletados de forma contínua. Métodos visuais, como armadilhas fotográficas \cite{rovero2016}, dependem de linha de visão e perdem eficácia em vegetação densa. O monitoramento acústico passivo (PAM) oferece uma alternativa: gravadores autônomos instalados em campo registram a paisagem sonora por longos períodos, sem interferir no comportamento dos animais \cite{aide2013}. Como aves, anfíbios, mamíferos e insetos produzem sons característicos, o áudio funciona como um indicador direto da presença de muitas espécies.
+
+O PAM, contudo, desloca o problema da coleta para a análise. O volume acumulado de gravações torna impraticável a escuta manual por especialistas, e as gravações em ambientes naturais contêm ruído de chuva e vento e vocalizações sobrepostas \cite{priyadarshani2018}. Surge, assim, a necessidade de métodos automáticos capazes de identificar as espécies a partir do áudio. Uma revisão sobre o uso de inteligência artificial na conservação aponta, porém, que a qualidade e a disponibilidade dos dados rotulados e o custo de implantação ainda limitam a adoção dessas ferramentas \cite{goyal2025}.
+
+Uma linha de pesquisa consolidada, com contribuições relevantes de pesquisadores brasileiros, converte o sinal de áudio em espectrogramas e aplica técnicas de visão computacional sobre essas imagens \cite{lucio2015,nanni2018iet,zottesso2018}. Inicialmente dominada por descritores de textura artesanais, essa linha passou a incorporar redes neurais convolucionais (CNNs), que aprendem as representações diretamente dos dados \cite{nanni2020eurasip,kahl2021}. Mais recentemente, modelos treinados em centenas de milhares de gravações, chamados de modelos de fundação, passaram a fornecer representações genéricas de sons animais que podem ser reaproveitadas em novas tarefas \cite{ghani2023,vanmerrienboer2025}. Diante dessa variedade de abordagens, permanece relevante a pergunta prática de quanto cada abordagem contribui e a que custo, quando todas são avaliadas nas mesmas condições.
+
+\section{Problema}\label{sec:problema}
+
+Comparações entre abordagens de identificação acústica são frequentemente dificultadas por diferenças nas bases, nas classes e nas divisões de dados, como observam \citeonline{zottesso2018}. Além disso, a maior parte dos dados rotulados disponíveis é formada por gravações focais, em que o microfone é apontado para um indivíduo, enquanto o uso real se dá em paisagens sonoras captadas por gravadores fixos, com ruído e várias espécies, em locais diferentes dos de treino. Um bom resultado nas primeiras não garante bom resultado nas segundas.
+
+Este trabalho aborda o seguinte problema: dado um conjunto de gravações rotuladas de espécies do Pantanal, com forte desbalanceamento entre classes, (i) qual esquema de representação e classificação oferece o melhor desempenho; (ii) que parcela desse desempenho se mantém em paisagens sonoras de locais não vistos no treino; e (iii) quando os componentes do sistema vencedor do desafio, construído sobre essa mesma base, são levados a modelos mais simples, quanto do ganho vem do extrator de características e quanto vem do restante do processo, isto é, do classificador, dos dados de campo, do pós-processamento e da fusão de modelos.
+
+Uma comparação justa exige que os modelos usem exatamente as mesmas amostras, classes e partições e que nada seja escolhido nos dados em que o resultado é reportado; a primeira condição também permite testes estatísticos pareados. O desenvolvimento do trabalho mostrou a importância desses requisitos: os primeiros experimentos, conduzidos com divisões e conjuntos de classes diferentes, não podiam ser comparados entre si, e a reprodução do sistema vencedor revelou vazamentos sutis que inflavam o ganho de algumas etapas.
+
+\section{Objetivos}
+
+\subsection{Objetivo geral}
+
+Realizar uma análise comparativa entre modelos computacionais de aprendizado de máquina para a identificação acústica de espécies silvestres, utilizando a base de dados do desafio BirdCLEF+ 2026, em gravações focais e em paisagens sonoras de campo.
+
+\subsection{Objetivos específicos}
+
+\begin{itemize}
+  \item revisar a literatura sobre PAM e identificação automática de espécies por som;
+  \item definir protocolos de avaliação comuns a todos os modelos, em gravações focais e em paisagens sonoras, com separação por local de gravação;
+  \item comparar os cenários clássico, híbrido e ponta a ponta em gravações focais, com testes estatísticos pareados;
+  \item reimplementar a solução vencedora do desafio e verificar quais de seus resultados se reproduzem;
+  \item adaptar os componentes dessa solução aos três cenários e medir a contribuição de cada componente em campo;
+  \item verificar se os descritores de textura acrescentam informação a um modelo de fundação.
+\end{itemize}
+
+\section{Contribuições}
+
+As principais contribuições deste trabalho são:
+
+\begin{itemize}
+  \item uma comparação pareada entre os cenários clássico, híbrido e ponta a ponta em gravações focais, que separa o efeito do ajuste ao domínio do efeito do classificador final;
+  \item uma reimplementação independente, a partir da descrição pública, da solução vencedora do BirdCLEF+ 2026, com a verificação de quais de suas afirmações se reproduzem;
+  \item a decomposição do ganho dos componentes da solução vencedora quando transferidos, um a um, a modelos mais simples (extrator, dados de campo, classificador, pós-processamento e fusão), com um controle que separa o efeito do extrator do efeito do formato de entrada, sob um protocolo sem escolhas feitas nos dados de avaliação;
+  \item evidência de que, nesta base, os descritores de textura não complementam o \textit{embedding} de um modelo de fundação, nem em gravações focais nem em campo;
+  \item o registro dos vazamentos encontrados e corrigidos e das ameaças à validade que permanecem.
+\end{itemize}
+
+\section{Organização do trabalho}
+
+O Capítulo~\ref{cap:fundamentacao} apresenta a fundamentação teórica. O Capítulo~\ref{cap:relacionados} discute os trabalhos relacionados. O Capítulo~\ref{cap:metodos} descreve os dados, os protocolos de avaliação e os modelos das duas fases. O Capítulo~\ref{cap:resultados} apresenta e discute os resultados. O Capítulo~\ref{cap:conclusao} traz as conclusões, as limitações e os trabalhos futuros. Por fim, os apêndices reúnem os parâmetros dos modelos, a tabela completa do protocolo de campo e o F1-macro por \textit{fold}.
+
+% ============================================================
+\chapter{Fundamentação teórica}\label{cap:fundamentacao}
+
+Este capítulo apresenta os conceitos necessários à compreensão do trabalho: o monitoramento acústico, a representação do áudio como imagem, os descritores de textura, as redes convolucionais, os modelos de fundação, as técnicas de destilação e de aprendizado semissupervisionado, os classificadores, as formas de fusão e de pós-processamento e os métodos de avaliação.
+
+\section{Monitoramento acústico passivo}
+
+O PAM consiste no uso de gravadores autônomos instalados em ambientes naturais para capturar a paisagem sonora ao longo de extensos períodos \cite{aide2013}. Seus principais atrativos são o caráter não invasivo e a formação de um acervo digital permanente, que pode ser reanalisado no futuro.
+
+Os dados obtidos, entretanto, são difíceis de analisar. Gravações em campo misturam vocalizações de várias espécies a ruídos de vento, chuva e vegetação, e a distância entre o animal e o microfone varia \cite{priyadarshani2018}. Neste trabalho, é central a diferença entre dois tipos de gravação: gravações focais, em que uma pessoa aponta o microfone para um indivíduo, tendem a ser mais limpas e a conter uma espécie dominante, ao passo que as paisagens sonoras (\textit{soundscapes}) captadas por gravadores fixos são multirrótulo, ruidosas e dependentes do local. Um modelo treinado com as primeiras e usado nas segundas enfrenta uma mudança de domínio. Além disso, os rótulos de paisagens sonoras costumam ser atribuídos a trechos inteiros (por exemplo, de 5 segundos), sem marcar o instante exato da vocalização, o que caracteriza rótulos fracos.
+
+\section{Representação do áudio como imagem}
+
+\subsection{Transformada de Fourier de tempo curto}
+
+Vocalizações são sinais cujo conteúdo de frequência muda no tempo, e, por isso, a forma de onda, sozinha, não revela sua estrutura espectral. A transformada de Fourier de tempo curto (STFT) divide o sinal em quadros por meio de uma janela deslizante e calcula o espectro de cada um. Para um sinal discreto $x[n]$ e uma janela $w[n]$, tem-se:
+
+\begin{equation}
+  X(m,\omega) = \sum_{n=-\infty}^{\infty} x[n]\,w[n-m]\,e^{-j\omega n}
+\end{equation}
+
+\noindent em que $m$ indica o deslocamento da janela. A magnitude de $X(m,\omega)$, organizada como matriz de tempo por frequência, forma o espectrograma. Nessa imagem, um assobio contínuo aparece como uma linha horizontal, um trinado como um padrão repetido e um estalo como um traço vertical.
+
+\subsection{Escala mel e decibéis}
+
+A escala mel aproxima a percepção não linear de altura, com maior resolução nas baixas frequências. A conversão de uma frequência $f$, em hertz, para mels costuma ser escrita como:
+
+\begin{equation}
+  m = 2595 \log_{10}\left(1 + \frac{f}{700}\right)
+\end{equation}
+
+Um banco de filtros mel é aplicado ao espectro, e o resultado é convertido em decibéis, o que comprime os picos de amplitude e realça os eventos de menor energia. O produto final é o espectrograma mel-log. Duas escolhas de projeto afetam diretamente o que o modelo consegue ver: a faixa de frequência representada, já que muitos insetos e anfíbios emitem sons em faixas diferentes das utilizadas pelas aves, e a duração do trecho, que define a escala temporal da imagem.
+
+\subsection{Separação harmônica e percussiva e região de interesse}
+
+A separação harmônica e percussiva (HPSS) parte de uma observação visual: componentes harmônicos formam estruturas horizontais no espectrograma, enquanto eventos percussivos formam estruturas verticais. \citeonline{fitzgerald2010} explora isso por meio de filtros de mediana: a filtragem ao longo do tempo realça os componentes harmônicos, e a filtragem ao longo da frequência realça os percussivos. No contexto bioacústico, \citeonline{nanni2018iet} extraíram descritores de textura de imagens harmônicas e percussivas, além dos espectrogramas tradicionais.
+
+Ruídos estacionários, como o zumbido contínuo de insetos, ocupam regiões extensas do espectrograma. Uma forma simples de atenuá-los é estimar o fundo pela mediana das intensidades em cada linha e em cada coluna da imagem e subtrair essa estimativa, partindo da premissa de que as vocalizações são eventos transitórios. Limiarizando o resultado, obtém-se uma máscara binária que, aplicada ao espectrograma, preserva as regiões de maior energia e forma a região de interesse (ROI).
+
+\section{Descritores de textura}
+
+Como vocalizações distintas produzem padrões visuais distintos no espectrograma, descritores de textura podem caracterizá-las \cite{nanni2018iet}. Esses descritores são chamados de artesanais porque sua formulação é definida previamente, sem aprendizado a partir dos dados. Quatro famílias foram usadas neste trabalho.
+
+A matriz de coocorrência de níveis de cinza (GLCM), proposta por \citeonline{haralick1973}, conta a frequência com que pares de níveis de cinza ocorrem a uma distância $d$ e em um ângulo $\theta$; dela se extraem medidas como contraste, energia e homogeneidade. Os filtros de Gabor são senoides moduladas por uma envoltória gaussiana, sensíveis a orientações e frequências específicas; as estatísticas das respostas de um banco desses filtros descrevem a textura \cite{nanni2018iet}.
+
+O padrão binário local (LBP) compara cada pixel central $g_c$ a $P$ vizinhos $g_p$, distribuídos em um círculo de raio $R$, e forma um código binário \cite{ojala2002}:
+
+\begin{equation}
+  \text{LBP}_{P,R} = \sum_{p=0}^{P-1} s(g_p - g_c)\,2^p, \qquad
+  s(x) = \begin{cases} 1, & x \geq 0 \\ 0, & x < 0 \end{cases}
+\end{equation}
+
+A versão uniforme mantém os padrões com no máximo duas transições circulares entre 0 e 1 e reúne todos os demais em uma única posição; na variante invariante à rotação, isso reduz o histograma a $P+2$ posições \cite{ojala2002}. Como pequenas flutuações de intensidade alteram o código, foram propostas variantes mais robustas ao ruído, entre elas o \textit{Robust Local Binary Pattern} de \citeonline{chen2013}, já usado em espectrogramas de aves por \citeonline{lucio2016}. Neste trabalho, o nome RLBP designa uma simplificação inspirada nessa ideia: um limiar de tolerância $T$ é incorporado à comparação, na forma $s(g_p - g_c - T)$. Não se trata, portanto, do método original daqueles autores.
+
+Por fim, a quantização de fase local (LPQ), proposta por \citeonline{ojansivu2008}, usa a fase de uma STFT bidimensional calculada em janelas locais, em quatro frequências baixas. As partes real e imaginária dos coeficientes são descorrelacionadas e quantizadas pelo sinal, formando um código de 8 bits e um histograma de 256 posições. O descritor foi concebido para ser insensível ao borramento.
+
+Histogramas como os do LBP e do LPQ descartam a posição em que cada padrão ocorre. Em um espectrograma, a posição vertical corresponde à frequência, informação relevante para distinguir espécies. Uma forma de preservá-la é dividir a imagem em faixas de frequência, o chamado zoneamento, e calcular um histograma por faixa; em espectrogramas de aves, o zoneamento linear em quatro faixas melhorou o LBP, o LPQ, o RLBP e os filtros de Gabor \cite{lucio2016}.
+
+\section{Redes neurais convolucionais}
+
+As CNNs aprendem representações hierárquicas: camadas iniciais tendem a detectar bordas e texturas simples, enquanto camadas profundas combinam esses elementos em padrões mais complexos \cite{lecun2015}. Em vez de definir o descritor de antemão, a rede ajusta seus filtros para minimizar uma função de perda. Treinar uma CNN profunda a partir do zero exige muitos dados; a transferência de aprendizado parte de pesos aprendidos em outra tarefa, tipicamente a classificação da base ImageNet \cite{deng2009}. A rede pode ser usada congelada, como extratora de características, ou passar por ajuste fino (\textit{fine-tuning}), em que os pesos continuam sendo atualizados na nova tarefa.
+
+\subsection{Arquiteturas usadas}
+
+A ConvNeXt é uma família de redes puramente convolucionais, obtida pela modernização gradual de uma ResNet com escolhas de projeto inspiradas nos \textit{Vision Transformers} \cite{liu2022}. A 1ª fase deste trabalho usou a variante \texttt{convnext\_base}, que tem cerca de 87,7 milhões de parâmetros treináveis na configuração adotada e produz um vetor de 1.024 características antes da camada de classificação. O treino dessa rede usou o otimizador AdamW, que desacopla o decaimento de pesos da atualização pelo gradiente \cite{loshchilov2019}.
+
+A 2ª fase usou arquiteturas menores e mais rápidas, as mesmas da solução vencedora do desafio: a EfficientNet, que escala de forma equilibrada profundidade, largura e resolução \cite{tan2019}, e sua sucessora EfficientNetV2 \cite{tan2021}; a RegNet, obtida pela busca em espaços de projeto de redes \cite{radosavovic2020}; e a NFNet, que dispensa a normalização em lote \cite{brock2021}, na variante ECA, com atenção eficiente de canais \cite{wang2020eca}.
+
+\subsection{Cabeça de detecção de eventos sonoros}
+
+Uma CNN aplicada a um espectrograma produz um mapa de características com um eixo temporal. Na classificação de cenas, esse mapa é resumido em um único vetor. Na detecção de eventos sonoros (SED), a rede produz uma saída por quadro temporal e combina os quadros por meio de pesos de atenção aprendidos, o que permite localizar no tempo os eventos e tratar trechos com várias espécies \cite{kong2020}. Essa estrutura também viabiliza o aumento de dados na inferência (TTA, do inglês \textit{test-time augmentation}) por pequenos deslocamentos temporais da janela de atenção.
+
+\section{Modelos de fundação em bioacústica}
+
+Modelos de fundação são redes que, treinadas em grandes volumes de dados, têm representações intermediárias, os \textit{embeddings}, reaproveitáveis em outras tarefas. Em bioacústica, \citeonline{ghani2023} mostraram que \textit{embeddings} de classificadores de aves treinados em larga escala permitem classificar novos conjuntos de sons, inclusive de morcegos, mamíferos marinhos e anfíbios, com poucos exemplos e um classificador simples sobre o vetor congelado, superando modelos de áudio de propósito geral. Essa estratégia é conhecida como sonda linear (\textit{linear probing}).
+
+O Perch 2.0 \cite{vanmerrienboer2025} é a versão mais recente do Perch, um dos modelos comparados por \citeonline{ghani2023}. Ele recebe trechos de 5 segundos, produz um \textit{embedding} de 1.536 dimensões e tem uma camada de classificação própria para milhares de espécies. Neste trabalho, ele é chamado de Perch v2, e sua camada de classificação, aplicada sem nenhum treino adicional, de Perch nativo. Outro modelo relevante é o AudioProtoPNet, treinado na coleção BirdSet, que usa uma ConvNeXt como base e um classificador por protótipos interpretáveis \cite{heinrich2025,rauch2025}.
+
+\section{Destilação e aprendizado semissupervisionado}
+
+\subsection{Destilação de conhecimento}
+
+Na destilação de conhecimento, um modelo aluno aprende a reproduzir as saídas de um modelo professor, em geral maior ou treinado com mais dados \cite{hinton2015}. Além das probabilidades finais, o alvo pode ser o próprio \textit{embedding} do professor. Nesse caso, a perda mede a diferença de direção entre os vetores, por exemplo pela distância de cosseno:
+
+\begin{equation}
+  \mathcal{L}_{\text{dest}} = 1 - \frac{\langle \mathbf{z}_{\text{aluno}}, \mathbf{z}_{\text{prof}} \rangle}{\lVert \mathbf{z}_{\text{aluno}} \rVert\,\lVert \mathbf{z}_{\text{prof}} \rVert}
+\end{equation}
+
+Como não usa rótulos, a destilação do \textit{embedding} pode empregar também gravações sem anotação. O aluno herda a representação do professor em uma arquitetura que pode depois ser ajustada à tarefa.
+
+\subsection{Pseudorrótulos e \textit{Noisy Student}}
+
+Quando há muitos dados sem rótulo, um modelo treinado pode prever classes para eles, gerando pseudorrótulos (PL, do inglês \textit{pseudo-labels}) que passam a ser usados no treino \cite{lee2013}. No \textit{Noisy Student} (NS) \cite{xie2020}, um professor rotula os dados não anotados, e um aluno de capacidade igual ou maior é treinado com os dados rotulados e pseudorrotulados sob ruído adicional, como aumento de dados e \textit{dropout}. O aluno torna-se o professor da iteração seguinte. A técnica é útil quando os dados sem rótulo pertencem ao domínio de interesse, como as paisagens sonoras deste trabalho.
+
+Entre as formas de ruído e de regularização, o \textit{MixUp} \cite{zhang2018} combina linearmente pares de exemplos e seus alvos durante o treino. Em áudio, a mistura pode ser feita diretamente nas formas de onda, o que simula a sobreposição de vocalizações.
+
+\section{Classificadores}
+
+\subsection{Máquinas de vetores de suporte e regressão logística}
+
+O SVM busca o hiperplano que separa as classes com a maior margem possível \cite{cortes1995}. Na versão linear com perda quadrática (\textit{squared hinge}), usada pelo LIBLINEAR \cite{fan2008}, o problema de uma classe $k$, no esquema um contra os demais (OvR), é:
+
+\begin{equation}
+  \min_{\mathbf{w}_k}\; \frac{1}{2}\lVert \mathbf{w}_k \rVert^2 + C \sum_{i} s_{ik}\, \max\!\left(0,\, 1 - y_{ik}\, \mathbf{w}_k^{\top}\mathbf{x}_i\right)^2
+\end{equation}
+
+\noindent em que $y_{ik} \in \{-1, +1\}$, $s_{ik}$ é o peso da amostra e $C$ controla a regularização. A regressão logística OvR troca o termo de perda pela entropia cruzada binária $-[\,t_{ik}\log\sigma(\mathbf{w}_k^{\top}\mathbf{x}_i) + (1-t_{ik})\log(1-\sigma(\mathbf{w}_k^{\top}\mathbf{x}_i))\,]$, em que $\sigma$ é a função sigmoide. Essa perda admite alvos suaves $t_{ik} \in [0,1]$ e produz probabilidades diretamente. Os dois problemas são convexos e diferenciáveis, e podem ser resolvidos para todas as classes ao mesmo tempo pelo L-BFGS, um método quase-Newton de memória limitada \cite{liu1989}, executado em unidade de processamento gráfico (GPU).
+
+Vetores formados por histogramas pedem medidas de similaridade adequadas a distribuições, como o núcleo $\chi^2$. Como calcular o núcleo exato é caro em bases grandes, \citeonline{vedaldi2012} propõem mapas explícitos de características que aproximam núcleos aditivos, permitindo treinar um classificador linear no espaço expandido. Para reduzir a dimensão de vetores longos antes de combiná-los, usa-se a análise de componentes principais (PCA), que projeta os dados nas direções de maior variância \cite{jolliffe2016}.
+
+\subsection{\textit{Random Forest} e XGBoost}
+
+Uma \textit{Random Forest} (RF) combina árvores de decisão construídas com amostragem aleatória de exemplos e de atributos \cite{breiman2001}. O XGBoost é um sistema de \textit{gradient boosting}, em que árvores são adicionadas sequencialmente para corrigir os erros do conjunto atual \cite{chen2016}.
+
+\section{Fusão de modelos e pós-processamento}
+
+Na fusão precoce, os vetores de características de fontes diferentes são concatenados antes do classificador. Na fusão tardia, classificadores independentes produzem pontuações que são combinadas ao final. A votação suave (\textit{soft voting}) calcula a média das probabilidades, estratégia recorrente na classificação de sons animais por imagens \cite{nanni2016ictai,nanni2018iet}. Quando as pontuações dos modelos estão em escalas diferentes, uma alternativa é combinar os postos: em cada classe, as pontuações de cada modelo são substituídas pela posição normalizada $r \in [0,1]$ que ocupam entre todas as janelas, e a fusão é a média ponderada desses postos. Como a área sob a curva ROC (AUC), métrica descrita na Seção~\ref{sec:metricas}, depende apenas da ordenação, essa fusão é adequada quando a avaliação usa essa métrica. Em um comitê de modelos com espaços de saída diferentes, cada modelo pode votar apenas nas classes que cobre (média mascarada).
+
+Em paisagens sonoras, as pontuações de janelas vizinhas e de um mesmo arquivo são correlacionadas, o que permite pós-processamentos sem novo treino. Sendo $p_{t,c}$ a probabilidade da classe $c$ na janela $t$ de um arquivo, são exemplos desses pós-processamentos:
+
+\begin{itemize}
+  \item \textbf{\textit{prior} de local}: $p'_{t,c} = \sigma\!\left(\operatorname{logit}(p_{t,c}) + \lambda\, a_c\right)$, em que $a_c = 1$ se a espécie já foi observada naquele local nos dados de treino, e $a_c = 0$ caso contrário;
+  \item \textbf{reforço pelo máximo do arquivo}: $p'_{t,c} = (1-\alpha)\,p_{t,c} + \alpha \max_{u} p_{u,c}$, que aproveita a evidência mais forte da espécie em todo o arquivo;
+  \item \textbf{suavização temporal}: convolução, ao longo do tempo, das probabilidades de cada classe com um núcleo curto, por exemplo com pesos 0,2, 0,6 e 0,2 nas janelas anterior, atual e seguinte;
+  \item \textbf{suavização taxonômica}: $p'_{t,c} = (1-\alpha)\,p_{t,c} + \alpha\, \bar{p}_{t,G(c)}$, em que $\bar{p}_{t,G(c)}$ é a média das classes do mesmo gênero ou da mesma classe taxonômica (como Aves ou Amphibia).
+\end{itemize}
+
+\section{Métricas de avaliação}\label{sec:metricas}
+
+Sejam $\text{TP}_c$, $\text{FP}_c$ e $\text{FN}_c$ os números de verdadeiros positivos, falsos positivos e falsos negativos da classe $c$. A precisão, a revocação (\textit{recall}) e o F1 são:
+
+\begin{equation}
+  P_c = \frac{\text{TP}_c}{\text{TP}_c + \text{FP}_c}, \qquad
+  R_c = \frac{\text{TP}_c}{\text{TP}_c + \text{FN}_c}, \qquad
+  F1_c = \frac{2 P_c R_c}{P_c + R_c}
+\end{equation}
+
+O F1-macro é a média simples do F1 das classes, de modo que espécies raras pesam tanto quanto as comuns. Ele é a métrica principal nas gravações focais, que têm um rótulo por gravação, já que a acurácia pode ser dominada pelas classes frequentes. Também são reportadas a revocação macro e a acurácia top-5, que considera acerto quando a classe correta está entre as cinco mais prováveis.
+
+Em paisagens sonoras, várias espécies podem ocorrer no mesmo trecho, e não há uma única classe correta. A métrica adotada, a mesma do desafio, é a AUC-ROC, área sob a curva ROC (\textit{Receiver Operating Characteristic}) \cite{fawcett2006}, que mede a capacidade de ordenar os trechos positivos acima dos negativos, sem exigir um limiar de decisão. Para a classe $c$, com conjuntos de trechos positivos $\mathcal{P}_c$ e negativos $\mathcal{N}_c$ e pontuações $s$, ela equivale a:
+
+\begin{equation}
+  \text{AUC}_c = \frac{1}{|\mathcal{P}_c|\,|\mathcal{N}_c|} \sum_{i \in \mathcal{P}_c} \sum_{j \in \mathcal{N}_c} \left( \mathbb{I}[s_i > s_j] + \tfrac{1}{2}\,\mathbb{I}[s_i = s_j] \right)
+\end{equation}
+
+O valor 0,5 equivale ao acaso e 1,0 à ordenação perfeita. Em termos práticos, uma AUC de 0,94 para uma espécie significa que, ao sortear um trecho em que ela ocorre e outro em que não ocorre, o primeiro recebe a pontuação maior em 94\% dos casos. Para o monitoramento, isso permite ordenar milhares de trechos de modo que um especialista encontre a maior parte das ocorrências revisando apenas os mais bem pontuados; a AUC, porém, não fixa um limiar de decisão nem a precisão obtida com ele, que depende também de quão rara é a espécie. A AUC macro é a média de $\text{AUC}_c$ sobre as classes com ao menos um trecho positivo. Ela depende do conjunto de classes incluído na média, e, por isso, a comparação entre modelos que conhecem classes diferentes exige cuidado (Seção~\ref{sec:protocolo-campo}). AUC e F1 medem coisas diferentes e não devem ser comparados diretamente.
+
+\section{Testes estatísticos e validação}
+
+O teste de McNemar \cite{mcnemar1947} compara dois classificadores nas mesmas amostras, considerando apenas os casos em que eles discordam. Sua versão exata usa a distribuição binomial e avalia a diferença de acertos, ou seja, de acurácia. Como o F1-macro e a AUC macro não se decompõem por amostra, recorre-se ao \textit{bootstrap} \cite{efron1979}, que reamostra os dados com reposição para estimar a distribuição de uma estatística. Na versão pareada, os dois modelos são avaliados nas mesmas reamostragens, o que produz um intervalo de confiança (IC) para a diferença entre eles. Quando as observações formam grupos dependentes, como os trechos de um mesmo arquivo de áudio, a reamostragem deve sortear os grupos inteiros, e não os trechos, para não subestimar a variância. Quando muitas comparações são feitas ao mesmo tempo, a chance de um falso positivo aumenta; o método de Holm \cite{holm1979} controla esse risco ordenando os valores $p$ e ajustando-os sequencialmente.
+
+Dados ecológicos têm estrutura espacial e temporal: gravações do mesmo local, do mesmo autor ou do mesmo indivíduo são mais parecidas entre si. Se gravações desse tipo aparecem tanto no treino quanto no teste, a validação mede em parte a capacidade de reconhecer o local, e não a espécie, e os resultados ficam otimistas. \citeonline{roberts2017} recomendam, nesses casos, partições em blocos, que separam os grupos dependentes. Um problema relacionado é o vazamento (\textit{leakage}): qualquer informação do conjunto de avaliação que chega ao treino, inclusive pela escolha de hiperparâmetros, de épocas ou de modelos nesse conjunto. \citeonline{kapoor2023} mostram que esse tipo de erro é comum em aplicações científicas de aprendizado de máquina e pode inverter conclusões.
+
+% ============================================================
+\chapter{Trabalhos relacionados}\label{cap:relacionados}
+
+A identificação de espécies por som tem uma trajetória contínua em que descritores artesanais foram gradualmente combinados com aprendizado profundo e, mais recentemente, com modelos treinados em larga escala. \citeonline{stowell2022} apresenta uma revisão dessa transição e aponta, entre os desafios em aberto, a generalização para novos locais e a escassez de rótulos fora das aves. Este capítulo destaca os estudos mais próximos da proposta aqui desenvolvida.
+
+\section{Descritores de textura em espectrogramas}
+
+\citeonline{lucio2015} investigaram a classificação de espécies de aves a partir de espectrogramas e alcançaram, no melhor caso, taxa de acerto de 77,65\% em uma base de 46 espécies. Na mesma base, \citeonline{lucio2016} usaram descritores de textura dos espectrogramas (LBP, LPQ, RLBP, GLCM e Gabor) e descritores acústicos extraídos do sinal, classificados por SVM; o melhor resultado, revocação de 91,08\%, veio da fusão do RLBP com um descritor acústico de timbre. \citeonline{zottesso2016} trataram da segmentação automática do canto, com o objetivo de reduzir o trabalho manual de selecionar os trechos relevantes, e atingiram taxa de acerto de 78,97\% em seu melhor resultado.
+
+\citeonline{zottesso2018} combinaram características de textura de espectrogramas com a abordagem de dissimilaridade, avaliando oito subconjuntos da base LifeCLEF 2015, com 23 a 915 classes, e obtiveram taxa de identificação de 71\% com 915 espécies. Eles também observam que resultados da área raramente são diretamente comparáveis, porque os trabalhos usam bases diferentes, o que motivou os protocolos comuns adotados neste trabalho.
+
+\citeonline{nanni2018iet} dividiram diferentes espectrogramas e imagens harmônicas e percussivas em subjanelas, extraíram delas conjuntos de descritores de textura para identificar aves e baleias e mostraram que a fusão de descritores melhora o desempenho. \citeonline{nanni2016ictai} combinaram descritores visuais com características acústicas, usando SVM, e observaram ganho adicional com a fusão. As visões harmônica e percussiva, a divisão em janelas e a fusão tardia usadas na 1ª fase deste trabalho seguem essa linha, e o conjunto de descritores (GLCM, LBP, Gabor, LPQ e RLBP) é o mesmo explorado por \citeonline{lucio2016}.
+
+\citeonline{aguiar2021} estudaram o efeito de filtros em dados de PAM e verificaram que, embora eles tendam a reduzir a acurácia medida, conduzem a resultados mais confiáveis. Esse achado alerta para o risco de que parte do desempenho medido venha de fatores alheios ao som do animal, risco que retorna neste trabalho na discussão sobre vazamento.
+
+\section{Aprendizado profundo}
+
+\citeonline{nanni2020eurasip} ajustaram seis CNNs pré-treinadas, além de uma treinada do zero, a bases de aves, morcegos e baleias, e mostraram que comitês de CNNs produzem classificação robusta e generalizável, e que a combinação com descritores artesanais pode trazer melhora adicional. \citeonline{kahl2021} apresentaram o BirdNET, uma CNN capaz de identificar cerca de mil espécies de aves, voltada ao monitoramento da diversidade desse grupo, que se tornou ferramenta de uso corrente em PAM.
+
+\section{Modelos de fundação e transferência}
+
+\citeonline{ghani2023} compararam \textit{embeddings} de diferentes modelos como entrada de classificadores simples e concluíram que os modelos treinados em vocalizações de aves, como o Perch, superam os modelos de áudio genéricos inclusive em grupos que não são aves. O Perch 2.0 amplia o treino para vários grupos taxonômicos e reporta resultados de estado da arte em \textit{benchmarks} de bioacústica \cite{vanmerrienboer2025}. A coleção BirdSet reúne gravações focais para treino e paisagens sonoras com anotação forte para avaliação, o que permite medir a generalização de gravações focais para gravações de campo \cite{rauch2025}; sobre ela foi treinado o AudioProtoPNet \cite{heinrich2025}. Esses estudos sustentam a hipótese, testada aqui, de que trocar o extrator genérico da ImageNet por um extrator de bioacústica é a melhoria de menor custo para os cenários híbridos.
+
+\section{O desafio BirdCLEF+ 2026 e a solução vencedora}
+
+O BirdCLEF+ 2026, hospedado na plataforma Kaggle, propôs a identificação de 234 classes de espécies do Pantanal em paisagens sonoras, com avaliação por AUC-ROC macro em um conjunto de teste oculto \cite{birdclef2026}. A solução vencedora, descrita por \citeonline{babych2026}, combina duas ideias. Primeiro, cada CNN é inicializada por destilação do \textit{embedding} do Perch v2, usando gravações focais e paisagens sonoras sem rótulo. Depois, a rede é ajustada com rótulos e passa por iterações de \textit{Noisy Student} sobre as paisagens sonoras sem rótulo. O sistema final é um comitê de nove modelos com pós-processamento, fundido por postos com o classificador nativo do Perch, e obteve AUC de 0,96574 no placar privado. O código de treino do autor não é público; um plano público de reprodução \cite{graybloom2026} complementa alguns detalhes omitidos na descrição.
+
+\section{Posicionamento deste trabalho}
+
+Enquanto muitos estudos buscam maximizar o desempenho por meio de comitês, este trabalho procura isolar o efeito de cada componente. Na 1ª fase, compara a mesma rede usada congelada, ajustada à tarefa e ajustada seguida de outro classificador, sob partições idênticas às dos modelos clássicos. Na 2ª fase, reimplementa a solução vencedora e transfere seus componentes, um a um, para os cenários clássico e híbrido e avalia todos os modelos no mesmo protocolo de campo, com locais de gravação separados e sem escolhas feitas nos dados de avaliação. Assim, a pergunta deixa de ser apenas qual modelo é melhor e passa a ser de onde vem o ganho.
+
+% ============================================================
+\chapter{Materiais e métodos}\label{cap:metodos}
+
+Este capítulo descreve a organização do trabalho em duas fases, a base de dados, o ambiente, os dois protocolos de avaliação e os modelos de cada fase.
+
+\section{Visão geral}
+
+O trabalho foi desenvolvido em duas fases, resumidas na Figura~\ref{fig:fases}. A 1ª fase comparou os cenários clássico, híbrido e ponta a ponta em gravações focais, com validação cruzada, e avaliou o melhor modelo em paisagens sonoras, nas quais o desempenho caiu de forma acentuada. A 2ª fase partiu dessa constatação: reimplementou a solução vencedora do desafio sobre a mesma base, levou seus componentes aos três cenários e passou a avaliar todos os modelos em um protocolo de campo, com locais de gravação separados. O protocolo focal da 1ª fase foi mantido para os modelos novos, o que preserva a comparação com os resultados anteriores.
+
+\begin{figure}[htb]
+  \centering
+  \caption{As duas fases do trabalho}\label{fig:fases}
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+      font=\small,
+      caixa/.style={draw, rounded corners=2pt, align=center, text width=6.6cm, fill=gray!10, inner sep=6pt},
+      seta/.style={-{Latex[length=2.2mm]}, thick}
+    ]
+    \node[caixa] (f1) {\textbf{1ª fase: gravações focais}\\[2pt]
+      áudio padronizado em 40 s, faixa até 6 kHz\\
+      espectrogramas mel, harmônico, percussivo e ROI\\
+      C1, C2 (textura) $\cdot$ H1, H2 (ConvNeXt + SVM)\\
+      E1, E206 (ConvNeXt ajustada)\\[2pt]
+      5 \textit{folds}, 170 classes, F1-macro};
+    \node[caixa, right=1.6cm of f1] (f2) {\textbf{2ª fase: paisagens sonoras}\\[2pt]
+      janelas de 5 s, faixa de 0 a 16 kHz\\
+      reimplementação da solução vencedora (E2)\\
+      C5s, CP (textura) $\cdot$ H3, H8 (Perch + linear)\\
+      H3c (controle do extrator)\\
+      E1, E206 reavaliados $\cdot$ pós-processamento e fusão\\[2pt]
+      divisão Site-22, AUC-ROC macro};
+    \draw[seta] (f1) -- node[above, font=\footnotesize]{lições} (f2);
+  \end{tikzpicture}}
+  \fonte{O autor (2026).}
+\end{figure}
+
+A Tabela~\ref{tab:siglas} resume as siglas dos modelos usadas no restante do texto. A letra inicial indica o cenário (C, clássico; H, híbrido; E, ponta a ponta). As siglas foram mantidas como no código e nos registros dos experimentos; por isso, a numeração não é contínua.
+
+\begin{table}[htb]
+\centering
+\caption{Guia das siglas dos modelos}\label{tab:siglas}
+\small
+\begin{tabular}{lclp{8.8cm}}
+\toprule
+Sigla & Fase & Cenário & Descrição \\
+\midrule
+B0 & 1ª & referência & classe majoritária e sorteio estratificado \\
+C1 & 1ª & clássico & textura (GLCM, LBP e Gabor) com XGBoost e \textit{Random Forest} \\
+C2 & 1ª & clássico & textura (LPQ e RLBP) em quatro visões, com SVM $\chi^2$ \\
+H1 & 1ª & híbrido & ConvNeXt congelada (ImageNet) e SVM linear \\
+H2 & 1ª & híbrido & ConvNeXt ajustada no próprio \textit{fold} e SVM linear \\
+E1 & 1ª & ponta a ponta & ConvNeXt ajustada à tarefa, com 170 classes \\
+E206 & 1ª & ponta a ponta & como o E1, com 206 classes e aumento de dados \\
+\midrule
+Perch nativo & 2ª & referência & classificador do próprio Perch v2, sem nenhum treino \\
+E2 & 2ª & ponta a ponta & reimplementação da solução vencedora (comitê de CNNs) \\
+C5s & 2ª & clássico & textura do C2 em trechos de 5 s, de 0 a 16~kHz \\
+H3 & 2ª & híbrido & linear sobre o \textit{embedding} do Perch, só com gravações focais \\
+H3c & 2ª & controle & como o H3, com a ConvNeXt (ImageNet) no lugar do Perch \\
+H8 & 2ª & híbrido & como o H3, com trechos de campo (e pseudorrótulos no SVM) \\
+CP & 2ª & clássico + Perch & textura do C5s com o Perch: concatenada (precoce) ou por postos (tardio) \\
+\bottomrule
+\end{tabular}
+\fonte{O autor (2026).}
+\nota{Os detalhes de cada modelo estão nas Tabelas~\ref{tab:modelos1} e~\ref{tab:modelos2}.}
+\end{table}
+
+\section{Base de dados}\label{sec:base}
+
+Foi utilizada a base do desafio BirdCLEF+ 2026, dedicado ao Pantanal e hospedado na plataforma Kaggle \cite{birdclef2026}. O desafio define um espaço de 234 classes de aves, anfíbios, mamíferos, répteis e insetos. A Tabela~\ref{tab:conjuntos} resume os três conjuntos usados.
+
+\begin{table}[htb]
+\centering
+\caption{Conjuntos de dados da base BirdCLEF+ 2026 usados no trabalho}\label{tab:conjuntos}
+\small
+\begin{tabular}{p{3.6cm}p{4.6cm}p{5.6cm}}
+\toprule
+Conjunto & Tamanho & Uso \\
+\midrule
+Gravações focais & 35.549 arquivos \texttt{.ogg}; 206 classes; 152.198 janelas de 5 s & treino nas duas fases; avaliação da 1ª fase \\
+Paisagens sonoras rotuladas (LSS) & 739 trechos de 5 s, de 66 arquivos & avaliação de campo; treino com o local S22 (Seção~\ref{sec:protocolo-campo}) \\
+Paisagens sonoras sem rótulo (USS) & 127.104 trechos de 5 s & destilação e pseudorrótulos \\
+\bottomrule
+\end{tabular}
+\fonte{O autor (2026).}
+\end{table}
+
+Das 234 classes, 28 não têm nenhuma gravação focal: 25 insetos e 3 anfíbios. Elas só aparecem nos trechos de paisagens sonoras e, por isso, nenhum modelo treinado apenas com gravações focais pode aprendê-las. Nas paisagens sonoras rotuladas, cada trecho pode ter várias espécies.
+
+\subsection{Recorte da 1ª fase}
+
+Para garantir amostras suficientes em todas as partições da validação cruzada, a 1ª fase removeu as classes com menos de 20 gravações focais: 36 classes e 252 áudios. Restaram 170 espécies e 35.297 amostras, cuja composição está na Tabela~\ref{tab:dataset} e cujo desbalanceamento aparece na Figura~\ref{fig:distribuicao}: as espécies têm de 21 a 499 amostras, com mediana de 164. As aves respondem por 159 das 170 classes e por 98,5\% das amostras.
+
+\begin{table}[htb]
+\centering
+\caption{Composição do recorte de 170 espécies da 1ª fase}\label{tab:dataset}
+\begin{tabular}{lrr}
+\toprule
+Grupo & Espécies & Amostras \\
+\midrule
+Aves & 159 & 34.763 \\
+Anfíbios & 8 & 289 \\
+Insetos & 1 & 181 \\
+Mamíferos & 2 & 64 \\
+\midrule
+Total & 170 & 35.297 \\
+\bottomrule
+\end{tabular}
+\fonte{O autor (2026).}
+\end{table}
+
+\begin{figure}[htb]
+  \centering
+  \caption{Distribuição de amostras por espécie no recorte da 1ª fase}\label{fig:distribuicao}
+  \figuraarq{distribuicao_classes.png}
+  \fonte{O autor (2026).}
+\end{figure}
+
+\section{Ambiente computacional}
+
+Os experimentos foram executados em servidores em nuvem com GPU. As duas fases usaram uma GPU NVIDIA RTX 4000 Ada Generation de 20 GB; uma RTX A4000 de 16 GB foi usada apenas em etapas pontuais e de pequeno porte. O desenvolvimento foi feito em Python, com \textit{librosa} e SciPy no processamento de áudio; OpenCV e \textit{scikit-image} nos descritores; \textit{scikit-learn} e XGBoost nos classificadores da 1ª fase; e PyTorch nas redes, nos classificadores lineares resolvidos pelo L-BFGS e na aceleração de parte dos descritores em GPU. Na 2ª fase, as redes usaram PyTorch 2.8 (CUDA 12.8) e a biblioteca \textit{timm}, e o Perch v2 foi executado em TensorFlow 2.21, em um ambiente separado. O controle do extrator (H3c, Seção~\ref{sec:v2}) foi executado depois, em uma máquina local com GPU NVIDIA GTX 1050 Ti de 4 GB, com PyTorch 2.9 e \textit{timm}. O código das duas fases e o da reimplementação da solução vencedora, bem como os resultados intermediários, estão disponíveis mediante solicitação ao autor.
+
+\section{Protocolos de avaliação}\label{sec:protocolos}
+
+\subsection{Protocolo focal}\label{sec:protocolo}
+
+Na 1ª fase, todos os modelos foram avaliados com validação cruzada estratificada de 5 partições (\textit{folds}), com semente fixa e exatamente as mesmas amostras em cada partição para todos os modelos. Em cada \textit{fold}, 20\% das amostras formam o teste (cerca de 7.060), e o restante é dividido em treino (72\%) e validação (8\%), usada apenas pela CNN para escolher o \textit{checkpoint}. Como cada amostra aparece no teste uma única vez, as predições fora da partição de treino (OOF) de todos os \textit{folds} cobrem a base inteira, o que viabiliza os testes pareados.
+
+Os resultados são apresentados como média e desvio padrão entre os \textit{folds}. Sobre as predições OOF, calculam-se o IC95\% por \textit{bootstrap} (1.000 reamostragens), o teste de McNemar exato, para a acurácia, e o \textit{bootstrap} pareado da diferença de F1-macro, ambos com correção de Holm e $\alpha = 0{,}05$. O valor $p$ do \textit{bootstrap} pareado usa uma aproximação normal da diferença. Os modelos da 2ª fase também foram avaliados nesse protocolo, nos mesmos \textit{folds}, e treinados apenas com as gravações focais do treino de cada \textit{fold}.
+
+\subsection{Protocolo de campo (Site-22)}\label{sec:protocolo-campo}
+
+Na 2ª fase, a avaliação principal passou a usar as paisagens sonoras rotuladas, com a mesma divisão usada na reimplementação do vencedor, chamada Site-22. Os 739 trechos rotulados vêm de vários locais de gravação. Os 477 trechos do local S22 (40 arquivos) podem ser usados no treino, e os 262 trechos dos outros oito locais (26 arquivos) formam a validação. Nenhum arquivo aparece nos dois lados. A divisão simula o uso do modelo em um local novo, como recomendam \citeonline{roberts2017}.
+
+Os 262 trechos de validação têm 61 classes com ao menos um positivo: 14 de anfíbios, 19 de aves, 25 de insetos, 2 de mamíferos e 1 de réptil. A métrica é a AUC-ROC macro, calculada só nas classes com positivo. Como os modelos não conhecem as mesmas classes, os resultados são apresentados em recortes:
+
+\begin{itemize}
+  \item \textbf{recorte Perch} (classes cobertas pelo Perch): as classes com positivo na validação entre as 203 que o classificador nativo do Perch cobre. Embora derive dessas 203 classes, o recorte tem apenas 31 ou 32, conforme o modelo. É o recorte principal, porque permite comparar todos os modelos com o Perch nativo nas mesmas condições;
+  \item \textbf{todas (conhecidas)}: todas as classes com positivo que o modelo pontua. Esse recorte favorece quem cobre menos classes;
+  \item \textbf{todas (desconhecidas = 0,5)}: as 61 classes, atribuindo AUC de acaso às classes que o modelo não conhece. Esse recorte mistura cobertura e qualidade, mas é a comparação justa entre modelos de cobertura diferente;
+  \item \textbf{classes comuns}: as 25 classes pontuadas por todos os modelos comparados;
+  \item \textbf{grupo taxonômico}: anfíbios, aves e insetos; mamíferos e répteis, com duas classes e uma, não permitem conclusões.
+\end{itemize}
+
+O IC95\% e as diferenças pareadas entre modelos são obtidos por \textit{bootstrap} de arquivos, com 1.000 reamostragens e semente 42, porque trechos do mesmo arquivo são correlacionados. As diferenças pareadas usam as mesmas reamostragens e as classes comuns aos dois modelos.
+
+A regra central do protocolo é que nada é escolhido nos 262 trechos de validação. Hiperparâmetros, pesos e tamanhos de conjuntos são escolhidos em um conjunto de desenvolvimento: predições OOF nos 477 trechos do S22, com cinco partições agrupadas por arquivo, em que o modelo treina com as gravações focais e quatro quintos do S22 e prevê o quinto restante. O avaliador foi conferido com o Perch nativo, que obteve AUC de 0,9121 no recorte Perch, contra 0,9112 no avaliador da reimplementação do vencedor. Por isso, o Perch nativo aparece como 0,912 nas tabelas da 2ª fase e como 0,911 nos resultados da reimplementação; a diferença vem apenas dos avaliadores.
+
+\section{Primeira fase: fluxo de processamento original}\label{sec:fase1}
+
+\subsection{Pré-processamento}\label{sec:filtro}
+
+Todo áudio é carregado a 32 kHz e padronizado para 40 segundos: gravações longas são cortadas, e as curtas são replicadas até atingir essa duração, com uma atenuação de 0,05 s nas bordas da emenda. O projeto previa um filtro passa-banda de 300 Hz a 6 kHz, formado por um passa-alta e um passa-baixa Butterworth de 5ª ordem. Na revisão do código, verificou-se que o passa-baixa recebia o sinal original, e não a saída do passa-alta; na prática, todos os experimentos da 1ª fase usaram apenas o passa-baixa de 6 kHz. O efeito atinge igualmente todos os cenários da 1ª fase e não compromete a comparação entre eles.
+
+Calcula-se então o espectrograma mel-log com janela de 2.048 amostras, salto de 512 amostras, 128 bandas mel e faixa dinâmica de 120 dB, e a HPSS separa os componentes harmônico e percussivo, também convertidos em mel-log (a Figura~\ref{fig:espectrogramas} mostra, da esquerda para a direita, as visões mel-log, percussiva e harmônica). Cada áudio resulta em uma matriz de 128 por 2.501 pontos por visão. Para os descritores clássicos, cada visão é dividida em 5 janelas fixas, com largura de um terço da imagem e cerca de 50\% de sobreposição, e uma quarta visão, a ROI, é gerada a partir do mel. Para as redes, as três visões formam uma imagem RGB por áudio (mel, harmônica e percussiva).
+
+\begin{figure}[htb]
+  \centering
+  \caption{Exemplo das visões da 1ª fase: mel-log, percussiva e harmônica}\label{fig:espectrogramas}
+  \figuraarq{espectrogramas.jpg}
+  \fonte{O autor (2026).}
+\end{figure}
+
+\subsection{Modelos}
+
+A Tabela~\ref{tab:modelos1} resume os modelos da 1ª fase; os parâmetros completos estão no Apêndice~\ref{ap:parametros}.
+
+\begin{table}[htb]
+  \centering
+  \caption{Modelos da 1ª fase}\label{tab:modelos1}
+  \small
+  \begin{tabular}{llp{5.2cm}p{4.2cm}}
+    \toprule
+    ID & Cenário & Características & Classificador \\
+    \midrule
+    B0 & Referência & Nenhuma & Classe majoritária e sorteio estratificado \\
+    C1 & Clássico & GLCM+LBP+Gabor (1.416) & XGBoost + RF (\textit{soft voting}) \\
+    C2 & Clássico & LPQ+RLBP em 4 visões (3.384) & SVM $\chi^2$ por visão + \textit{soft voting} \\
+    H1 & Híbrido & ConvNeXt congelada, ImageNet (3.072) & SVM linear \\
+    H2 & Híbrido & ConvNeXt ajustada no próprio \textit{fold} (3.072) & SVM linear \\
+    E1 & Ponta a ponta & Aprendidas pela ConvNeXt & Camada final da rede \\
+    E206 & Ponta a ponta & Como o E1, com 206 classes e aumento de dados & Camada final da rede \\
+    \bottomrule
+  \end{tabular}
+  \fonte{O autor (2026).}
+\end{table}
+
+O C1 extrai, em cada janela, medidas de GLCM, LBP uniforme e Gabor, resume as cinco janelas por máximo, média e desvio padrão e concatena as quatro visões em um vetor de 1.416 valores, classificado pela média das probabilidades de um XGBoost e de uma RF. O C2 extrai, em cada janela, um histograma LPQ de 256 posições e um RLBP uniforme de 26 posições, resumidos da mesma forma em 846 valores por visão. Cada visão é expandida pelo mapa aditivo $\chi^2$ e classificada por um SVM linear balanceado e calibrado, e a decisão final é a média das quatro visões. As visões isoladas também foram avaliadas, em uma ablação sem novo treino.
+
+No cenário híbrido, a ConvNeXt sem a camada de classificação processa as cinco janelas de cada imagem, e os 1.024 valores por janela são agregados por máximo, média e desvio padrão, em um vetor de 3.072 valores. No H1, os pesos são os da ImageNet; no H2, usa-se a rede já ajustada no mesmo \textit{fold}, o que evita vazamento. O classificador é um SVM linear balanceado com $C=1$, resolvido em GPU pelo L-BFGS, porque a implementação tradicional, o LIBLINEAR em CPU, levava cerca de 29 horas por \textit{fold}; em testes, o valor da função objetivo foi o mesmo, e ao menos 99,8\% das predições coincidiram com as do LIBLINEAR.
+
+O E1 parte da ConvNeXt pré-treinada na ImageNet, com a camada final substituída para as 170 classes, e treina todos os pesos por 30 épocas, com lote de 64, AdamW, aquecimento seguido de decaimento por cosseno e entropia cruzada ponderada pelo inverso da frequência da classe. No teste, a rede avalia as cinco janelas fixas e calcula a média das probabilidades. Como o espectrograma de 40 s tem 2.501 colunas (salto de 512 amostras), cada janela de teste, com cerca de 834 colunas, é redimensionada para 512 colunas; no treino, usa-se um recorte temporal aleatório de 30\% a 100\% da largura, também redimensionado para 512 colunas. O E206 usa a mesma rede e os mesmos hiperparâmetros, mas treina com as 206 classes que têm gravação focal, com aumento de dados nas classes raras; nas 170 classes comuns, seus testes são idênticos aos do E1.
+
+\section{Segunda fase: reimplementação da solução vencedora}\label{sec:e2}
+
+A solução vencedora do BirdCLEF+ 2026 \cite{babych2026} foi reimplementada do zero, a partir da sua descrição pública, porque o código de treino do autor não está disponível. Nos pontos em que a descrição é omissa, seguiu-se o plano público de reprodução \cite{graybloom2026} ou uma escolha própria, registrada no código. O sistema resultante é chamado, neste trabalho, de E2, por pertencer ao cenário ponta a ponta. Todo o treino usou a divisão Site-22: os rótulos dos trechos de validação nunca entraram no treino, embora esses trechos tenham sido usados, sem rótulo, na destilação e na escolha das épocas (Seção~\ref{sec:ameacas}). A Figura~\ref{fig:pipeline-e2} resume o processo.
+
+\begin{figure}[htb]
+  \centering
+  \caption{Fluxo de processamento da solução vencedora, reimplementada como E2}\label{fig:pipeline-e2}
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+      font=\small,
+      etapa/.style={draw, rounded corners=2pt, align=center, text width=3.3cm, minimum height=1.6cm, fill=gray!10},
+      final/.style={draw, rounded corners=2pt, align=center, text width=3.3cm, minimum height=1.6cm, fill=gray!25},
+      seta/.style={-{Latex[length=2mm]}, thick},
+      node distance=0.8cm
+    ]
+    \node[etapa] (perch) {\textbf{Perch v2}\\professor congelado\\\textit{embedding} 1.536};
+    \node[etapa, right=of perch] (dest) {\textbf{Destilação}\\perda de cosseno\\focais + USS, sem rótulos};
+    \node[etapa, right=of dest] (sup) {\textbf{Ajuste supervisionado}\\cabeça SED ou MLP\\\textit{MixUp} + injetor LSS};
+    \node[etapa, right=of sup] (ns) {\textbf{\textit{Noisy Student}}\\pseudorrótulos do comitê\\nos USS (até 3 iterações)};
+    \node[final, below=1.1cm of ns] (com) {\textbf{Comitê}\\média mascarada\\das saídas};
+    \node[final, left=of com] (pos) {\textbf{Pós-processamento}\\local, arquivo,\\tempo e taxonomia};
+    \node[final, left=of pos] (fus) {\textbf{Fusão por postos}\\0,8 comitê\\0,2 Perch nativo};
+    \draw[seta] (perch) -- (dest);
+    \draw[seta] (dest) -- (sup);
+    \draw[seta] (sup) -- (ns);
+    \draw[seta] (ns) -- (com);
+    \draw[seta] (com) -- (pos);
+    \draw[seta] (pos) -- (fus);
+    \draw[seta] (ns.north) .. controls +(0.7,0.9) and +(-0.7,0.9) .. (ns.north west) node[pos=0.5, above, font=\footnotesize]{novo aluno};
+    \draw[seta, dashed] (perch.south) |- node[pos=0.25, left, font=\footnotesize]{classificador nativo} (fus.west);
+  \end{tikzpicture}}
+  \fonte{O autor (2026), com base em \citeonline{babych2026}.}
+\end{figure}
+
+\textbf{Entrada.} Cada amostra é um trecho de 5 s a 32 kHz, normalizado pelo valor absoluto máximo, convertido em espectrograma mel de magnitude, com janela de 2.048 amostras e faixa de 0 a 16 kHz, e levado a decibéis com faixa dinâmica de 80 dB, em duas resoluções: 128 bandas por 384 quadros, ou 160 por 512 na EfficientNetV2. Nas gravações focais, o trecho é sorteado a cada época.
+
+\textbf{Destilação.} Cada CNN, inicializada com pesos da ImageNet e acrescida de uma projeção linear, aprende a reproduzir o \textit{embedding} de 1.536 dimensões do Perch v2, pela perda de cosseno, ao longo de 11 épocas, com taxa de aprendizado de $5 \times 10^{-4}$, lote de 64, agenda \textit{one-cycle} e \textit{MixUp} com probabilidade de 0,5. Essa etapa usa gravações focais e paisagens sonoras, sem nenhum rótulo de classe. Um dos modelos usa o AudioProtoPNet como professor.
+
+\textbf{Ajuste supervisionado.} A rede destilada recebe uma cabeça SED ou um perceptron multicamadas (MLP) e é treinada por 12 épocas com taxa de $2 \times 10^{-4}$, entropia cruzada sobre um alvo normalizado, com 1 no rótulo primário e 0,5 nos rótulos secundários, e \textit{MixUp}. O injetor LSS mistura, em 25\% dos exemplos, um trecho rotulado do S22 à gravação focal, com o alvo igual ao máximo dos dois, e acrescenta dois trechos limpos por lote. Isso aproxima o treino do domínio de campo.
+
+\textbf{\textit{Noisy Student}.} O comitê de todos os modelos da etapa anterior prevê os 127 mil trechos sem rótulo, e as previsões, após uma transformação de potência e com soma limitada a 0,75, tornam-se pseudorrótulos. No S22, os pseudorrótulos mantêm só as espécies já vistas naquele local. Um novo aluno, sempre partindo do modelo destilado e com mais ruído (\textit{drop-path} de 0,15), treina com gravações focais, trechos rotulados e trechos pseudorrotulados. O processo se repete de uma a três vezes, conforme o modelo; o especialista em anfíbios e insetos não passa por essa etapa.
+
+\textbf{Comitê, pós-processamento e fusão.} A Tabela~\ref{tab:nove} lista os nove modelos treinados, com as mesmas arquiteturas, cabeças, sementes e iterações da solução original. O comitê faz a média das probabilidades, e cada modelo vota apenas nas classes que cobre. O pós-processamento aplica o \textit{prior} de local ($\lambda = 0{,}5$), o reforço pelo máximo do arquivo ($\alpha = 0{,}2$), a suavização temporal, com núcleo $[\tfrac{1}{3};\tfrac{1}{3};\tfrac{1}{3}]$ em anfíbios e insetos e $[0{,}2;\;0{,}6;\;0{,}2]$ nas demais classes, a suavização por gênero e por classe taxonômica ($\alpha$ de 0,15 e 0,05) e o TTA com deslocamento de $\pm 2$ quadros. Por fim, a fusão por postos combina 0,8 do comitê e 0,2 do Perch nativo nas 203 classes que ele cobre.
+
+\begin{table}[htb]
+\centering
+\caption{Os nove modelos do comitê reimplementado}\label{tab:nove}
+\small
+\begin{tabular}{clllcc}
+\toprule
+\# & Arquitetura & Cabeça & Saídas & Professor & Iterações de NS \\
+\midrule
+1 & eca\_nfnet\_l0 & SED & 234 espécies & Perch & 2 \\
+2 & eca\_nfnet\_l0 & SED & 234 espécies & AudioProtoPNet & 2 \\
+3 & eca\_nfnet\_l0 & MLP & 234 espécies & Perch & 2 \\
+4 & eca\_nfnet\_l0 & SED & gêneros & Perch & 2 \\
+5 & regnety\_032 & SED & 234 espécies & Perch & 2 \\
+6 & regnety\_032 & SED & 234 espécies & Perch & 3 \\
+7 & efficientnetv2\_s & SED & 234 espécies & Perch & 1 \\
+8 & efficientnetv2\_s & SED & 234 espécies & Perch & 2 \\
+9 & efficientnet\_b3 & SED & 63 (anfíbios e insetos) & Perch & 0 \\
+\bottomrule
+\end{tabular}
+\fonte{O autor (2026), com base em \citeonline{babych2026}.}
+\end{table}
+
+O modelo 4 prevê gêneros, e não espécies; no comitê e na avaliação, a pontuação de cada gênero é atribuída a todas as suas espécies. O modelo 9 é um especialista em anfíbios e insetos, que na solução original foi treinado com dados externos; como esses dados não estavam disponíveis, neste trabalho ele foi treinado apenas com os dados do desafio, por 40 épocas. Entre as escolhas próprias, feitas nos pontos em que a descrição original é omissa, estão a faixa dinâmica de 80 dB, o peso de 0,5 dos rótulos secundários, o decaimento de pesos de $10^{-2}$, a arquitetura da cabeça SED, a potência de 2,0 dos pseudorrótulos e a fórmula do \textit{prior} de local.
+
+\section{Segunda fase: cenários adaptados}\label{sec:v2}
+
+Os componentes da solução vencedora foram levados aos cenários clássico, híbrido e ponta a ponta, mudando um elemento de cada vez para que a contribuição de cada um pudesse ser medida. A Figura~\ref{fig:cenarios} mostra a estrutura, e a Tabela~\ref{tab:modelos2} resume os modelos.
+
+\begin{figure}[htb]
+  \centering
+  \caption{Cenários da 2ª fase}\label{fig:cenarios}
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+      font=\small,
+      caixa/.style={draw, rounded corners=2pt, align=center, text width=2.9cm, minimum height=1.25cm, fill=gray!10},
+      modelo/.style={draw, rounded corners=2pt, align=center, text width=3.1cm, minimum height=1.25cm, fill=gray!25},
+      seta/.style={-{Latex[length=2mm]}, thick}
+    ]
+    \node[caixa] (jan) at (0,0) {Trecho de 5 s\\32 kHz};
+    \node[caixa] (tex) at (3.8,1.7) {Mel 0--16 kHz\\LPQ + RLBP em\\4 faixas (1.128)};
+    \node[caixa] (emb) at (3.8,-1.7) {Perch v2 congelado\\\textit{embedding}\\(1.536)};
+    \node[modelo] (c5s) at (7.9,1.7) {\textbf{C5s}\\mapa $\chi^2$ + linear};
+    \node[modelo] (cp) at (7.9,0) {\textbf{CP}\\precoce: PCA + concat.\\tardio: postos};
+    \node[modelo] (h) at (7.9,-1.7) {\textbf{H3 / H8}\\linear};
+    \node[caixa] (pos) at (11.9,0) {Pós-\\processamento};
+    \node[caixa] (fus) at (15.4,0) {Fusão por postos\\com o Perch\\nativo};
+    \draw[seta] (jan) -- (tex);
+    \draw[seta] (jan) -- (emb);
+    \draw[seta] (tex) -- (c5s);
+    \draw[seta] (emb) -- (h);
+    \draw[seta] (tex) -- (cp);
+    \draw[seta] (emb) -- (cp);
+    \draw[seta] (c5s) -- (pos);
+    \draw[seta] (cp) -- (pos);
+    \draw[seta] (h) -- (pos);
+    \draw[seta] (pos) -- (fus);
+  \end{tikzpicture}}
+  \fonte{O autor (2026).}
+  \nota{O controle H3c segue o caminho do H3 com uma ConvNeXt genérica congelada no lugar do Perch.}
+\end{figure}
+
+\begin{table}[htb]
+  \centering
+  \caption{Modelos avaliados no protocolo de campo}\label{tab:modelos2}
+  \small
+  \begin{tabular}{p{2.3cm}p{4.3cm}p{4.4cm}p{2.9cm}}
+    \toprule
+    ID & Representação & Dados de treino & Classificador \\
+    \midrule
+    Perch nativo & Perch v2 & nenhum treino & camada nativa \\
+    E1, E206 & ConvNeXt ajustada (1ª fase) & focais (170 ou 206 classes) & comitê dos 5 \textit{folds} \\
+    C5s & textura em 5 s (1.128) & focais + LSS do S22 (+ PL no SVM) & SVM ou logística \\
+    H3 & \textit{embedding} do Perch (1.536) & focais & SVM ou logística \\
+    H3c & ConvNeXt congelada, ImageNet (1.024) & focais & SVM ou logística \\
+    H8 & \textit{embedding} do Perch (1.536) & focais + LSS do S22 (+ PL no SVM) & SVM ou logística \\
+    CP precoce & PCA da textura (256) + Perch & como o C5s & SVM ou logística \\
+    CP tardio & postos do C5s e do H8 & --- & média de postos \\
+    E2 & comitê de CNNs destiladas & focais + LSS + PL (NS) & cabeças SED/MLP \\
+    \bottomrule
+  \end{tabular}
+  \fonte{O autor (2026).}
+  \nota{Os modelos foram avaliados brutos, com pós-processamento e com pós-processamento e fusão com o Perch nativo, exceto o Perch nativo (bruto e com pós-processamento) e o E2 (com pós-processamento e com pós-processamento e fusão).}
+\end{table}
+
+\subsection{Elementos comuns}
+
+Todos os modelos novos trabalham com trechos de 5 s, na faixa de 0 a 16 kHz, e no espaço de 234 classes do desafio. O alvo de cada trecho focal herda o rótulo do arquivo, com 1 no rótulo primário e 0,5 nos secundários. As classes sem nenhum exemplo positivo no treino ficam sem pontuação e são tratadas como desconhecidas na avaliação.
+
+O classificador linear é treinado em GPU pelo L-BFGS, para todas as classes ao mesmo tempo, em duas versões: SVM com perda quadrática (\textit{hinge}$^2$) e regressão logística OvR, ambas com pesos de classe balanceados e padronização das características ajustada só no treino. Com $C=1$, valor usado no H1 e no H2, nenhuma classe convergia em 5.000 iterações, e cada treino levava de 15 a 29 minutos; por isso, $C$ foi escolhido no conjunto de desenvolvimento, na grade $\{10^{-5};\ 10^{-4};\ 10^{-3};\ 10^{-2}\}$, e o número de iterações foi fixado em 300. No desenvolvimento, com a regressão logística, 100, 300 e 5.000 iterações deram AUC de 0,8488, 0,8497 e 0,8497, em 7 s, 51 s e 29 minutos, respectivamente; com 300 iterações, o SVM treina em cerca de 30 s. Os valores escolhidos estão no Apêndice~\ref{ap:parametros}.
+
+\subsection{Referência e modelos da 1ª fase}
+
+O Perch nativo usa a camada de classificação do próprio Perch v2, sem treino, nas 203 classes que ela cobre, e serve de referência. O E1 e o E206 são os modelos da 1ª fase reavaliados sem novo treino: o comitê dos cinco \textit{checkpoints} de cada um prevê os 739 trechos, e as colunas são levadas ao espaço de 234 classes, com as demais classes desconhecidas.
+
+\subsection{Cenário híbrido: H3, H3c e H8}
+
+O H3 substitui o extrator da ImageNet do H1 pelo \textit{embedding} do Perch v2, extraído uma única vez para todos os trechos, e mantém o classificador linear. Ele treina com as 152.198 janelas focais, cada uma como uma amostra, e classifica cada trecho de campo diretamente. O H8 acrescenta ao treino do H3 os dados de campo: os 477 trechos rotulados do S22, com peso $W$, e $N$ trechos sem rótulo pseudorrotulados pelo comitê da reimplementação do vencedor (terceira iteração), selecionados entre os de maior confiança. Na logística, o alvo é a própria probabilidade do pseudorrótulo; no SVM, é positivo quando ela passa de 0,5, e os trechos sem nenhuma classe acima desse valor são descartados. A grade $W \in \{1;\ 3;\ 10\}$ por $N \in \{0;\ 20.000\}$ foi avaliada no desenvolvimento, e foram escolhidos $W = 10$ e $N = 0$ para a logística e $W = 10$ e $N = 20.000$ para o SVM; desses trechos, restaram 5.612 após o limiar de 0,5. Uma ablação, H8 sem PL, repete o H8 SVM com $N = 0$.
+
+O H3c é um controle do extrator, criado para separar o efeito do Perch do efeito do novo formato de entrada. Ele repete o H3 em tudo, menos no extrator: as mesmas 152.198 janelas focais e os mesmos 739 trechos de campo, o mesmo classificador linear, com $C$ escolhido no desenvolvimento na mesma grade, e o mesmo pós-processamento e a mesma fusão. Cada trecho é convertido no espectrograma mel da solução vencedora (128 por 384, de 0 a 16 kHz, em decibéis com faixa de 80 dB), levado ao intervalo de 0 a 1, replicado nos três canais e normalizado com a média e o desvio padrão da ImageNet, como no H1. A ConvNeXt-Base com os pesos da ImageNet, congelada e sem a camada de classificação, devolve 1.024 valores por trecho. Assim, o H3c e o H3 diferem apenas no extrator. Já o passo do E1 ao H3c reúne o novo formato de entrada (5 s e 0 a 16 kHz), o classificador linear e a volta aos pesos genéricos da ImageNet, sem ajuste fino.
+
+Os trechos do S22 acrescentam apenas duas classes às 206 que têm gravação focal, e nenhuma delas é de inseto. Assim, os cenários híbrido e clássico não pontuam insetos neste protocolo.
+
+\subsection{Cenário clássico: C5s e CP}
+
+O C5s leva os descritores do C2 para o novo formato de entrada. Cada trecho de 5 s é convertido no mesmo espectrograma mel da solução vencedora (128 por 384), em decibéis limitados a $-80$ dB e quantizados em 8 bits, e dividido em 4 faixas de frequência de 32 bandas. Em cada faixa, extraem-se um histograma LPQ (256 posições) e um RLBP (26 posições), formando um vetor de 1.128 valores por trecho que preserva a informação de frequência. Foram extraídas até 3 janelas por gravação focal (95.999 janelas), a cerca de 7,6 ms por janela em GPU. O vetor passa pelo mapa aditivo $\chi^2$ e pelo classificador linear, com as mesmas fontes de treino do H8 (gravações focais, trechos do S22 e, no SVM, pseudorrótulos), mas com no máximo três janelas por gravação focal, contra as 152.198 janelas do H8; o CP usa as mesmas janelas do C5s.
+
+O cenário CP combina a textura com o Perch, para responder se ela acrescenta algo a um modelo de fundação. No CP precoce, a textura expandida é reduzida por PCA, com 256 componentes escolhidos no desenvolvimento entre 128, 256 e 512, e concatenada ao \textit{embedding} do Perch antes do classificador. No CP tardio, as pontuações do C5s e do H8 são combinadas por postos, com peso $w$ da textura escolhido no desenvolvimento entre 0 e 0,5; foram escolhidos $w = 0{,}1$ no SVM e $w = 0$ na logística, caso em que o CP tardio coincide com o H8.
+
+\subsection{Pós-processamento e fusão}
+
+O pós-processamento e a fusão da solução vencedora foram aplicados às probabilidades de todos os modelos, com os parâmetros originais e sem nenhum ajuste neste trabalho, o que evita escolhê-los na validação. O \textit{prior} de local usa apenas os trechos rotulados de treino; como os locais da validação não aparecem no treino, ele não altera os trechos avaliados. A fusão por postos combina 0,8 do modelo e 0,2 do Perch nativo nas 203 classes cobertas; as demais colunas ficam com o modelo. Cada modelo é avaliado em três versões: bruto, com pós-processamento (sufixo \_pp nos apêndices) e com pós-processamento e fusão (\_pp\_perch).
+
+\subsection{Protocolo focal dos modelos novos}
+
+O H3, o H3c, o C5s e o CP precoce também foram avaliados no protocolo focal da 1ª fase, nos mesmos \textit{folds} e nas mesmas 170 classes. Nesse caso, treinam apenas com as janelas das gravações focais do treino de cada \textit{fold}, sem trechos de campo nem pseudorrótulos, e a pontuação de cada gravação de teste é a média das pontuações das suas janelas.
+
+% ============================================================
+\chapter{Resultados e discussão}\label{cap:resultados}
+
+Este capítulo apresenta os resultados no protocolo focal, a reimplementação da solução vencedora, a comparação no protocolo de campo, a decomposição do ganho, a contribuição dos descritores de textura, a comparação com a solução vencedora e seu custo, a análise por espécie, a relação entre o desempenho focal e o de campo e as ameaças à validade.
+
+\section{Resultados no protocolo focal}\label{sec:res-fase1}
+
+A Tabela~\ref{tab:focal} reúne os resultados no protocolo focal. As linhas da 1ª fase são as da comparação original; as da 2ª fase foram obtidas depois, nos mesmos \textit{folds} e nas mesmas 170 classes. Todos os modelos superam com ampla margem as referências, cujo F1-macro não excede 0,007, e os resultados são estáveis, com desvio padrão entre \textit{folds} de até 0,012.
+
+\begin{table}[htb]
+\centering
+\caption{Resultados no protocolo focal (5 \textit{folds}, 170 classes, 35.297 amostras)}\label{tab:focal}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccccc}
+\toprule
+Fase & Modelo & Acurácia & F1-macro & IC95\% F1 & Revocação & Top-5 \\
+\midrule
+\multirow{7}{*}{1ª} & B0 maioria & 0,014 $\pm$ 0,000 & 0,000 $\pm$ 0,000 & [0,000; 0,000] & 0,006 & --- \\
+ & B0 estratificado & 0,011 $\pm$ 0,000 & 0,007 $\pm$ 0,000 & [0,006; 0,007] & 0,006 & --- \\
+ & C1 & 0,227 $\pm$ 0,004 & 0,187 $\pm$ 0,005 & [0,183; 0,192] & 0,192 & 0,459 \\
+ & C2 & 0,345 $\pm$ 0,004 & 0,269 $\pm$ 0,006 & [0,265; 0,275] & 0,255 & 0,570 \\
+ & H1 & 0,347 $\pm$ 0,004 & 0,306 $\pm$ 0,005 & [0,302; 0,314] & 0,287 & 0,549 \\
+ & H2 & 0,801 $\pm$ 0,003 & 0,781 $\pm$ 0,006 & [0,777; 0,788] & 0,769 & 0,888 \\
+ & E1 & 0,813 $\pm$ 0,001 & 0,787 $\pm$ 0,003 & [0,781; 0,792] & 0,787 & 0,923 \\
+\midrule
+\multirow{8}{*}{2ª} & C5s SVM & 0,339 $\pm$ 0,004 & 0,295 $\pm$ 0,007 & [0,290; 0,302] & 0,274 & 0,588 \\
+ & C5s logística & 0,329 $\pm$ 0,005 & 0,305 $\pm$ 0,007 & [0,301; 0,314] & 0,276 & 0,587 \\
+ & CP precoce SVM & 0,829 $\pm$ 0,004 & 0,809 $\pm$ 0,006 & [0,804; 0,816] & 0,792 & 0,943 \\
+ & CP precoce logística & 0,831 $\pm$ 0,004 & 0,819 $\pm$ 0,004 & [0,814; 0,824] & 0,811 & 0,946 \\
+ & H3 SVM & 0,836 $\pm$ 0,006 & 0,814 $\pm$ 0,009 & [0,809; 0,820] & 0,801 & 0,947 \\
+ & H3 logística & 0,835 $\pm$ 0,004 & \textbf{0,820 $\pm$ 0,005} & [0,815; 0,826] & 0,814 & 0,949 \\
+ & H3c SVM & 0,390 $\pm$ 0,006 & 0,359 $\pm$ 0,012 & [0,354; 0,367] & 0,368 & 0,644 \\
+ & H3c logística & 0,380 $\pm$ 0,005 & 0,353 $\pm$ 0,007 & [0,347; 0,358] & 0,375 & 0,648 \\
+\bottomrule
+\end{tabular}}
+\fonte{O autor (2026).}
+\nota{Média $\pm$ desvio padrão nos \textit{folds}; IC95\% por \textit{bootstrap} das predições OOF. O E206 obteve F1-macro de 0,778 nas mesmas 170 classes e amostras de teste.}
+\end{table}
+
+\subsection{O papel do ajuste ao domínio}
+
+Na 1ª fase, os modelos formaram dois patamares bem distintos: os clássicos e o H1, com F1-macro entre 0,187 e 0,306, e os dois que usam a rede ajustada à tarefa, H2 (0,781) e E1 (0,787). A comparação entre H1 e H2 é a mais informativa dessa fase. Os dois usam a mesma arquitetura, a mesma agregação e o mesmo classificador, e diferem apenas nos pesos da rede; essa única mudança eleva o F1-macro em 0,474 (Tabela~\ref{tab:pareados-focal}). A maior parte da vantagem da CNN, portanto, não decorre da arquitetura em si, mas do ajuste dos pesos ao domínio: características genéricas da ImageNet superam os descritores clássicos por pouco. Já o par H2 $\times$ E1 não difere em F1-macro ($p$ de Holm igual a 0,11), embora o E1 acerte mais amostras (81,3\% contra 80,1\%): uma vez ajustada a rede, trocar a camada final por um SVM não traz ganho.
+
+\begin{table}[htb]
+\centering
+\caption{Comparações pareadas no protocolo focal}\label{tab:pareados-focal}
+\small
+\begin{tabular}{lcccc}
+\toprule
+Par (A $\times$ B) & $\Delta$F1 (A $-$ B) & IC95\% & $p$ F1 (Holm) & $p$ McNemar (Holm) \\
+\midrule
+\multicolumn{5}{l}{\textit{1ª fase}} \\
+C1 $\times$ C2 & $-$0,083 & [$-$0,089; $-$0,077] & $<$0,001 & $<$0,001 \\
+C2 $\times$ H1 & $-$0,038 & [$-$0,045; $-$0,031] & $<$0,001 & 0,531 \\
+H1 $\times$ H2 & $-$0,474 & [$-$0,482; $-$0,466] & $<$0,001 & $<$0,001 \\
+H2 $\times$ E1 & $-$0,004 & [$-$0,008; 0,000] & 0,110 & $<$0,001 \\
+C2 $\times$ E1 & $-$0,517 & [$-$0,524; $-$0,510] & $<$0,001 & $<$0,001 \\
+\midrule
+\multicolumn{5}{l}{\textit{2ª fase}} \\
+H3 SVM $\times$ H3 logística & $-$0,006 & [$-$0,010; $-$0,002] & 0,029 & 0,665 \\
+CP log. $\times$ H3 log. & $-$0,001 & [$-$0,005; 0,002] & 0,553 & 0,010 \\
+CP SVM $\times$ H3 SVM & $-$0,005 & [$-$0,009; $-$0,001] & 0,029 & $<$0,001 \\
+CP SVM $\times$ CP log. & $-$0,009 & [$-$0,014; $-$0,005] & $<$0,001 & 0,618 \\
+C5s SVM $\times$ C5s log. & $-$0,011 & [$-$0,017; $-$0,006] & $<$0,001 & $<$0,001 \\
+C5s log. $\times$ H3 log. & $-$0,512 & [$-$0,520; $-$0,505] & $<$0,001 & $<$0,001 \\
+H3c SVM $\times$ H3 SVM & $-$0,454 & [$-$0,462; $-$0,448] & $<$0,001 & $<$0,001 \\
+H3c log. $\times$ H3 log. & $-$0,468 & [$-$0,475; $-$0,461] & $<$0,001 & $<$0,001 \\
+\bottomrule
+\end{tabular}
+\fonte{O autor (2026).}
+\nota{35.297 amostras pareadas. $p$ de F1: \textit{bootstrap} pareado; $p$ de McNemar: teste exato sobre a acurácia. A correção de Holm é aplicada dentro de cada fase. CP indica o CP precoce.}
+\end{table}
+
+Na ablação do C2, a visão ROI isolada (F1-macro de 0,266) praticamente igualou o comitê de quatro visões (0,269; $p = 0{,}52$): a subtração de fundo, sozinha, captura quase todo o benefício de combinar as visões. A complementaridade entre os cenários também é pequena. O oráculo entre E1 e C2 é um combinador ideal, que acerta sempre que ao menos um dos dois modelos acerta, e por isso serve de limite superior para qualquer comitê; ele chegaria a 83,0\% de acurácia, apenas 1,7 ponto percentual acima do E1, porque quase tudo o que o C2 acerta o E1 também acerta.
+
+\subsection{Os modelos da 2ª fase no protocolo focal}
+
+O H3, que usa o \textit{embedding} do Perch congelado e um classificador linear, alcançou F1-macro de 0,814 (SVM) a 0,820 (logística), acima do E1, que ajusta todos os pesos da ConvNeXt; os intervalos de confiança não se sobrepõem. Um extrator treinado em grande escala para bioacústica, sem nenhum ajuste, superou assim uma CNN genérica ajustada à tarefa. Esse número, porém, deve ser lido como otimista: o Perch foi treinado com gravações de acervos como Xeno-canto e iNaturalist \cite{vanmerrienboer2025}, e as gravações focais do desafio vêm de acervos semelhantes, de modo que parte delas provavelmente foi vista pelo Perch em seu treino. As predições por amostra dos modelos das duas fases não foram reunidas, e, por isso, os pares entre fases não foram testados. Os valores por \textit{fold} estão no Apêndice~\ref{ap:folds}.
+
+O controle H3c, com a ConvNeXt genérica congelada nas mesmas janelas e com o mesmo classificador do H3, ficou entre 0,353 e 0,359, um pouco acima do H1 da 1ª fase (0,306), que também usa a ConvNeXt congelada com pesos da ImageNet, e cerca de 0,46 abaixo do H3, nas duas perdas (Holm $p < 0{,}001$). Também nas gravações focais, portanto, quase toda a distância entre o H1 e o H3 vem do extrator, e não do novo formato de entrada. O mesmo padrão se repete em campo (Seção~\ref{sec:decomposicao}), onde o viés de o Perch ter visto as gravações é menos provável.
+
+Os descritores de textura em janelas de 5 s, com banda cheia e quatro faixas de frequência (C5s), obtiveram F1-macro de 0,295 a 0,305, um pouco acima do C2 da 1ª fase (0,269), mas com um vetor três vezes menor e extração muito mais barata. Combinados ao Perch (CP precoce), não acrescentaram nada: na logística, a diferença para o H3 é de $-$0,001 ($p = 0{,}55$), e no SVM a combinação chega a ser ligeiramente pior ($-$0,005; $p = 0{,}03$), diferença que pode vir também do número de janelas, já que o CP usa no máximo três por gravação focal, e o H3, todas. A escolha entre SVM e logística muda pouco nesse protocolo: a logística tem F1-macro um pouco maior no C5s, no CP precoce e no H3, sem diferença de acurácia entre H3 SVM e H3 logística; só no H3c a ordem se inverte (0,359 no SVM contra 0,353 na logística).
+
+\subsection{Da gravação focal ao campo}
+
+Na 1ª fase, o E1 foi avaliado, sem novo treino, nos 739 trechos rotulados das paisagens sonoras. Nas gravações focais, sua AUC macro era de 0,990; nas paisagens sonoras, caiu para 0,677 nas 35 espécies que ele conhecia, ou 0,705 com o comitê dos cinco \textit{checkpoints}. As duas medidas não avaliam a mesma tarefa (classificação de gravações com uma espécie dominante, de um lado, e detecção multirrótulo em trechos de campo, de outro) e, por isso, indicam a ordem de grandeza da queda, não seu valor exato. O E206, ao incluir as classes raras, ampliou a cobertura em campo, mas sem melhora comprovada nas espécies já conhecidas e com leve perda nas gravações focais (F1-macro de 0,778 contra 0,787).
+
+Essa queda foi a principal limitação prática da 1ª fase e motivou a 2ª. A revisão do fluxo de processamento apontou causas prováveis: o treino com imagens de 40 s, com repetição artificial do áudio, enquanto o campo usa trechos de 5 s; a faixa limitada a 6 kHz, que corta vocalizações agudas de aves e anfíbios e boa parte dos sons de insetos; o treino com um único rótulo por gravação, sem alvos suaves nem trechos de campo com várias espécies; a ausência total, no treino, das 28 classes sem gravação focal; e o fato de o modelo nunca ter visto ruído de campo no treino.
+
+\section{Reimplementação da solução vencedora}\label{sec:res-e2}
+
+A execução completa dos nove modelos levou cerca de 61 horas em uma única GPU: cerca de 4 horas para destilar e ajustar o primeiro modelo e cerca de 56 horas para a fila com os demais, que terminou sem falhas. Esta seção apresenta os resultados na validação Site-22, com AUC nas classes cobertas pelo Perch, e o que se reproduziu da descrição original.
+
+\subsection{Destilação}
+
+Todos os alunos convergiram para o \textit{embedding} do professor (Tabela~\ref{tab:destilacao}). Na eca\_nfnet\_l0, a distância de cosseno de validação caiu de 0,165 para 0,080 ao longo das 11 épocas, o que corresponde a uma similaridade de cosseno de cerca de 0,92 com o professor.
+
+\begin{table}[htb]
+\centering
+\caption{Distância de cosseno ao professor ao fim da destilação}\label{tab:destilacao}
+\begin{tabular}{lc}
+\toprule
+Arquitetura (sementes) & $1 - \cos$ \\
+\midrule
+eca\_nfnet\_l0 (1, 3 e 4) & 0,080 \\
+efficientnetv2\_s (1 e 2) & 0,083 \\
+efficientnet\_b3 & 0,091 \\
+regnety\_032 (1 e 2) & 0,094 a 0,095 \\
+\bottomrule
+\end{tabular}
+\fonte{O autor (2026).}
+\nota{O modelo destilado do AudioProtoPNet usa outro espaço de \textit{embedding} e não é comparável.}
+\end{table}
+
+\subsection{\textit{Noisy Student} e correção de vazamento}
+
+A Tabela~\ref{tab:nfnet} acompanha a eca\_nfnet\_l0 da semente 1. O ajuste supervisionado chegou a 0,900, abaixo do Perch nativo (0,911; ver Seção~\ref{sec:protocolo-campo}). Duas iterações de \textit{Noisy Student} com pseudorrótulos gerados pelo próprio modelo elevaram a AUC para 0,924, e o uso dos pseudorrótulos do comitê, para 0,931. As duas afirmações da descrição original se reproduziram: o \textit{Noisy Student} melhora o modelo, e a qualidade do professor que gera os pseudorrótulos influencia o resultado.
+
+\begin{table}[htb]
+\centering
+\caption{Evolução da eca\_nfnet\_l0 (semente 1), após pós-processamento, no recorte Perch}\label{tab:nfnet}
+\begin{tabular}{lcc}
+\toprule
+Etapa & AUC & Observação \\
+\midrule
+Ajuste supervisionado & 0,900 & \\
+NS, 2 iterações, pseudorrótulos com vazamento & 0,934 & inválido \\
+NS, 2 iterações, pseudorrótulos do próprio modelo & 0,924 & +0,024 \\
+NS, 2 iterações, pseudorrótulos do comitê & 0,931 & +0,007 \\
+\bottomrule
+\end{tabular}
+\fonte{O autor (2026).}
+\end{table}
+
+A primeira versão do gerador de pseudorrótulos aplicava o \textit{prior} de local usando todos os trechos rotulados, inclusive os de validação. Os pseudorrótulos passavam a carregar, indiretamente, a informação de quais espécies ocorriam nos locais avaliados, e o ganho do \textit{Noisy Student} aparecia como +0,034, em vez de +0,024: cerca de 30\% do ganho aparente era artefato. O erro foi corrigido, e todos os modelos foram retreinados. Esse episódio ilustra o alerta de \citeonline{kapoor2023}: o vazamento não estava no treino do modelo, mas em uma etapa auxiliar, e passaria despercebido sem uma auditoria específica. Outros dois erros de avaliação foram corrigidos durante a reimplementação: a validação chegou a usar o \textit{checkpoint} de uma iteração anterior, por causa da ordenação alfabética dos nomes de arquivo, e uma comparação entre 234 e 203 classes levou, por um tempo, à conclusão equivocada de que o Perch superava o modelo ajustado.
+
+\subsection{Modelos individuais e comitê}
+
+A Tabela~\ref{tab:por-modelo} mostra cada modelo na última etapa de treino. Depois do \textit{Noisy Student}, os modelos de espécie ficaram entre 0,914 e 0,952 no recorte Perch, acima do Perch nativo, e, considerando todas as classes, o pós-processamento somou de 0,01 a 0,05. O especialista em anfíbios e insetos, sem os dados externos usados na solução original, ficou próximo do acaso.
+
+\begin{table}[htb]
+\centering
+\caption{Resultado por modelo na última etapa de treino}\label{tab:por-modelo}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccccc}
+\toprule
+Modelo & Etapa & Bruto (Perch) & Pós (Perch) & Fusão (Perch) & Bruto (todas) & Pós (todas) \\
+\midrule
+efficientnetv2\_s s1 & NS1 & 0,935 & 0,952 & 0,954 & 0,804 & 0,842 \\
+regnety\_032 s1 & NS2 & 0,942 & 0,950 & 0,953 & 0,791 & 0,836 \\
+efficientnetv2\_s s2 & NS2 & 0,931 & 0,948 & 0,950 & 0,800 & 0,832 \\
+nfnet AudioProtoPNet s2 & NS2 & 0,933 & 0,937 & 0,942 & 0,789 & 0,815 \\
+regnety\_032 s2 & NS3 & 0,934 & 0,931 & 0,938 & 0,790 & 0,803 \\
+nfnet s1 & NS2 & 0,916 & 0,931 & 0,937 & 0,779 & 0,803 \\
+nfnet gênero s4 & NS2 & 0,924 & 0,928 & 0,934 & 0,781 & 0,799 \\
+nfnet MLP s3 & NS2 & 0,909 & 0,914 & 0,925 & 0,760 & 0,807 \\
+efficientnet\_b3 especialista & sup. & 0,586 & 0,588 & 0,878 & 0,568 & 0,610 \\
+\midrule
+Perch nativo & --- & 0,896 & 0,911 & --- & --- & --- \\
+\bottomrule
+\end{tabular}}
+\fonte{O autor (2026).}
+\nota{Validação Site-22. Etapa: última iteração de \textit{Noisy Student} de cada modelo (ou o ajuste supervisionado, no especialista); dentro de cada etapa, o \textit{checkpoint} salvo é o da época com maior AUC na própria validação, e por isso os números individuais são otimistas. O modelo de gêneros atribui a pontuação de cada gênero a todas as suas espécies. Os valores do Perch nativo vêm do avaliador da reimplementação (Seção~\ref{sec:protocolo-campo}). ``Perch'': recorte das classes cobertas pelo Perch.}
+\end{table}
+
+O comitê dos nove modelos obteve apenas 0,919, abaixo de vários membros (Tabela~\ref{tab:comites}). A causa foi o especialista: ele aplica o \textit{softmax} sobre apenas 63 classes e, por isso, produz probabilidades muito maiores que as dos modelos de 234 classes, dominando a média nas colunas de anfíbios e insetos mesmo sendo quase aleatório. Combinar modelos com espaços de saída diferentes exige, portanto, normalizar as pontuações de cada um antes da média. Sem o especialista e sem o modelo de gêneros, o comitê de sete modelos de espécie chega a 0,946, acima da média dos seus membros (cerca de 0,938), e a 0,949 com a fusão com o Perch. O resultado desse comitê de sete é o número de referência do E2 neste trabalho; os comitês escolhidos com base na validação, como o dos três melhores, são otimistas.
+
+\begin{table}[htb]
+\centering
+\caption{Variantes do comitê}\label{tab:comites}
+\small
+\begin{tabular}{lccccc}
+\toprule
+Comitê & Pós (Perch) & Pós (todas) & Fusão (Perch) & Anfíbios & Insetos \\
+\midrule
+9 modelos & 0,919 & 0,805 & 0,926 & 0,872 & 0,687 \\
+8 (sem o especialista) & 0,944 & 0,825 & 0,948 & 0,941 & 0,696 \\
+\textbf{7 de espécie} & \textbf{0,946} & \textbf{0,828} & \textbf{0,949} & 0,940 & 0,704 \\
+3 melhores na validação & 0,950 & 0,840 & 0,953 & 0,938 & 0,722 \\
+\bottomrule
+\end{tabular}
+\fonte{O autor (2026).}
+\nota{Anfíbios e insetos: todas as classes do grupo com positivo na validação (14 e 25), com pós-processamento; nos 12 anfíbios cobertos pelo Perch, o comitê de sete chega a 0,957.}
+\end{table}
+
+\subsection{Reprodutibilidade dos resultados}
+
+A Tabela~\ref{tab:reproduziu} confronta as afirmações da descrição original com os resultados obtidos. Os mecanismos centrais se reproduziram, dois deles só em parte, por falta de uma ablação sem destilação e de uma medida por iteração. A ordem de grandeza é compatível com a validação local relatada pelo autor, de 0,935 a 0,950. O que não se reproduziu depende dos dados externos, que não estavam disponíveis, ou da forma de combinar os modelos. O resultado no teste oculto do desafio (0,966) não é mensurável neste trabalho.
+
+\begin{table}[htb]
+\centering
+\caption{Afirmações da solução vencedora e resultado da reimplementação}\label{tab:reproduziu}
+\small
+\begin{tabular}{p{6.2cm}p{5.0cm}c}
+\toprule
+Afirmação & Resultado obtido & Reproduziu? \\
+\midrule
+A destilação do Perch é um bom ponto de partida & todas as redes convergem (\mbox{$1-\cos$} de 0,08 a 0,095), mas não houve ablação sem destilação & em parte \\
+O modelo ajustado supera o Perch nativo & 0,914 a 0,952 contra 0,911 & sim \\
+O \textit{Noisy Student} melhora a cada iteração & 0,900 $\to$ 0,924 após duas iterações; o ganho por iteração não foi medido & em parte \\
+Pseudorrótulos do comitê são melhores que os do próprio modelo & 0,931 contra 0,924 & sim \\
+A fusão com o Perch acrescenta & +0,002 a +0,011 por modelo & sim \\
+O comitê supera os membros & só sem o especialista & em parte \\
+O especialista em anfíbios e insetos ajuda & AUC de 0,59; atrapalha o comitê & não \\
+\bottomrule
+\end{tabular}
+\fonte{O autor (2026), com base em \citeonline{babych2026}.}
+\end{table}
+
+Por grupo taxonômico, o comitê de sete teve AUC de 0,957 nos anfíbios cobertos pelo Perch, contra cerca de 0,84 do Perch nativo, e de 0,937 nas aves, contra cerca de 0,95. O modelo ajustado é muito melhor em anfíbios, provavelmente porque viu dados do domínio de campo no treino, enquanto o Perch é um pouco melhor em aves, o grupo dominante em seu treino. Essa complementaridade ajuda a explicar por que a fusão por postos supera os dois. Os insetos, com AUC de 0,704, são o limite do sistema: são 25 das 61 classes com positivo na validação, nenhuma delas tem exemplo rotulado no treino desta divisão, e o Perch nativo não cobre nenhuma. Sozinho, esse grupo reduz a AUC média de todas as classes de cerca de 0,91 (média das outras 36) para 0,83.
+
+\section{Comparação no protocolo de campo}\label{sec:res-campo}
+
+A Tabela~\ref{tab:campo} e a Figura~\ref{fig:escada} apresentam o resultado central da 2ª fase: os modelos do caminho principal no mesmo protocolo de campo, cada um bruto, com pós-processamento e com pós-processamento e fusão com o Perch nativo. As demais variantes (E206, versões com regressão logística e CP tardio) e todos os recortes estão no Apêndice~\ref{ap:site22}.
+
+\begin{table}[htb]
+\centering
+\caption{AUC macro na validação Site-22}\label{tab:campo}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+ & \multicolumn{4}{c}{Classes cobertas pelo Perch} & \multicolumn{2}{c}{Todas as 61 classes} & \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-7}
+Modelo & Bruto & + pós & + pós + Perch & IC95\% & Desc. = 0,5 & Cobertura & Insetos \\
+\midrule
+Perch nativo & 0,896 & 0,912 & --- & [0,867; 0,948] & 0,716 & 52\% & --- \\
+E1 (1ª fase) & 0,734 & 0,785 & 0,835 & [0,768; 0,898] & 0,637 & 41\% & --- \\
+C5s SVM & 0,740 & 0,760 & 0,822 & [0,752; 0,881] & 0,674 & 57\% & --- \\
+H3c SVM & 0,722 & 0,737 & 0,807 & [0,751; 0,870] & 0,663 & 54\% & --- \\
+H3 SVM & 0,888 & 0,893 & 0,915 & [0,872; 0,963] & 0,709 & 54\% & --- \\
+H8 SVM & 0,926 & 0,929 & \textbf{0,943} & [0,909; 0,974] & 0,740 & 57\% & --- \\
+H8 SVM sem PL & 0,906 & 0,917 & 0,937 & [0,904; 0,971] & 0,740 & 57\% & --- \\
+CP precoce SVM & 0,928 & 0,929 & 0,942 & [0,909; 0,974] & 0,742 & 57\% & --- \\
+\midrule
+E2 (comitê de 7) & --- & 0,946 & 0,949 & --- & 0,828 & 100\% & 0,704 \\
+\bottomrule
+\end{tabular}}
+\fonte{O autor (2026).}
+\nota{262 trechos de 26 arquivos de oito locais. O IC95\% (\textit{bootstrap} de arquivos) refere-se à última coluna preenchida das classes cobertas. ``Desc. = 0,5'' atribui AUC de acaso às classes desconhecidas, na versão com pós-processamento e fusão (no Perch nativo e no E2, só com pós-processamento). Cobertura: porcentagem das 61 classes com positivo que o modelo pontua. As demais variantes estão na Tabela~\ref{tab:site22-completa}.}
+\end{table}
+
+\begin{figure}[htb]
+  \centering
+  \caption{AUC de cada cenário nas classes cobertas pelo Perch: valores brutos, com pós-processamento e com fusão}\label{fig:escada}
+  \figuraarq{site22_escada.png}
+  \fonte{O autor (2026).}
+  \nota{Nos modelos da 2ª fase, classificador SVM; as demais variantes estão no Apêndice~\ref{ap:site22}.}
+\end{figure}
+
+Três grupos aparecem com clareza. Contando as variantes do Apêndice~\ref{ap:site22}, os modelos da 1ª fase, a textura sozinha e a ConvNeXt genérica congelada (H3c) ficam entre 0,71 e 0,74 brutos; os modelos com o \textit{embedding} do Perch, entre 0,86 e 0,93; e o E2, com 0,946 já pós-processado. O melhor modelo adaptado, o H8 SVM, chega a 0,926 bruto e a 0,943 com pós-processamento e fusão. Comparado ao E2 no mesmo nível de processamento, fica 0,006 abaixo com fusão (0,943 contra 0,949) e 0,017 abaixo só com pós-processamento (0,929 contra 0,946), diferenças que cabem na largura dos intervalos de confiança desta validação. A Tabela~\ref{tab:pareados-campo} traz as comparações pareadas.
+
+\begin{table}[htb]
+\centering
+\caption{Diferenças pareadas de AUC no protocolo de campo}\label{tab:pareados-campo}
+\small
+\begin{tabular}{lcccc}
+\toprule
+Comparação (A $\times$ B) & $\Delta$AUC & IC95\% & $p$ & $p$ (Holm) \\
+\midrule
+H3c $\times$ H3 (SVM) & $-$0,166 & [$-$0,212; $-$0,126] & $<$0,001 & 0,022 \\
+H3c SVM $\times$ E1 & +0,005 & [$-$0,058; 0,066] & 0,970 & 1,000 \\
+C5s $\times$ H8 (SVM) & $-$0,186 & [$-$0,241; $-$0,144] & $<$0,001 & 0,022 \\
+H3 SVM $\times$ Perch nativo & $-$0,032 & [$-$0,056; 0,006] & 0,112 & 0,784 \\
+H8 $\times$ H3 (SVM) & +0,037 & [0,006; 0,053] & 0,002 & 0,034 \\
+H8 SVM sem PL $\times$ H3 SVM & +0,016 & [$-$0,002; 0,033] & 0,088 & 0,704 \\
+H8 SVM com PL $\times$ sem PL & +0,020 & [$-$0,002; 0,031] & 0,078 & 0,702 \\
+SVM $\times$ logística (H8) & +0,041 & [0,024; 0,058] & $<$0,001 & 0,022 \\
+H8 SVM (pós + Perch) $\times$ Perch nativo & +0,030 & [0,013; 0,056] & 0,004 & 0,064 \\
+H8 SVM sem PL (pós + Perch) $\times$ Perch nativo & +0,025 & [0,010; 0,050] & 0,004 & 0,064 \\
+CP precoce $\times$ H8 (SVM) & +0,002 & [$-$0,010; 0,012] & 0,674 & 1,000 \\
+\bottomrule
+\end{tabular}
+\fonte{O autor (2026).}
+\nota{Seleção das 22 comparações da Tabela~\ref{tab:pareados-completa}, no Apêndice~\ref{ap:site22}; a correção de Holm considera as 22. Classes cobertas pelo Perch comuns aos dois modelos (31 ou 32; 25 na comparação com o E1); \textit{bootstrap} de arquivos com 1.000 reamostragens. Sem indicação, os modelos estão brutos, exceto o Perch nativo, que entra sempre com pós-processamento (0,912); $p < 0{,}001$ entrou como 0,001.}
+\end{table}
+
+A correção para múltiplas comparações tem impacto considerável com apenas 26 arquivos de validação. Permanecem significativas após a correção ($p$ ajustado $< 0{,}05$): a troca do extrator pelo \textit{embedding} do Perch, tanto a partir da ConvNeXt genérica (H3c, nas duas perdas) quanto a partir da textura (C5s), o ganho dos dados de campo no H8 SVM, a vantagem do SVM sobre a logística e o ganho do pós-processamento no E206 (Apêndice~\ref{ap:site22}). A vantagem do H8 SVM com pós-processamento e fusão sobre o Perch nativo, de +0,030, tem IC95\% inteiramente positivo, mas $p$ ajustado de 0,064; é uma evidência moderada, e não uma conclusão firme.
+
+\section{Decomposição do ganho}\label{sec:decomposicao}
+
+A Figura~\ref{fig:decomposicao} percorre o caminho do E1 bruto até o H8 SVM final, acrescentando um componente de cada vez. O caminho não é único, e a ordem dos passos influencia o tamanho de cada parcela. Além disso, esse caminho decompõe o ganho dos componentes da solução vencedora transferidos a um modelo mais simples, e não o próprio E2, no qual apenas o \textit{Noisy Student} foi isolado (Seção~\ref{sec:res-e2}). Ainda assim, ele responde à pergunta central da 2ª fase.
+
+\begin{figure}[htb]
+  \centering
+  \caption{Do E1 ao H8: contribuição de cada componente na AUC das classes cobertas pelo Perch}\label{fig:decomposicao}
+  \figuraarq{decomposicao_ganho.png}
+  \fonte{O autor (2026).}
+  \nota{O primeiro passo (E1 $\to$ H3c) troca a duração do trecho, a faixa de frequência e o classificador e volta aos pesos genéricos da ImageNet; o segundo (H3c $\to$ H3) troca só o extrator. Os passos são diferenças entre as médias de cada modelo; as comparações pareadas da Tabela~\ref{tab:pareados-campo} usam só as classes comuns aos dois modelos e trazem $+0{,}005$ para o primeiro passo (25 classes), $+0{,}166$ para o extrator e $+0{,}037$ para os dados de campo (31 classes). A soma dos passos difere do total (0,943) por arredondamento.}
+\end{figure}
+
+Entre os passos da Figura~\ref{fig:decomposicao}, a maior contribuição vem da troca do extrator. Passar do E1 para o H3 SVM acrescenta 0,154, mas esse passo muda quatro coisas ao mesmo tempo: o extrator, a duração do trecho, a faixa de frequência e o classificador. O controle H3c separa o extrator do resto. Com a ConvNeXt genérica congelada, nas mesmas janelas de 5 s, na faixa de 0 a 16 kHz e com o mesmo classificador do H3, a AUC bruta foi de 0,722, no patamar do E1 (0,734); na comparação pareada, nas 25 classes comuns, a diferença é de $+0{,}005$, com IC95\% de $-0{,}058$ a $0{,}066$. Trocar apenas o extrator, do H3c para o H3, rende 0,166 no SVM e 0,144 na logística (Holm $p = 0{,}022$ nos dois casos). Praticamente todo o ganho do passo, portanto, vem do \textit{embedding} do Perch. O saldo nulo do E1 ao H3c, por sua vez, reúne mudanças que podem ter sinais opostos: o novo formato com o classificador linear, de um lado, e a troca dos pesos ajustados à tarefa pelos pesos genéricos da ImageNet, de outro. O controle não as separa; mostra apenas que o novo formato de entrada, sozinho, não aproxima uma CNN genérica do desempenho do Perch.
+
+Outra comparação aponta na mesma direção: com as mesmas fontes de treino, o mesmo classificador e o mesmo pós-processamento, trocar a textura do C5s pelo \textit{embedding} do Perch, no H8, acrescenta 0,186 (Holm $p = 0{,}022$), diferença que inclui também o número de janelas focais, limitado a três por gravação no C5s. Além disso, um classificador linear sobre o \textit{embedding} congelado, treinado só com gravações focais (H3 SVM, 0,888 bruto), fica próximo do classificador do próprio Perch (0,896 bruto e 0,912 com pós-processamento): na comparação pareada com o Perch nativo pós-processado, a diferença é de $-0{,}032$, sem significância ($p = 0{,}11$).
+
+A segunda maior contribuição vem dos dados de campo: acrescentar ao treino os trechos rotulados do S22 e os pseudorrótulos rende 0,037 no SVM (Holm $p = 0{,}034$). A ablação divide esse ganho entre os trechos rotulados (+0,016) e os pseudorrótulos (+0,020), sem significância isolada para nenhum dos dois. O efeito é mais visível nos anfíbios: no SVM e nos modelos brutos, a AUC do grupo passa de 0,815 no H3 para 0,908 no H8, enquanto nas aves passa de 0,925 para 0,933. Os pseudorrótulos usados vêm do comitê do E2; o H8 com eles é, na prática, uma destilação do comitê para um classificador linear. Por isso, o resultado da versão sem pseudorrótulos, que não depende do E2, é o mais independente: 0,906 bruto e 0,937 com pós-processamento e fusão.
+
+A escolha do classificador tem efeito maior em campo do que no protocolo focal: no H8, o SVM supera a logística em 0,041 (Holm $p = 0{,}022$), embora, no protocolo focal, a logística tenha F1-macro um pouco maior no H3. Uma explicação possível é a regularização muito forte escolhida no desenvolvimento para o SVM ($C = 10^{-5}$), que favoreceria a generalização para locais novos; essa hipótese não foi testada diretamente.
+
+O pós-processamento e a fusão, por sua vez, beneficiam mais os modelos de menor desempenho: o pós-processamento acrescentou apenas 0,003 no H8 SVM, mas 0,051 no E1 e 0,119 no E206; a fusão com o Perch somou 0,013 no H8 SVM e 0,050 no E1. Como o \textit{prior} de local não atua nos locais da validação, o ganho do pós-processamento vem do reforço pelo máximo do arquivo e das suavizações. Esses ganhos não exigem treino, mas seus parâmetros foram ajustados pelo autor da solução vencedora em suas próprias validações, que incluem estes trechos (Seção~\ref{sec:ameacas}); o valor bruto é o mais limpo.
+
+\section{Contribuição dos descritores de textura}\label{sec:textura}
+
+Os descritores de textura foram testados de três formas, e a resposta foi a mesma em todas. Sozinhos, em janelas de 5 s e banda cheia, ficaram em 0,740 a 0,744 brutos, o mesmo patamar do E1 da 1ª fase e 0,186 abaixo do H8. Concatenados ao \textit{embedding} do Perch, após PCA, chegaram a 0,928 contra 0,926 do H8 ($+0{,}002$; $p = 0{,}67$), com a ressalva de que o CP treina com no máximo três janelas por gravação focal, e o H8, com todas. Na combinação por postos, o desenvolvimento escolheu peso 0,1 para a textura no SVM e peso zero na logística, e o resultado ficou 0,006 abaixo do H8. No recorte das 25 classes comuns a todos os modelos, o CP precoce com pós-processamento e fusão teve 0,963, e o H8 SVM, 0,962. No protocolo focal, o quadro se repete (Seção~\ref{sec:res-fase1}).
+
+Conclui-se que, nesta base, a informação útil capturada pelos descritores de textura parece já estar contida no \textit{embedding} do Perch. Isso contrasta com a expectativa, comum na literatura de classificação de sons animais por imagens, de que descritores artesanais complementem as CNNs \cite{nanni2020eurasip}, mas é coerente com o que já se observara na 1ª fase, em que o oráculo entre E1 e C2 indicava ganho potencial de no máximo 1,7 ponto percentual de acurácia (Seção~\ref{sec:res-fase1}). Um resultado negativo como esse também é informativo: indica que o esforço de engenharia em descritores tem retorno baixo quando um bom modelo de fundação está disponível. Cabe observar, por outro lado, que a textura com classificador linear e dados de campo alcançou, em campo, o mesmo patamar da CNN ajustada da 1ª fase, a uma fração do custo.
+
+\section{Comparação com a solução vencedora e custo}\label{sec:custo}
+
+Nas classes cobertas pelo Perch e no mesmo nível de processamento, o H8 SVM e o CP precoce SVM ficam 0,006 e 0,007 abaixo do comitê de sete do E2 quando todos têm pós-processamento e fusão (0,943 e 0,942 contra 0,949), e 0,017 abaixo quando só têm pós-processamento (0,929 nos dois contra 0,946). As probabilidades do comitê não foram salvas, e, por isso, essas diferenças não foram testadas; elas cabem, no entanto, na largura dos intervalos de confiança desta validação (cerca de $\pm 0{,}03$), e os números do E2 são otimistas, porque a época de cada modelo e a composição do comitê foram escolhidas nos próprios trechos de validação.
+
+A diferença mais relevante entre esses modelos está na cobertura de classes. O E2 pontua as 234 classes, enquanto os cenários adaptados pontuam de 54\% a 57\% das 61 classes com positivo e nenhum inseto. Considerando todas as classes, com as desconhecidas valendo acaso, o E2 obtém 0,828 contra 0,733 do H8 SVM, ambos só com pós-processamento (com a fusão, o H8 SVM chega a 0,740). Por grupo (Tabela~\ref{tab:grupos}), os modelos adaptados com o Perch são os melhores em aves (0,957 no H8 SVM e 0,961 no CP precoce SVM), acima do próprio Perch nativo (0,949) e do E2 (0,937); o E2 é o melhor em anfíbios (0,940), à frente do H8 (0,915) e muito à frente do Perch (0,846), embora seja avaliado em um conjunto um pouco maior de classes desse grupo; e só o E2 pontua os insetos.
+
+\begin{table}[htb]
+\centering
+\caption{AUC por grupo taxonômico na validação Site-22}\label{tab:grupos}
+\begin{tabular}{lccc}
+\toprule
+Modelo & Anfíbios (14) & Aves (19) & Insetos (25) \\
+\midrule
+Perch nativo (pós) & 0,846 & 0,949 & --- \\
+H3 SVM (pós + Perch) & 0,865 & 0,939 & --- \\
+H8 SVM (pós + Perch) & 0,915 & 0,957 & --- \\
+H8 SVM sem PL (pós + Perch) & 0,900 & 0,956 & --- \\
+CP precoce SVM (pós + Perch) & 0,908 & \textbf{0,961} & --- \\
+E2, comitê de 7 (pós) & \textbf{0,940} & 0,937 & 0,704 \\
+\bottomrule
+\end{tabular}
+\fonte{O autor (2026).}
+\nota{Entre parênteses, o número de classes com positivo na validação. Cada modelo é avaliado nas classes do grupo que pontua: nos anfíbios, 12 no Perch nativo, 11 no H3, 13 no H8, no H8 sem PL e no CP precoce e as 14 no E2; nas aves, as 19 em todos. Nos anfíbios, as diferenças misturam desempenho e cobertura.}
+\end{table}
+
+O custo, por sua vez, é muito diferente (Tabela~\ref{tab:custo}). A execução completa do E2 levou cerca de 61 horas de GPU. O H8 com pseudorrótulos herda esse custo, porque os pseudorrótulos vêm do comitê do E2; a comparação justa de custo é, portanto, com o H8 sem PL, que não depende do E2. Ele usa o \textit{embedding} do Perch, extraído uma única vez em algumas horas, treina em cerca de 30 segundos e chega a 0,937 com pós-processamento e fusão, 0,006 abaixo do H8 com pseudorrótulos, sem diferença significativa. A textura do C5s foi extraída em cerca de 15 minutos.
+
+\begin{table}[htb]
+\centering
+\caption{Custo aproximado das principais etapas}\label{tab:custo}
+\small
+\begin{tabular}{p{8.2cm}p{5.4cm}}
+\toprule
+Etapa & Tempo \\
+\midrule
+\textit{Embeddings} do Perch v2 (focais, LSS e USS) & algumas horas, uma única vez \\
+\textit{Embeddings} do AudioProtoPNet & 3 h 24 min \\
+Destilação, por modelo & 3 h 35 min a 4 h 50 min \\
+Ajuste supervisionado, por modelo & 36 a 47 min (cerca de 5 min no especialista) \\
+Pseudorrótulos do comitê, por iteração & cerca de 2 h \\
+\textit{Noisy Student}, por modelo e iteração & 38 a 48 min \\
+\textbf{Execução completa do E2 (nove modelos)} & \textbf{cerca de 61 h} \\
+\midrule
+E1, treino por \textit{fold} (1ª fase) & cerca de 1 h 50 min \\
+Textura do C5s (cerca de 100 mil janelas) & cerca de 15 min \\
+Treino do H8, com ou sem PL (sobre os \textit{embeddings} prontos) & 30 s (SVM) a 50 s (logística) \\
+Extração da ConvNeXt do H3c (152 mil janelas, GTX 1050 Ti) & cerca de 1 h 25 min \\
+\bottomrule
+\end{tabular}
+\fonte{O autor (2026).}
+\nota{Uma GPU RTX 4000 Ada de 20 GB, exceto no H3c; o treino do E2 usou de 3 a 8 GB de memória de vídeo.}
+\end{table}
+
+\section{Análise por espécie}\label{sec:especies}
+
+Para dar concretude aos números agregados, a Tabela~\ref{tab:especies} detalha a AUC por espécie do H8 SVM com pós-processamento e fusão, nas 35 classes que ele pontua na validação. O retrato é de alta variância: oito espécies chegam a AUC de 1,000, sete delas com todos os positivos em um único arquivo, e seis classes têm apenas um trecho positivo, caso em que a AUC depende da posição de um único trecho.
+
+\begin{table}[htb]
+\centering
+\caption{Espécies com menor AUC e espécies sem gravação focal no H8 SVM final}\label{tab:especies}
+\small
+\begin{tabular}{llcccc}
+\toprule
+Espécie & Grupo & Trechos (arquivos) & Gravações focais & H8 & Perch nativo \\
+\midrule
+\multicolumn{6}{l}{\textit{Cinco menores AUC}} \\
+\textit{Sapajus cay} & Mamífero & 13 (5) & 1 & 0,317 & --- \\
+\textit{Boana raniceps} & Anfíbio & 1 (1) & 18 & 0,341 & 0,172 \\
+\textit{Caiman yacare} & Réptil & 13 (8) & 1 & 0,739 & --- \\
+\textit{Tigrisoma lineatum} & Ave & 1 (1) & 86 & 0,847 & 1,000 \\
+\textit{Scinax acuminatus} & Anfíbio & 5 (1) & 2 & 0,869 & 0,663 \\
+\midrule
+\multicolumn{6}{l}{\textit{Sem gravação focal}} \\
+\textit{Pithecopus azureus} & Anfíbio & 44 (8) & 0 & 0,930 & 0,670 \\
+\textit{Adenomera guarani} & Anfíbio & 26 (3) & 0 & 0,911 & --- \\
+\bottomrule
+\end{tabular}
+\fonte{O autor (2026).}
+\nota{Trechos positivos e arquivos na validação Site-22; gravações focais no conjunto de treino. AUC do H8 SVM com pós-processamento e fusão e do Perch nativo com pós-processamento; ``---'': classe não coberta pelo Perch.}
+\end{table}
+
+Entre os piores casos, \textit{Boana raniceps} tem um único trecho positivo e 18 gravações focais, e sua AUC baixa provavelmente reflete a instabilidade de uma estimativa com um só ponto, e não falta de dados de treino. Os casos com estimativa mais confiável, o macaco-prego \textit{Sapajus cay} e o jacaré-do-pantanal \textit{Caiman yacare}, têm uma única gravação focal cada, embora apareçam em 13 trechos cada, distribuídos em cinco e oito arquivos da validação, respectivamente: muitas ocorrências em campo não compensam a falta de exemplos de treino. No caso do macaco-prego, a AUC abaixo do acaso indica uma ordenação sistematicamente invertida: as maiores pontuações da espécie caem em trechos de outros locais com o bugio \textit{Alouatta caraya}, outro primata, e com o jacaré, enquanto todos os 13 trechos positivos vêm de um único local (S09). No sentido oposto, \textit{Pithecopus azureus} e \textit{Adenomera guarani} não têm nenhuma gravação focal e só aparecem no treino por meio dos trechos de campo, e mesmo assim atingem 0,930 e 0,911; no caso de \textit{Pithecopus azureus}, o Perch nativo fica em 0,670. Esses dois exemplos mostram, na escala de uma espécie, o efeito dos dados de campo discutido na Seção~\ref{sec:decomposicao}.
+
+\section{Desempenho focal e desempenho em campo}
+
+A Figura~\ref{fig:focal-campo} relaciona as duas avaliações para os modelos avaliados nos dois protocolos. O desempenho em gravações focais não prevê bem o desempenho em campo. O E1 e o E206 estão entre os melhores no protocolo focal, mas no mesmo patamar da textura em campo. O C5s, que tem o pior F1 focal, empata com eles em campo, em parte porque treinou com trechos de campo. Só os modelos com o \textit{embedding} do Perch são bons nas duas avaliações; o H3c, com a ConvNeXt genérica congelada, fica no patamar da textura em ambas. Avaliar apenas em gravações focais, como na 1ª fase, teria levado a escolhas piores para o uso real: no H3, por exemplo, a logística tem F1-macro um pouco maior, mas o SVM é melhor em campo (0,888 contra 0,858).
+
+\begin{figure}[htb]
+  \centering
+  \caption{F1-macro no protocolo focal e AUC bruta no protocolo de campo}\label{fig:focal-campo}
+  \figuraarq{focal_vs_campo.png}
+  \fonte{O autor (2026).}
+  \nota{No protocolo de campo, o C5s e o CP treinaram também com trechos do S22 e, no SVM, com pseudorrótulos; no protocolo focal, só com gravações focais. O F1 do E206 refere-se às 170 classes comuns.}
+\end{figure}
+
+\section{Ameaças à validade}\label{sec:ameacas}
+
+Uma auditoria final verificou que não há arquivo nos dois lados da divisão Site-22, que os pseudorrótulos não incluem arquivos rotulados, que o \textit{prior} de local usa só os trechos de treino, que todas as escolhas dos cenários adaptados foram feitas no desenvolvimento e que a padronização das características é ajustada apenas no treino. Ainda assim, permanecem as seguintes ameaças:
+
+\begin{itemize}
+  \item \textbf{validação pequena}: 262 trechos de 26 arquivos e 31 ou 32 classes no recorte principal, com IC95\% de $\pm 0{,}03$ a $0{,}04$ nos melhores modelos (cerca de $\pm 0{,}06$ nos mais fracos); diferenças menores que cerca de 0,02 não são conclusivas;
+  \item \textbf{dependência por local}: o \textit{bootstrap} sorteia arquivos, mas os 26 arquivos vêm de apenas oito locais, e arquivos do mesmo local são correlacionados; os intervalos de confiança podem, por isso, estar estreitos demais, e com oito locais a reamostragem por local seria instável demais para ser usada;
+  \item \textbf{múltiplas comparações}: cerca de 50 variantes foram avaliadas nos mesmos trechos; destacar a melhor sem ressalva é otimista, e por isso a Tabela~\ref{tab:pareados-campo} traz o $p$ ajustado;
+  \item \textbf{seleção indireta pelos pseudorrótulos}: os professores que os geraram tiveram a época escolhida nos trechos de validação, e 5,4\% das janelas pseudorrotuladas vêm de locais da validação; a ablação limita esse efeito a +0,020 no bruto e +0,006 na versão final, ambos não significativos;
+  \item \textbf{pós-processamento e fusão herdados}: seus parâmetros foram ajustados pelo autor da solução vencedora em validações que incluem estes trechos; isso afeta todos os modelos igualmente, mas torna otimista o ganho absoluto do pós-processamento;
+  \item \textbf{E2 otimista}: a época de cada modelo e a composição do comitê foram escolhidas nos trechos de validação; uma única divisão foi usada, enquanto a solução original fazia a média com uma segunda divisão; e a destilação usou os \textit{embeddings} do Perch dos trechos de validação, sem rótulos;
+  \item \textbf{reimplementação própria}: as escolhas feitas nos pontos em que a descrição é omissa podem diferir das do autor, e o especialista foi treinado sem os dados externos;
+  \item \textbf{janelas focais da textura}: o C5s e o CP usam no máximo três janelas por gravação focal (95.999), contra as 152.198 do H3 e do H8; as comparações entre eles misturam, portanto, a troca ou a soma da textura com a redução das janelas de treino;
+  \item \textbf{protocolo focal otimista}: as partições não são agrupadas por autor da gravação, e 65,7\% das amostras de teste têm o mesmo autor e a mesma espécie em outros \textit{folds}; o Perch provavelmente viu parte das gravações focais em seu treino; e a PCA do CP no protocolo focal foi ajustada com todas as gravações, sem rótulos;
+  \item \textbf{filtro da 1ª fase}: por um erro no código, o passa-alta de 300 Hz não foi aplicado em nenhum experimento da 1ª fase.
+\end{itemize}
+
+% ============================================================
+\chapter{Conclusão}\label{cap:conclusao}
+
+Este trabalho comparou modelos de identificação acústica de espécies silvestres em duas fases: primeiro em gravações focais, com validação cruzada sobre 170 espécies, e depois em paisagens sonoras de locais não vistos no treino, com a solução vencedora do BirdCLEF+ 2026 reimplementada e seus componentes transferidos a modelos mais simples.
+
+\section{Síntese dos resultados}
+
+O trabalho partiu de três perguntas (Seção~\ref{sec:problema}), retomadas a seguir.
+
+\textbf{(i) Qual esquema de representação e classificação oferece o melhor desempenho?} Nas gravações focais da 1ª fase, o ajuste fino de uma CNN pré-treinada foi o fator decisivo: o modelo ponta a ponta alcançou F1-macro de 0,787, contra 0,269 do melhor modelo clássico, e o híbrido com características ajustadas empatou com ele (0,781), enquanto o híbrido com pesos da ImageNet ficou em 0,306. Na 2ª fase, um classificador linear sobre o \textit{embedding} congelado do Perch chegou a 0,820 no mesmo protocolo, número otimista porque o Perch provavelmente viu parte dessas gravações; o mesmo classificador sobre a ConvNeXt genérica congelada, nas mesmas janelas, ficou em 0,353. Em campo, os melhores modelos adaptados foram os que usam o Perch (H8 e CP precoce), e os descritores de textura não acrescentaram ganho mensurável ao \textit{embedding}, nem em gravações focais nem em campo.
+
+\textbf{(ii) Que parcela do desempenho se mantém em campo?} Pouca, quando o modelo só viu gravações focais: a AUC do E1, de 0,990 nas gravações focais, ficou em cerca de 0,70 nas paisagens sonoras (medidas de tarefas diferentes, que indicam a ordem de grandeza da queda) e em 0,734 no recorte Perch da validação Site-22, e modelos próximos no protocolo focal ficaram muito distantes em campo. Com os componentes da solução vencedora, o H8 SVM com pós-processamento e fusão chegou a 0,943 no recorte Perch, próximo do comitê do vencedor com a mesma fusão (0,949; sem a fusão, 0,929 contra 0,946) e numericamente acima do Perch nativo (0,912), diferença com IC95\% positivo, mas sem significância após a correção de Holm ($p = 0{,}064$). Em todas as 61 classes da validação, porém, o comitê do vencedor obtém 0,828 contra 0,733 do H8, ambos só com pós-processamento, porque os modelos adaptados não pontuam os insetos, ausentes das gravações focais. As duas leituras são necessárias: no recorte Perch, os modelos se equivalem; em cobertura, o sistema completo é claramente superior.
+
+\textbf{(iii) De onde vem o ganho?} A reimplementação da solução vencedora reproduziu seus mecanismos centrais: a destilação do Perch convergiu em todas as arquiteturas, o \textit{Noisy Student} melhorou os modelos e os pseudorrótulos do comitê superaram os de um modelo só. Transferidos a modelos mais simples, seus componentes contribuíram de forma muito desigual. O extrator foi o maior passo observado, de 0,734 no E1 para 0,888 no H3. Como esse passo muda também a duração do trecho, a faixa de frequência e o classificador, executou-se um controle (H3c) com uma ConvNeXt genérica congelada nas mesmas condições do H3: ele ficou em 0,722, no nível do E1, e trocar só o extrator pelo Perch somou 0,166 (Holm $p = 0{,}022$). Praticamente todo o ganho desse passo vem, portanto, do Perch, e não do novo formato de entrada. A comparação entre textura e Perch, com os mesmos dados de campo e o mesmo classificador, aponta na mesma direção (+0,186). Os dados de campo somaram 0,037, e o pós-processamento e a fusão, outros 0,017. Quanto ao custo, a comparação justa é com o H8 sem pseudorrótulos, que não depende do E2: ele chega a 0,937 com cerca de 30 segundos de treino sobre os \textit{embeddings} prontos, contra cerca de 61 horas da execução completa do E2.
+
+\section{Objetivos alcançados}
+
+Foram cumpridos os objetivos de revisar a literatura, definir protocolos comuns de avaliação em gravações focais e em campo, comparar os três cenários com testes pareados, reimplementar a solução vencedora e verificar o que dela se reproduz, medir a contribuição de cada componente em campo e testar a complementaridade entre textura e modelo de fundação. Fica de fora desses objetivos uma lacuna de cobertura: os insetos, que não têm gravações focais, só foram pontuados pelo E2, com AUC de 0,704.
+
+\section{Implicações práticas}
+
+Os resultados oferecem uma orientação prática para quem desenvolve sistemas desse tipo. Antes de treinar redes grandes, recomenda-se testar um classificador linear sobre o \textit{embedding} de um modelo de fundação de bioacústica: a opção é barata e já fica perto do estado da arte nas classes que o modelo cobre; o mesmo classificador sobre uma CNN genérica congelada, com a mesma entrada, não chega perto. Em seguida, convém incluir no treino dados do domínio de campo, ainda que poucos. Por fim, a avaliação deve ser feita em paisagens sonoras de locais separados, porque a avaliação em gravações focais pode levar a escolher o modelo errado. Do ponto de vista metodológico, os protocolos comuns, os testes pareados com correção para múltiplas comparações e a auditoria de vazamento oferecem uma base reprodutível para comparações futuras.
+
+\section{Desafios}
+
+O primeiro desafio foi metodológico: os experimentos iniciais usavam divisões distintas, e foi necessário reavaliar todos os modelos em um único protocolo. O segundo foi reimplementar um sistema complexo apenas a partir de sua descrição, decidindo detalhes omitidos e encontrando erros sutis, como o vazamento nos pseudorrótulos, que inflava em cerca de 30\% o ganho de uma etapa. O terceiro foi o custo: o SVM linear da 1ª fase levaria cerca de 29 horas por \textit{fold} na implementação tradicional e passou a levar minutos em GPU, e a execução completa do sistema vencedor exigiu cerca de 61 horas de GPU.
+
+\section{Limitações}\label{sec:limitacoes}
+
+\begin{itemize}
+  \item a validação de campo é pequena, com 262 trechos de 26 arquivos e 31 ou 32 classes no recorte principal, e várias diferenças não resistem à correção para múltiplas comparações;
+  \item foi usada uma única divisão por local (Site-22);
+  \item os cenários clássico e híbrido não pontuam insetos, que são 25 das 61 classes da validação;
+  \item os números do E2 são otimistas, porque época e composição do comitê foram escolhidas na validação;
+  \item o pós-processamento e a fusão usam parâmetros ajustados pelo autor da solução vencedora em validações que incluem os trechos avaliados;
+  \item no protocolo focal, as partições não são agrupadas por autor, e o Perch provavelmente viu parte das gravações focais em seu treino;
+  \item na 1ª fase, o passa-alta de 300 Hz não foi aplicado, por um erro no código.
+\end{itemize}
+
+\section{Trabalhos futuros}
+
+\begin{itemize}
+  \item repetir a avaliação em outras divisões por local, como a divisão alternativa usada pelo autor da solução vencedora, e fazer a média entre elas;
+  \item obter dados de insetos e anfíbios para treinar o especialista e levar os cenários adaptados a cobrir esses grupos;
+  \item normalizar as pontuações de cada modelo antes da média do comitê, para que modelos com espaços de saída diferentes possam ser combinados;
+  \item escolher as épocas sem recorrer à validação, para obter números do E2 sem viés de seleção;
+  \item usar partições agrupadas por autor no protocolo focal, para medir o vazamento diretamente;
+  \item testar o ajuste fino do próprio Perch e usar outros modelos de fundação, por exemplo o AudioProtoPNet, como extratores do cenário híbrido.
+\end{itemize}
+
+% ============================================================
+\postextual
+
+\bibliography{referencias}
+
+\begin{apendicesenv}
+\partapendices
+
+\chapter{Parâmetros dos modelos}\label{ap:parametros}
+
+As Tabelas~\ref{tab:parametros1} e~\ref{tab:parametros2} reúnem os principais parâmetros efetivamente usados na 1ª e na 2ª fase.
+
+\begin{table}[htb]
+  \centering
+  \caption{Principais parâmetros da 1ª fase}\label{tab:parametros1}
+  \small
+  \begin{tabular}{lp{10.5cm}}
+    \toprule
+    Etapa & Parâmetros \\
+    \midrule
+    Áudio & 32 kHz; 40 s; Butterworth de 5ª ordem, passa-baixa de 6 kHz (Seção~\ref{sec:filtro}) \\
+    Espectrograma & Janela FFT de 2.048; salto de 512; mel-log de 128 bandas; faixa de 120 dB; HPSS \\
+    Janelas & 5 janelas fixas; largura de 1/3 da imagem; cerca de 50\% de sobreposição \\
+    ROI & Subtração de mediana nos dois eixos; limiar 10 \\
+    GLCM & Distâncias 1, 3 e 5; ângulos 0°, 45°, 90° e 135°; 256 níveis; 5 propriedades \\
+    LBP & Raio 3; 24 vizinhos; uniforme; 26 posições \\
+    Gabor & 4 orientações; $\sigma$ de 3 e 5; $\lambda$ de 0,78 e 1,57; $\gamma$ de 0,5; núcleo 21 por 21 \\
+    LPQ & Janela 7 por 7; $\rho$ de 0,9; 256 posições \\
+    RLBP & Raio 3; 24 vizinhos; limiar 3; 26 posições \\
+    XGBoost & 200 árvores; profundidade 6; taxa de 0,3; \texttt{hist} em GPU; classes balanceadas \\
+    RF & 200 árvores; profundidade máxima 30; mínimo de 10 amostras por folha \\
+    SVM $\chi^2$ & 2 passos de amostragem aditiva; $C=1$; balanceada; calibração em 3 partições \\
+    SVM linear (H1/H2) & $C=1$; balanceada; tolerância $10^{-4}$; L-BFGS em GPU; até 5.000 iterações \\
+    ConvNeXt & \texttt{convnext\_base}; pesos da ImageNet; 512 colunas; normalização da ImageNet \\
+    Treino (E1/E206) & 30 épocas; lote de 64; AdamW; taxa de $10^{-4}$; decaimento de $10^{-2}$; aquecimento de 3 épocas e cosseno; perda ponderada; recorte aleatório de 30\% a 100\% \\
+    Protocolo & 5 \textit{folds} estratificados; semente 42; mínimo de 20 amostras; 1.000 reamostragens; $\alpha$ de 0,05 \\
+    \bottomrule
+  \end{tabular}
+  \fonte{O autor (2026).}
+\end{table}
+
+\begin{table}[htb]
+  \centering
+  \caption{Principais parâmetros da 2ª fase}\label{tab:parametros2}
+  \small
+  \begin{tabular}{lp{10.5cm}}
+    \toprule
+    Etapa & Parâmetros \\
+    \midrule
+    Entrada & 32 kHz; trechos de 5 s; normalização pelo máximo absoluto; mel de magnitude em dB; FFT de 2.048; 0 a 16 kHz; 128 $\times$ 384 (\textit{hop} 417) ou 160 $\times$ 512 (\textit{hop} 313); faixa dinâmica de 80 dB \\
+    Alvos & 1 no rótulo primário; 0,5 nos secundários; alvo normalizado na entropia cruzada \\
+    Destilação (E2) & 11 épocas; taxa de $5 \times 10^{-4}$; lote de 64; \textit{one-cycle}; \textit{MixUp} 0,5; decaimento de $10^{-2}$; 6 janelas por gravação focal \\
+    Supervisionado (E2) & 12 épocas (40 no especialista); taxa de $2 \times 10^{-4}$; lote de 64; \textit{MixUp} 0,5; injetor LSS em 25\% dos exemplos, alvo LSS com soma 0,5 e 2 trechos limpos por lote \\
+    \textit{Noisy Student} (E2) & pseudorrótulos com potência 2,0 e soma limitada a 0,75; injeção de PL 0,75 e de LSS 0,1875; \textit{drop-path} 0,15 \\
+    Pós-processamento & \textit{prior} de local $\lambda = 0{,}5$; máximo do arquivo $\alpha = 0{,}2$; núcleos $[\tfrac13;\tfrac13;\tfrac13]$ (anfíbios e insetos) e $[0{,}2;\,0{,}6;\,0{,}2]$; gênero $\alpha = 0{,}15$; classe $\alpha = 0{,}05$; TTA $\pm 2$ quadros (só SED) \\
+    Fusão & postos; 0,8 do modelo e 0,2 do Perch nativo nas 203 classes cobertas \\
+    Classificador linear & L-BFGS em GPU; 300 iterações; classes balanceadas; padronização no treino; SVM $C = 10^{-5}$; logística $C = 10^{-3}$ (Perch e CP) ou $10^{-2}$ (C5s logística); C5s SVM $C = 10^{-4}$; H3c: SVM $C = 10^{-5}$ e logística $C = 10^{-4}$ \\
+    H3c & ConvNeXt-Base (\textit{timm}) com pesos da ImageNet, congelada e sem a cabeça; mel do E2 (128 $\times$ 384, 0 a 16 kHz, 80 dB) levado a [0; 1], replicado em 3 canais e com normalização ImageNet; 1.024 valores por janela; mesmas janelas do H3 \\
+    H8 & $W = 10$; logística $N = 0$; SVM $N = 20.000$ (5.612 trechos após o limiar de 0,5); pseudorrótulos da 3ª iteração do E2 \\
+    Textura (C5s) & mel do E2 em dB ($-80$ a 0) e 8 bits; 4 faixas de 32 bandas; LPQ (256) + RLBP (26) por faixa; 1.128 valores; até 3 janelas por gravação focal; mapa $\chi^2$ com 2 passos \\
+    CP & PCA com 256 componentes; peso da textura no CP tardio de 0,1 (SVM) e 0 (logística) \\
+    Avaliação & 1.000 reamostragens de arquivos; semente 42; desenvolvimento com 5 partições agrupadas por arquivo no S22 \\
+    \bottomrule
+  \end{tabular}
+  \fonte{O autor (2026).}
+\end{table}
+
+A Tabela~\ref{tab:dev} mostra as escolhas feitas no conjunto de desenvolvimento, que nunca usou os trechos de validação.
+
+\begin{table}[htb]
+  \centering
+  \caption{AUC no desenvolvimento (OOF no S22) para as escolhas da 2ª fase}\label{tab:dev}
+  \small
+  \begin{tabular}{llcc}
+    \toprule
+    Escolha & Opção & Logística & SVM \\
+    \midrule
+    \multirow{4}{*}{$C$ (Perch)} & $10^{-5}$ & 0,822 & \textbf{0,856} \\
+     & $10^{-4}$ & 0,843 & 0,855 \\
+     & $10^{-3}$ & \textbf{0,850} & 0,846 \\
+     & $10^{-2}$ & 0,840 & 0,818 \\
+    \midrule
+    \multirow{4}{*}{$C$ (ConvNeXt, H3c)} & $10^{-5}$ & 0,690 & \textbf{0,727} \\
+     & $10^{-4}$ & \textbf{0,711} & 0,714 \\
+     & $10^{-3}$ & 0,710 & 0,699 \\
+     & $10^{-2}$ & 0,701 & 0,683 \\
+    \midrule
+    \multirow{6}{*}{H8: $W$, $N$} & 1, 0 & 0,851 & 0,838 \\
+     & 1, 20.000 & 0,834 & 0,853 \\
+     & 3, 0 & 0,861 & 0,857 \\
+     & 3, 20.000 & 0,841 & 0,871 \\
+     & 10, 0 & \textbf{0,871} & 0,872 \\
+     & 10, 20.000 & 0,852 & \textbf{0,886} \\
+    \midrule
+    \multirow{4}{*}{$C$ (textura, C5s)} & $10^{-5}$ & 0,660 & 0,674 \\
+     & $10^{-4}$ & 0,687 & \textbf{0,689} \\
+     & $10^{-3}$ & 0,696 & 0,680 \\
+     & $10^{-2}$ & \textbf{0,700} & 0,675 \\
+    \midrule
+    \multirow{4}{*}{$C$ (CP precoce)} & $10^{-5}$ & 0,825 & \textbf{0,856} \\
+     & $10^{-4}$ & 0,847 & 0,853 \\
+     & $10^{-3}$ & \textbf{0,848} & 0,840 \\
+     & $10^{-2}$ & 0,835 & 0,804 \\
+    \midrule
+    \multirow{3}{*}{PCA do CP} & 128 & 0,865 & 0,889 \\
+     & 256 & \textbf{0,869} & \textbf{0,894} \\
+     & 512 & 0,856 & 0,887 \\
+    \midrule
+    \multirow{3}{*}{Peso da textura (CP tardio)} & 0 & \textbf{0,871} & 0,886 \\
+     & 0,1 & 0,869 & \textbf{0,887} \\
+     & 0,2 & 0,866 & 0,884 \\
+    \bottomrule
+  \end{tabular}
+  \fonte{O autor (2026).}
+  \nota{Em negrito, a opção escolhida. No peso da textura, os valores de 0,3 a 0,5 foram piores e foram omitidos. No H3c SVM, como no Perch, o melhor $C$ ficou no limite inferior da grade; a grade foi mantida igual à do H3 para que os dois difiram só no extrator.}
+\end{table}
+
+\chapter{Tabela completa do protocolo de campo}\label{ap:site22}
+
+A Tabela~\ref{tab:site22-completa} traz todas as variantes avaliadas na validação Site-22, em todos os recortes, e a Tabela~\ref{tab:pareados-completa}, todas as comparações pareadas, sobre as quais foi calculada a correção de Holm.
+
+
+{\footnotesize\SingleSpacing\setlength{\tabcolsep}{4pt}
+\begin{longtable}{lcccccc}
+\caption{Todas as variantes avaliadas na validação Site-22}\label{tab:site22-completa}\\
+\toprule
+Variante & Rec. Perch & Todas (conh.) & Desc. = 0,5 & Cobertura & Anfíbios & Aves \\
+\midrule
+\endfirsthead
+\toprule
+Variante & Rec. Perch & Todas (conh.) & Desc. = 0,5 & Cobertura & Anfíbios & Aves \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Perch nativo (bruto) & 0,896 & 0,896 & 0,708 & 52\% & 0,799 & 0,952 \\
+Perch nativo (pós) & 0,912 & 0,912 & 0,716 & 52\% & 0,846 & 0,949 \\
+E1 & 0,734 & 0,734 & 0,596 & 41\% & 0,786 & 0,718 \\
+E1\_pp & 0,785 & 0,785 & 0,617 & 41\% & 0,825 & 0,772 \\
+E1\_pp\_perch & 0,835 & 0,835 & 0,637 & 41\% & 0,872 & 0,823 \\
+E206 & 0,727 & 0,714 & 0,616 & 54\% & 0,744 & 0,702 \\
+E206\_pp & 0,846 & 0,821 & 0,673 & 54\% & 0,911 & 0,800 \\
+E206\_pp\_perch & 0,878 & 0,851 & 0,690 & 54\% & 0,912 & 0,852 \\
+C5s\_log & 0,744 & 0,731 & 0,633 & 57\% & 0,790 & 0,708 \\
+C5s\_log\_pp & 0,778 & 0,759 & 0,649 & 57\% & 0,858 & 0,722 \\
+C5s\_log\_pp\_perch & 0,834 & 0,811 & 0,678 & 57\% & 0,868 & 0,809 \\
+C5s\_svm & 0,740 & 0,728 & 0,631 & 57\% & 0,801 & 0,694 \\
+C5s\_svm\_pp & 0,760 & 0,746 & 0,641 & 57\% & 0,829 & 0,712 \\
+C5s\_svm\_pp\_perch & 0,822 & 0,803 & 0,674 & 57\% & 0,853 & 0,799 \\
+CP\_precoce\_log & 0,872 & 0,860 & 0,706 & 57\% & 0,802 & 0,911 \\
+CP\_precoce\_log\_pp & 0,893 & 0,880 & 0,718 & 57\% & 0,850 & 0,915 \\
+CP\_precoce\_log\_pp\_perch & 0,918 & 0,904 & 0,732 & 57\% & 0,864 & 0,949 \\
+CP\_precoce\_svm & 0,928 & 0,910 & 0,735 & 57\% & 0,898 & 0,945 \\
+CP\_precoce\_svm\_pp & 0,929 & 0,910 & 0,735 & 57\% & 0,905 & 0,941 \\
+CP\_precoce\_svm\_pp\_perch & 0,942 & 0,921 & 0,742 & 57\% & 0,908 & 0,961 \\
+CP\_tardio\_log (= H8\_log) & 0,885 & 0,867 & 0,711 & 57\% & 0,845 & 0,902 \\
+CP\_tardio\_log\_pp$^{*}$ & 0,873 & 0,857 & 0,705 & 57\% & 0,843 & 0,885 \\
+CP\_tardio\_log\_pp\_perch$^{*}$ & 0,913 & 0,894 & 0,726 & 57\% & 0,871 & 0,934 \\
+CP\_tardio\_svm & 0,920 & 0,898 & 0,728 & 57\% & 0,909 & 0,923 \\
+CP\_tardio\_svm\_pp$^{*}$ & 0,910 & 0,889 & 0,723 & 57\% & 0,916 & 0,903 \\
+CP\_tardio\_svm\_pp\_perch$^{*}$ & 0,934 & 0,910 & 0,735 & 57\% & 0,915 & 0,942 \\
+H3\_log & 0,858 & 0,833 & 0,680 & 54\% & 0,783 & 0,893 \\
+H3\_log\_pp & 0,878 & 0,853 & 0,691 & 54\% & 0,840 & 0,894 \\
+H3\_log\_pp\_perch & 0,906 & 0,879 & 0,705 & 54\% & 0,857 & 0,930 \\
+H3\_svm & 0,888 & 0,862 & 0,696 & 54\% & 0,815 & 0,925 \\
+H3\_svm\_pp & 0,893 & 0,866 & 0,698 & 54\% & 0,853 & 0,911 \\
+H3\_svm\_pp\_perch & 0,915 & 0,886 & 0,709 & 54\% & 0,865 & 0,939 \\
+H3c\_log & 0,713 & 0,712 & 0,615 & 54\% & 0,679 & 0,718 \\
+H3c\_log\_pp & 0,726 & 0,726 & 0,622 & 54\% & 0,727 & 0,711 \\
+H3c\_log\_pp\_perch & 0,792 & 0,788 & 0,656 & 54\% & 0,784 & 0,786 \\
+H3c\_svm & 0,722 & 0,720 & 0,619 & 54\% & 0,687 & 0,728 \\
+H3c\_svm\_pp & 0,737 & 0,736 & 0,628 & 54\% & 0,735 & 0,724 \\
+H3c\_svm\_pp\_perch & 0,807 & 0,802 & 0,663 & 54\% & 0,797 & 0,803 \\
+H8\_log & 0,885 & 0,867 & 0,711 & 57\% & 0,845 & 0,902 \\
+H8\_log\_pp & 0,907 & 0,887 & 0,722 & 57\% & 0,891 & 0,909 \\
+H8\_log\_pp\_perch & 0,932 & 0,910 & 0,735 & 57\% & 0,896 & 0,948 \\
+H8\_svm & 0,926 & 0,903 & 0,731 & 57\% & 0,908 & 0,933 \\
+H8\_svm\_pp & 0,929 & 0,906 & 0,733 & 57\% & 0,920 & 0,931 \\
+H8\_svm\_pp\_perch & 0,943 & 0,918 & 0,740 & 57\% & 0,915 & 0,957 \\
+H8\_svm\_semPL & 0,906 & 0,891 & 0,725 & 57\% & 0,859 & 0,933 \\
+H8\_svm\_semPL\_pp & 0,917 & 0,901 & 0,730 & 57\% & 0,894 & 0,927 \\
+H8\_svm\_semPL\_pp\_perch & 0,937 & 0,919 & 0,740 & 57\% & 0,900 & 0,956 \\
+E2 (comitê de 7, pós) & 0,946 & 0,828 & 0,828 & 100\% & 0,940 & 0,937 \\
+E2 (comitê de 7, pós + Perch) & 0,949 & --- & --- & 100\% & --- & --- \\
+\end{longtable}
+\fonte{O autor (2026).}
+\nota{\_pp indica pós-processamento, e \_perch, fusão com o Perch nativo. Rec. Perch: classes com positivo entre as cobertas pelo Perch. Cobertura: porcentagem das 61 classes com positivo que o modelo pontua. $^{*}$O CP tardio produz postos, e o pós-processamento supõe probabilidades.}
+}
+
+\begin{table}[htb]
+\centering
+\caption{Todas as diferenças pareadas de AUC avaliadas no protocolo de campo}\label{tab:pareados-completa}
+\small
+\begin{tabular}{lcccc}
+\toprule
+Comparação (A $\times$ B) & $\Delta$AUC & IC95\% & $p$ & $p$ (Holm) \\
+\midrule
+\multicolumn{5}{l}{\textit{Extrator}} \\
+H3c $\times$ H3 (SVM) & $-$0,166 & [$-$0,212; $-$0,126] & $<$0,001 & 0,022 \\
+H3c $\times$ H3 (logística) & $-$0,144 & [$-$0,187; $-$0,101] & $<$0,001 & 0,022 \\
+H3c SVM $\times$ E1 & +0,005 & [$-$0,058; 0,066] & 0,970 & 1,000 \\
+H3 logística $\times$ Perch nativo & $-$0,062 & [$-$0,096; $-$0,025] & 0,004 & 0,064 \\
+H3 SVM $\times$ Perch nativo & $-$0,032 & [$-$0,056; 0,006] & 0,112 & 0,784 \\
+C5s $\times$ H8 (SVM) & $-$0,186 & [$-$0,241; $-$0,144] & $<$0,001 & 0,022 \\
+\multicolumn{5}{l}{\textit{Dados de campo}} \\
+H8 $\times$ H3 (logística) & +0,025 & [0,002; 0,043] & 0,024 & 0,264 \\
+H8 $\times$ H3 (SVM) & +0,037 & [0,006; 0,053] & 0,002 & 0,034 \\
+H8 SVM sem PL $\times$ H3 SVM & +0,016 & [$-$0,002; 0,033] & 0,088 & 0,704 \\
+H8 SVM com PL $\times$ sem PL & +0,020 & [$-$0,002; 0,031] & 0,078 & 0,702 \\
+H8 SVM com PL $\times$ sem PL (pós + Perch) & +0,006 & [$-$0,002; 0,012] & 0,114 & 0,784 \\
+\multicolumn{5}{l}{\textit{Classificador e pós-processamento}} \\
+SVM $\times$ logística (H8) & +0,041 & [0,024; 0,058] & $<$0,001 & 0,022 \\
+Pós $\times$ bruto (H8 logística) & +0,022 & [0,000; 0,035] & 0,056 & 0,560 \\
+Pós $\times$ bruto (E206) & +0,119 & [0,050; 0,178] & $<$0,001 & 0,022 \\
+\multicolumn{5}{l}{\textit{Modelo final contra referências}} \\
+H8 SVM (bruto) $\times$ Perch nativo & +0,014 & [$-$0,011; 0,046] & 0,214 & 0,940 \\
+H8 SVM (pós + Perch) $\times$ Perch nativo & +0,030 & [0,013; 0,056] & 0,004 & 0,064 \\
+H8 SVM sem PL (pós + Perch) $\times$ Perch nativo & +0,025 & [0,010; 0,050] & 0,004 & 0,064 \\
+H8 SVM (pós + Perch) $\times$ E206 (pós + Perch) & +0,065 & [0,029; 0,102] & 0,004 & 0,064 \\
+H8 log. (pós + Perch) $\times$ E206 (pós + Perch) & +0,054 & [0,011; 0,091] & 0,018 & 0,216 \\
+\multicolumn{5}{l}{\textit{Textura somada ao Perch}} \\
+CP precoce $\times$ H8 (SVM) & +0,002 & [$-$0,010; 0,012] & 0,674 & 1,000 \\
+CP tardio $\times$ H8 (SVM) & $-$0,006 & [$-$0,014; 0,003] & 0,188 & 0,940 \\
+CP precoce $\times$ H8 (logística) & $-$0,013 & [$-$0,030; 0,010] & 0,246 & 0,940 \\
+\bottomrule
+\end{tabular}
+\fonte{O autor (2026).}
+\nota{Classes cobertas pelo Perch comuns aos dois modelos (31 ou 32; 25 na comparação com o E1); \textit{bootstrap} de arquivos com 1.000 reamostragens. Sem indicação, os modelos estão brutos, exceto o Perch nativo, que entra sempre com pós-processamento (0,912). A correção de Holm considera as 22 comparações da tabela; $p < 0{,}001$ entrou como 0,001.}
+\end{table}
+
+\chapter{F1-macro por \textit{fold} dos modelos da 2ª fase}\label{ap:folds}
+
+A Tabela~\ref{tab:folds} detalha, \textit{fold} a \textit{fold}, o F1-macro dos modelos da 2ª fase no protocolo focal.
+
+\begin{table}[htb]
+  \centering
+  \caption{F1-macro por \textit{fold} no protocolo focal}\label{tab:folds}
+  \begin{tabular}{lccccc}
+    \toprule
+    Modelo & \textit{Fold} 0 & \textit{Fold} 1 & \textit{Fold} 2 & \textit{Fold} 3 & \textit{Fold} 4 \\
+    \midrule
+    C5s SVM & 0,289 & 0,299 & 0,287 & 0,297 & 0,303 \\
+    C5s logística & 0,303 & 0,304 & 0,304 & 0,299 & 0,318 \\
+    CP precoce SVM & 0,813 & 0,803 & 0,815 & 0,812 & 0,802 \\
+    CP precoce logística & 0,822 & 0,812 & 0,823 & 0,821 & 0,818 \\
+    H3 SVM & 0,817 & 0,808 & 0,826 & 0,814 & 0,803 \\
+    H3 logística & 0,825 & 0,813 & 0,823 & 0,824 & 0,817 \\
+    H3c SVM & 0,353 & 0,374 & 0,369 & 0,354 & 0,343 \\
+    H3c logística & 0,352 & 0,363 & 0,358 & 0,348 & 0,344 \\
+    \bottomrule
+  \end{tabular}
+  \fonte{O autor (2026).}
+\end{table}
+
+\end{apendicesenv}
+
+\end{document}

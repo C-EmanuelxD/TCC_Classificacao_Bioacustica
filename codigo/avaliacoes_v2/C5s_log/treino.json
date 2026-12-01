@@ -1,0 +1,20 @@
+{
+  "perda": "logistica",
+  "C": 0.01,
+  "lss_peso": 10.0,
+  "pl_top": 0,
+  "pl_iter": 3,
+  "extrator": "textura",
+  "tempo_treino_s": 13.2,
+  "n_focal": 95999,
+  "n_lss": 477,
+  "diagnostico": {
+    "perda": "logistica",
+    "device": "cuda",
+    "iteracoes": "300",
+    "classes_convergidas": "0",
+    "classes_ativas": "208",
+    "n_treino": "96476",
+    "tempo_s": "9.9"
+  }
+}
