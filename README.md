@@ -13,7 +13,7 @@ O trabalho usa a base do desafio [BirdCLEF+ 2026](https://www.kaggle.com/competi
 | `codigo/rotulos_cv/` | Divisão dos 5 folds focais, para reproduzir a validação cruzada. |
 | `lider_comp/` | Reimplementação da solução vencedora (destilação do Perch v2 e *Noisy Student*). O `README.md` da pasta descreve cada arquivo. |
 | `lider_comp/saidas/` | Divisões de validação e logs de treino dos nove modelos do comitê. |
-| `docs/` | Resultados consolidados usados na monografia. |
+| `docs/` | Resultados consolidados usados na monografia e a descrição da arquitetura e dos parâmetros da Fase 1 (`arquitetura_antigo.md`, `parametros_antigo.md`). |
 | `monografia/` | PDF final, fonte LaTeX, figuras e os scripts que geram figuras e tabelas. |
 | `apresentacao/` | Slides da defesa (PDF e PPTX) e o script que os gera. |
 
