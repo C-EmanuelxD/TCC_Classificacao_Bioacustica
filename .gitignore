@@ -1,65 +1,34 @@
-# ============================================
-# Ambiente Python
-# ============================================
-.venv/
+# ambientes e caches
+.venv*/
 venv/
-env/
-ENV/
 __pycache__/
 *.pyc
-*.pyo
-*.pyd
-*.py[cod]
-*$py.class
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
+.ipynb_checkpoints/
+node_modules/
+.claude/
 
-# ============================================
-# Saídas do pipeline (regeneráveis)
-# ============================================
-# Imagens e WAVs gerados pelos scripts em src/pre_processamento
-dataset_images/*
-!dataset_images/.gitkeep
-!dataset_images/teste/
-dataset_images/teste/*
-!dataset_images/teste/.gitkeep
-*.csv.tmp
+# dados e artefatos pesados (regerados pelo código)
+dataset/
+codigo/dataset_extracao/
+lider_comp/saidas/cache/
+lider_comp/saidas/modelos/
+lider_comp/saidas/modelos_externos/
+lider_comp/saidas/pl/
+*.7z
+*.zip
+*.npz
+*.npy
+*.pt
+*.pb
+*.onnx
 
-# ============================================
-# Áudio temporário gerado pelos testes/demos
-# ============================================
-# WAVs no repo são todos saídas do pipeline — ignorar globalmente.
-*.wav
-
-# ============================================
-# Documentos binários de referência externa
-# ============================================
-*.pdf
-
-# ============================================
-# Editores e SOs
-# ============================================
-.vscode/
-.idea/
-*.swp
-*.swo
-.DS_Store
-Thumbs.db
-desktop.ini
-
-# ============================================
-# OpenCode local (não é do projeto)
-# ============================================
-.opencode/
-
-# ============================================
-# Logs
-# ============================================
-*.log
-logs/
-
-# ============================================
-# Backup / histórico local
-# ============================================
-backup_code/
+# LaTeX
+*.aux
+*.bbl
+*.blg
+*.lof
+*.lot
+*.toc
+*.out
+!codigo/avaliacoes_v2/logs/*.out
+!lider_comp/saidas/logs/*.out

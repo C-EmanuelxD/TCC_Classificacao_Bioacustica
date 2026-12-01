@@ -1,0 +1,21 @@
+{
+  "perda": "hinge2",
+  "C": 0.0001,
+  "lss_peso": 10.0,
+  "pl_top": 20000,
+  "pl_iter": 3,
+  "extrator": "textura",
+  "tempo_treino_s": 13.3,
+  "n_focal": 95999,
+  "n_lss": 477,
+  "n_pl": 5612,
+  "diagnostico": {
+    "perda": "hinge2",
+    "device": "cuda",
+    "iteracoes": "300",
+    "classes_convergidas": "0",
+    "classes_ativas": "208",
+    "n_treino": "102088",
+    "tempo_s": "9.8"
+  }
+}

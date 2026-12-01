@@ -1,0 +1,12 @@
+[C] logistica/textura: C = 0.01
+[C] logistica/perch: C = 0.001
+[dev CP_tardio] w=0.0: AUC OOF 0.8706
+[dev CP_tardio] w=0.1: AUC OOF 0.8693
+[dev CP_tardio] w=0.2: AUC OOF 0.8656
+[dev CP_tardio] w=0.3: AUC OOF 0.8592
+[dev CP_tardio] w=0.4: AUC OOF 0.8502
+[dev CP_tardio] w=0.5: AUC OOF 0.8384
+[CP_tardio] w escolhido em dev = 0.0
+[CP_tardio_log] AUC 203 = 0.8850 [0.8483, 0.9159] | todas = 0.8669 | cobertura 57% | Amph 0.8450 Aves 0.9023 Inse —
+[CP_tardio_log_pp] AUC 203 = 0.8734 [0.8339, 0.9135] | todas = 0.8569 | cobertura 57% | Amph 0.8433 Aves 0.8851 Inse —
+[CP_tardio_log_pp_perch] AUC 203 = 0.9135 [0.8761, 0.9511] | todas = 0.8936 | cobertura 57% | Amph 0.8705 Aves 0.9340 Inse —

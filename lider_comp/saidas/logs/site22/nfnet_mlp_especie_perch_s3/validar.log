@@ -1,0 +1,16 @@
+Perch nativo (cache): 203/234 classes cobertas
+  0%|          | 0/26 [00:00<?, ?it/s]  4%|▍         | 1/26 [00:00<00:18,  1.34it/s]  8%|▊         | 2/26 [00:00<00:09,  2.66it/s] 12%|█▏        | 3/26 [00:00<00:05,  3.90it/s] 15%|█▌        | 4/26 [00:01<00:04,  4.99it/s] 19%|█▉        | 5/26 [00:01<00:03,  5.90it/s] 23%|██▎       | 6/26 [00:01<00:03,  6.66it/s] 27%|██▋       | 7/26 [00:01<00:02,  7.28it/s] 31%|███       | 8/26 [00:01<00:02,  7.74it/s] 35%|███▍      | 9/26 [00:01<00:02,  8.07it/s] 38%|███▊      | 10/26 [00:01<00:01,  8.31it/s] 42%|████▏     | 11/26 [00:01<00:01,  8.33it/s] 46%|████▌     | 12/26 [00:02<00:01,  8.38it/s] 50%|█████     | 13/26 [00:02<00:01,  8.38it/s] 54%|█████▍    | 14/26 [00:02<00:01,  8.25it/s] 58%|█████▊    | 15/26 [00:02<00:01,  8.30it/s] 62%|██████▏   | 16/26 [00:02<00:01,  8.34it/s] 65%|██████▌   | 17/26 [00:02<00:01,  8.46it/s] 69%|██████▉   | 18/26 [00:02<00:00,  8.53it/s] 73%|███████▎  | 19/26 [00:02<00:00,  8.59it/s] 77%|███████▋  | 20/26 [00:02<00:00,  8.62it/s] 81%|████████  | 21/26 [00:03<00:00,  8.65it/s] 85%|████████▍ | 22/26 [00:03<00:00,  8.66it/s] 88%|████████▊ | 23/26 [00:03<00:00,  8.57it/s] 92%|█████████▏| 24/26 [00:03<00:00,  8.63it/s] 96%|█████████▌| 25/26 [00:03<00:00,  8.61it/s]100%|██████████| 26/26 [00:03<00:00,  8.54it/s]100%|██████████| 26/26 [00:03<00:00,  7.14it/s]
+checkpoints: /workspace/pasta_mae/lider_comp/saidas/modelos/site22/nfnet_mlp_especie_perch_s3/ns2.pt
+[site22] AUC bruto        0.7604  (todas as classes)
+[site22] AUC pós-proc.    0.8066  (todas as classes)
+--- mesmas 203 classes cobertas pelo Perch (comparação justa) ---
+[site22] AUC bruto        0.9087
+[site22] AUC pós-proc.    0.9136
+[site22] AUC Perch nativo 0.9112
+[site22] AUC rank blend   0.9252  (todas as classes: 0.8127)
+--- por grupo taxonômico (FT pós | Perch, nas classes cobertas; n = classes com positivo) ---
+  Amphibia   n= 14  FT todas 0.9144  FT cobertas 0.9221  Perch 0.8426
+  Aves       n= 19  FT todas 0.9037  FT cobertas 0.9037  Perch 0.9499
+  Insecta    n= 25  FT todas 0.6962  FT cobertas nan  Perch nan
+  Mammalia   n=  2  FT todas 0.5972  FT cobertas 1.0000  Perch 1.0000
+  Reptilia   n=  1  FT todas 0.6290  FT cobertas nan  Perch nan

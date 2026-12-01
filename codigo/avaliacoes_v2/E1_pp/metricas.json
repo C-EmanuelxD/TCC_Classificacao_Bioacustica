@@ -1,0 +1,80 @@
+{
+  "id": "E1_pp",
+  "descricao": "E1: convnext_base fine-tuned (170 classes), comitê dos 5 folds + pós-processamento (T6)",
+  "n_janelas": 262,
+  "n_arquivos": 26,
+  "n_classes_com_positivo": 61,
+  "n_classes_avaliadas": 25,
+  "cobertura": 0.4098,
+  "auc_todas": 0.7847954703566528,
+  "auc_todas_acaso": 0.6167194550642018,
+  "auc_203": 0.7847954703566528,
+  "n_classes_203": 25,
+  "grupos": {
+    "Amphibia": {
+      "n": 14,
+      "n_avaliadas": 6,
+      "auc": 0.8249994216754382,
+      "auc_203": 0.8249994216754382
+    },
+    "Aves": {
+      "n": 19,
+      "n_avaliadas": 19,
+      "auc": 0.7720994857296679,
+      "auc_203": 0.7720994857296679
+    },
+    "Insecta": {
+      "n": 25,
+      "n_avaliadas": 0,
+      "auc": NaN,
+      "auc_203": NaN
+    },
+    "Mammalia": {
+      "n": 2,
+      "n_avaliadas": 0,
+      "auc": NaN,
+      "auc_203": NaN
+    },
+    "Reptilia": {
+      "n": 1,
+      "n_avaliadas": 0,
+      "auc": NaN,
+      "auc_203": NaN
+    }
+  },
+  "ic95_todas": [
+    0.7027,
+    0.8641
+  ],
+  "ic95_203": [
+    0.7027,
+    0.8641
+  ],
+  "auc_por_classe": {
+    "22973": 0.9376,
+    "23158": 0.9896,
+    "24279": 0.1481,
+    "326272": 0.8879,
+    "65377": 0.9921,
+    "65380": 0.9947,
+    "bafcur1": 0.3948,
+    "bufpar": 0.9481,
+    "chacha1": 0.9404,
+    "chvcon1": 0.9408,
+    "compau": 0.9617,
+    "fusfly1": 0.8147,
+    "grekis": 1.0,
+    "limpki": 0.5907,
+    "magant1": 0.5525,
+    "orwpar": 0.953,
+    "plcjay1": 0.908,
+    "purjay1": 0.593,
+    "rufhor2": 0.2762,
+    "ruther1": 0.7203,
+    "rutjac1": 0.4483,
+    "thlwre1": 0.9865,
+    "undtin1": 0.771,
+    "wfwduc1": 1.0,
+    "whtdov": 0.8698
+  }
+}

@@ -1,0 +1,3 @@
+[textura_5s] lss: 739 janelas em 1 partes | cuda | dim 1128
+[textura_5s] parte 1/1: 5.7 ms/janela | restam ~0.00 h
+[textura_5s] /workspace/pasta_mae/codigo/dataset_extracao/textura_5s/lss.npz: (739, 1128) | 6.2 ms/janela

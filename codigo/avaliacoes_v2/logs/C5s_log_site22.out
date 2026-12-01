@@ -1,0 +1,14 @@
+[dev C] logistica C=1e-05: AUC dev 0.6603 | 300 iter, 0/206 convergidas, 61 s
+[dev C] logistica C=0.0001: AUC dev 0.6866 | 300 iter, 0/206 convergidas, 38 s
+[dev C] logistica C=0.001: AUC dev 0.6960 | 300 iter, 0/206 convergidas, 13 s
+[dev C] logistica C=0.01: AUC dev 0.7005 | 300 iter, 0/206 convergidas, 13 s
+[dev C] escolhido C=0.01 -> /workspace/pasta_mae/codigo/avaliacoes_v2/C_escolhido_log_textura.json
+[C] logistica/textura: C = 0.01
+[Linear] 26/234 classes sem positivo no treino -> score NaN
+[Linear] logistica | L-BFGS em cuda | n=96476 d=3384 K=208 | até 300 iterações
+[----------------------------------------]   0.0% (0/208) classes convergidas | iter 50/300 | 2s[----------------------------------------]   0.0% (0/208) classes convergidas | iter 100/300 | 3s[----------------------------------------]   0.0% (0/208) classes convergidas | iter 150/300 | 5s[----------------------------------------]   0.0% (0/208) classes convergidas | iter 200/300 | 7s[----------------------------------------]   0.0% (0/208) classes convergidas | iter 250/300 | 8s[----------------------------------------]   0.0% (0/208) classes convergidas | iter 300/300 | 10s
+[Linear] [Aviso] 208/208 classes sem atingir a tolerância (iter=300).
+[C5s_log] treino {'n_focal': 95999, 'n_lss': 477} em 13 s | {'perda': 'logistica', 'device': 'cuda', 'iteracoes': 300, 'classes_convergidas': 0, 'classes_ativas': 208, 'n_treino': 96476, 'tempo_s': 9.9}
+[C5s_log] AUC 203 = 0.7436 [0.6738, 0.7913] | todas = 0.7312 | cobertura 57% | Amph 0.7901 Aves 0.7081 Inse —
+[C5s_log_pp] AUC 203 = 0.7781 [0.6921, 0.8368] | todas = 0.7594 | cobertura 57% | Amph 0.8580 Aves 0.7220 Inse —
+[C5s_log_pp_perch] AUC 203 = 0.8340 [0.7627, 0.8868] | todas = 0.8106 | cobertura 57% | Amph 0.8684 Aves 0.8091 Inse —

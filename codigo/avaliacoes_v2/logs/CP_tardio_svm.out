@@ -1,0 +1,12 @@
+[C] hinge2/textura: C = 0.0001
+[C] hinge2/perch: C = 1e-05
+[dev CP_tardio] w=0.0: AUC OOF 0.8864
+[dev CP_tardio] w=0.1: AUC OOF 0.8866
+[dev CP_tardio] w=0.2: AUC OOF 0.8842
+[dev CP_tardio] w=0.3: AUC OOF 0.8802
+[dev CP_tardio] w=0.4: AUC OOF 0.8742
+[dev CP_tardio] w=0.5: AUC OOF 0.8655
+[CP_tardio] w escolhido em dev = 0.1
+[CP_tardio_svm] AUC 203 = 0.9202 [0.8886, 0.948] | todas = 0.8981 | cobertura 57% | Amph 0.9091 Aves 0.9228 Inse —
+[CP_tardio_svm_pp] AUC 203 = 0.9102 [0.8683, 0.9447] | todas = 0.8889 | cobertura 57% | Amph 0.9155 Aves 0.9026 Inse —
+[CP_tardio_svm_pp_perch] AUC 203 = 0.9335 [0.8972, 0.9669] | todas = 0.9103 | cobertura 57% | Amph 0.9147 Aves 0.9425 Inse —

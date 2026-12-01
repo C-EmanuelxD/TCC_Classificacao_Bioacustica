@@ -1,0 +1,194 @@
+Modelo: [H3_log] perch + logistica (TCC v2)
+Tempo de treino/avaliação: 35.52s
+
+Parâmetros:
+  extrator = perch
+  dim = 1536
+  perda = logistica
+  C = 0.001
+  agregacao = média dos scores das janelas de 5 s
+  n_janelas_treino = 108811
+  n_janelas_teste = 30226
+  protocolo = 5-fold unificado (rotulos_cv), fold=0
+  n_amostras_teste = 7060
+  tempo_treino_s = 35.13
+  tempo_inferencia_s = 0.39
+
+Acurácia no teste: 0.8371
+
+Acurácia (out-of-fold): 0.8371
+Precisão (macro): 0.8427
+Recall (macro): 0.8176
+F1-Score (macro): 0.8246
+
+Métricas por classe:
+  22956      precisão=1.0000 recall=1.0000 f1=1.0000
+  22973      precisão=0.6667 recall=0.8333 f1=0.7407
+  23158      precisão=1.0000 recall=0.6000 f1=0.7500
+  24279      precisão=0.6250 recall=0.5000 f1=0.5556
+  244024     precisão=0.8250 recall=0.9167 f1=0.8684
+  25092      precisão=1.0000 recall=1.0000 f1=1.0000
+  326272     precisão=0.8000 recall=0.6667 f1=0.7273
+  41970      precisão=1.0000 recall=0.7500 f1=0.8571
+  47144      precisão=0.2857 recall=0.7500 f1=0.4138
+  65377      precisão=0.7273 recall=0.8000 f1=0.7619
+  65380      precisão=0.4000 recall=1.0000 f1=0.5714
+  ashgre1    precisão=0.8947 recall=0.8095 f1=0.8500
+  astcra1    precisão=1.0000 recall=0.9615 f1=0.9804
+  bafcur1    precisão=1.0000 recall=0.8000 f1=0.8889
+  baffal1    precisão=0.9701 recall=0.9559 f1=0.9630
+  banana     precisão=0.8182 recall=0.9091 f1=0.8612
+  barant1    precisão=0.7692 recall=0.7692 f1=0.7692
+  batbel1    precisão=0.9535 recall=0.8913 f1=0.9213
+  baymac     precisão=0.7879 recall=0.7879 f1=0.7879
+  bbwduc     precisão=0.8318 recall=0.9082 f1=0.8683
+  bcwfin2    precisão=0.9091 recall=0.8333 f1=0.8696
+  bkcdon     precisão=0.9189 recall=0.9189 f1=0.9189
+  bkhpar     precisão=0.9091 recall=0.9091 f1=0.9091
+  blchaw1    precisão=0.8333 recall=0.8333 f1=0.8333
+  blheag1    precisão=0.7714 recall=0.7941 f1=0.7826
+  blttit1    precisão=0.9000 recall=0.6429 f1=0.7500
+  bncfly     precisão=0.9570 recall=0.9082 f1=0.9319
+  bobfly1    precisão=0.8990 recall=0.8990 f1=0.8990
+  brcmar1    precisão=0.8333 recall=0.8333 f1=0.8333
+  brnowl     precisão=0.8878 recall=0.9158 f1=0.9016
+  bucmot4    precisão=0.9333 recall=0.8235 f1=0.8750
+  bucpar     precisão=0.7742 recall=0.9600 f1=0.8571
+  bufpar     precisão=0.8889 recall=0.7805 f1=0.8312
+  bunibi1    precisão=0.8710 recall=0.7714 f1=0.8182
+  burowl     precisão=0.8750 recall=0.8936 f1=0.8842
+  camfli1    precisão=0.9048 recall=0.7600 f1=0.8261
+  chacha1    precisão=0.7368 recall=0.7368 f1=0.7368
+  chbmoc1    precisão=0.7368 recall=0.7778 f1=0.7568
+  chobla1    precisão=0.7755 recall=0.7755 f1=0.7755
+  chvcon1    precisão=0.9565 recall=0.9167 f1=0.9362
+  cibspi1    precisão=1.0000 recall=0.8750 f1=0.9333
+  coffal1    precisão=0.8812 recall=0.8990 f1=0.8900
+  compau     precisão=0.9149 recall=0.8687 f1=0.8912
+  compot1    precisão=0.7442 recall=0.8649 f1=0.8000
+  crbthr1    precisão=0.8400 recall=0.7925 f1=0.8155
+  crebec1    precisão=0.8125 recall=0.7647 f1=0.7879
+  dwatin1    precisão=1.0000 recall=1.0000 f1=1.0000
+  epaori4    precisão=0.6458 recall=0.8158 f1=0.7209
+  eulfly1    precisão=0.9508 recall=0.8169 f1=0.8788
+  fabwre1    precisão=0.7059 recall=0.7500 f1=0.7273
+  fepowl     precisão=0.8700 recall=0.8788 f1=0.8744
+  ficman1    precisão=0.9091 recall=0.7692 f1=0.8333
+  flawar1    precisão=0.6939 recall=0.8293 f1=0.7556
+  fotfly     precisão=1.0000 recall=0.6471 f1=0.7857
+  fusfly1    precisão=0.6491 recall=0.7551 f1=0.6981
+  gilhum1    precisão=0.8182 recall=0.7500 f1=0.7826
+  giwrai1    precisão=0.8095 recall=0.7727 f1=0.7907
+  glteme1    precisão=0.8000 recall=0.7273 f1=0.7619
+  grasal3    precisão=0.8158 recall=0.8611 f1=0.8378
+  greani1    precisão=0.8800 recall=0.8800 f1=0.8800
+  greant1    precisão=0.9130 recall=0.8842 f1=0.8984
+  greela     precisão=0.8125 recall=0.8667 f1=0.8387
+  grekis     precisão=0.8851 recall=0.7938 f1=0.8370
+  grepot1    precisão=0.8000 recall=0.8571 f1=0.8276
+  gretho2    precisão=0.7857 recall=0.7097 f1=0.7458
+  greyel     precisão=0.8519 recall=0.9684 f1=0.9064
+  grfdov1    precisão=0.7727 recall=0.8718 f1=0.8193
+  grhtan1    precisão=0.6000 recall=0.6667 f1=0.6316
+  gycwor1    precisão=0.9176 recall=0.8864 f1=0.9017
+  horscr1    precisão=0.9375 recall=0.7500 f1=0.8333
+  houspa     precisão=0.8835 recall=0.9192 f1=0.9010
+  hyamac1    precisão=0.9167 recall=0.8462 f1=0.8800
+  larela1    precisão=0.8065 recall=0.8621 f1=0.8333
+  lesela1    precisão=0.8947 recall=0.7083 f1=0.7907
+  lesgrf1    precisão=0.8571 recall=1.0000 f1=0.9231
+  limpki     precisão=0.7872 recall=0.9136 f1=0.8457
+  linwoo1    precisão=0.7538 recall=0.6901 f1=0.7206
+  litcuc2    precisão=0.6538 recall=0.8095 f1=0.7234
+  litnig1    precisão=0.9474 recall=0.8182 f1=0.8780
+  mabpar     precisão=0.8571 recall=0.8571 f1=0.8571
+  magant1    precisão=0.8667 recall=1.0000 f1=0.9286
+  magtan2    precisão=0.8182 recall=0.6429 f1=0.7200
+  masgna1    precisão=0.9130 recall=0.7925 f1=0.8485
+  oliwoo1    precisão=0.8276 recall=0.8471 f1=0.8372
+  orbtro3    precisão=0.8824 recall=0.9375 f1=0.9091
+  orwpar     precisão=0.8684 recall=0.8462 f1=0.8571
+  osprey     precisão=0.7778 recall=0.9192 f1=0.8426
+  pabspi1    precisão=0.9242 recall=0.9683 f1=0.9457
+  palhor3    precisão=0.8000 recall=0.5714 f1=0.6667
+  paltan1    precisão=0.7660 recall=0.7347 f1=0.7500
+  phecuc1    precisão=0.9643 recall=0.9000 f1=0.9310
+  picpig2    precisão=0.7586 recall=0.6667 f1=0.7097
+  pirfly1    precisão=0.9242 recall=0.8841 f1=0.9037
+  plasla1    precisão=0.8077 recall=0.8750 f1=0.8400
+  platyr1    precisão=1.0000 recall=0.7143 f1=0.8333
+  plcjay1    precisão=0.7568 recall=0.7568 f1=0.7568
+  pluibi1    precisão=0.9286 recall=0.9286 f1=0.9286
+  purjay1    precisão=0.9231 recall=0.8000 f1=0.8571
+  pvttyr1    precisão=0.8600 recall=0.8958 f1=0.8776
+  ragmac1    precisão=0.8095 recall=0.8095 f1=0.8095
+  rebscy1    precisão=0.7333 recall=0.9167 f1=0.8148
+  recfin1    precisão=0.9091 recall=0.8000 f1=0.8511
+  redjun     precisão=0.8750 recall=0.8333 f1=0.8537
+  relser1    precisão=0.9200 recall=0.8519 f1=0.8846
+  rinkin1    precisão=0.8889 recall=0.8511 f1=0.8696
+  rivwar1    precisão=0.8947 recall=0.8500 f1=0.8718
+  roahaw     precisão=0.7478 recall=0.8776 f1=0.8075
+  rubthr1    precisão=0.7745 recall=0.7980 f1=0.7861
+  rufcac2    precisão=1.0000 recall=1.0000 f1=1.0000
+  rufcas2    precisão=0.8750 recall=0.5833 f1=0.7000
+  rufgna3    precisão=0.6875 recall=0.7097 f1=0.6984
+  rufhor2    precisão=0.8548 recall=0.8413 f1=0.8480
+  rufnig1    precisão=0.9600 recall=0.9231 f1=0.9412
+  ruftho1    precisão=0.8571 recall=0.9474 f1=0.9000
+  ruftof1    precisão=0.7059 recall=0.6000 f1=0.6486
+  rumfly1    precisão=0.8511 recall=0.8163 f1=0.8333
+  ruther1    precisão=0.8000 recall=0.4706 f1=0.5926
+  rutjac1    precisão=0.7963 recall=0.8113 f1=0.8037
+  sabspa1    precisão=0.9167 recall=0.7857 f1=0.8462
+  saffin     precisão=0.7714 recall=0.8438 f1=0.8060
+  saytan1    precisão=0.7167 recall=0.7679 f1=0.7414
+  scadov1    precisão=0.7838 recall=0.9062 f1=0.8406
+  schpar1    precisão=0.8846 recall=0.7931 f1=0.8364
+  scther1    precisão=1.0000 recall=0.8571 f1=0.9231
+  shcfly1    precisão=0.9302 recall=0.8889 f1=0.9091
+  shshaw     precisão=0.8235 recall=0.7000 f1=0.7568
+  shtnig1    precisão=0.9600 recall=0.7500 f1=0.8421
+  sibtan2    precisão=0.8200 recall=0.8913 f1=0.8542
+  smbani     precisão=0.8909 recall=0.8033 f1=0.8448
+  smbtin1    precisão=0.8667 recall=0.7222 f1=0.7879
+  sobcac1    precisão=0.6286 recall=0.5946 f1=0.6111
+  sobtyr1    precisão=0.7925 recall=0.8571 f1=0.8235
+  socfly1    precisão=0.8295 recall=0.7374 f1=0.7807
+  sofspi1    precisão=0.8602 recall=0.9195 f1=0.8889
+  souant1    precisão=0.8235 recall=0.8750 f1=0.8485
+  soulap1    precisão=0.8932 recall=0.9293 f1=0.9109
+  souscr1    precisão=0.9412 recall=0.7619 f1=0.8421
+  spbant3    precisão=0.7708 recall=0.9024 f1=0.8315
+  spispi1    precisão=0.9400 recall=0.9792 f1=0.9592
+  squcuc1    precisão=0.7931 recall=0.8023 f1=0.7977
+  stbwoo2    precisão=0.7907 recall=0.7727 f1=0.7816
+  strcuc1    precisão=0.8763 recall=0.8763 f1=0.8763
+  strher2    precisão=0.7714 recall=0.8182 f1=0.7941
+  strowl1    precisão=0.6304 recall=0.7838 f1=0.6988
+  swthum1    precisão=0.8824 recall=0.7895 f1=0.8333
+  swtman1    precisão=0.9403 recall=0.8873 f1=0.9130
+  tattin1    precisão=0.8400 recall=0.7500 f1=0.7925
+  thlwre1    precisão=0.8049 recall=0.7857 f1=0.7952
+  toctou1    precisão=0.8667 recall=0.8667 f1=0.8667
+  trokin     precisão=0.8876 recall=0.8144 f1=0.8495
+  trsowl     precisão=0.8952 recall=0.9592 f1=0.9261
+  undtin1    precisão=0.7692 recall=0.7317 f1=0.7500
+  varant1    precisão=0.8305 recall=0.8448 f1=0.8376
+  watjac1    precisão=0.8333 recall=0.9259 f1=0.8772
+  wesfie1    precisão=0.8077 recall=0.7778 f1=0.7925
+  wfwduc1    precisão=0.8800 recall=0.8462 f1=0.8627
+  whbant2    precisão=1.0000 recall=0.8000 f1=0.8889
+  whbwar2    precisão=0.8367 recall=0.8367 f1=0.8367
+  whiwoo1    precisão=0.8621 recall=0.8333 f1=0.8475
+  whlspi1    precisão=0.7857 recall=0.9167 f1=0.8462
+  whnjay1    precisão=0.8571 recall=0.5714 f1=0.6857
+  whtdov     precisão=0.8333 recall=0.6633 f1=0.7386
+  whwpic1    precisão=0.7500 recall=0.7059 f1=0.7273
+  y00678     precisão=0.6757 recall=0.6757 f1=0.6757
+  yebcar     precisão=1.0000 recall=0.6667 f1=0.8000
+  yebela1    precisão=0.8824 recall=0.7627 f1=0.8182
+  yecmac     precisão=1.0000 recall=0.7778 f1=0.8750
+  yecpar     precisão=0.8542 recall=0.8367 f1=0.8454
+  yehcar1    precisão=0.8182 recall=0.5625 f1=0.6667
+  yeofly1    precisão=0.8542 recall=0.8283 f1=0.8410

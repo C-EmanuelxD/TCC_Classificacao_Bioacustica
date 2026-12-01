@@ -1,0 +1,31 @@
+[C] hinge2/textura: C = 0.0001
+[Linear] hinge2 | L-BFGS em cuda | n=68651 d=3384 K=170 | até 300 iterações
+[----------------------------------------]   0.0% (0/170) classes convergidas | iter 50/300 | 1s[----------------------------------------]   0.0% (0/170) classes convergidas | iter 100/300 | 2s[----------------------------------------]   0.0% (0/170) classes convergidas | iter 150/300 | 3s[----------------------------------------]   0.0% (0/170) classes convergidas | iter 200/300 | 4s[----------------------------------------]   0.0% (0/170) classes convergidas | iter 250/300 | 5s[----------------------------------------]   0.0% (0/170) classes convergidas | iter 300/300 | 7s
+[Linear] [Aviso] 170/170 classes sem atingir a tolerância (iter=300).
+
+[C5s_svm] fold 0: acurácia=0.3409 | F1-macro=0.2889 | recall-macro=0.2719
+[C5s_svm] salvo em: /workspace/pasta_mae/codigo/avaliacoes/cv/C5s_svm/fold_0
+[Linear] hinge2 | L-BFGS em cuda | n=68644 d=3384 K=170 | até 300 iterações
+[----------------------------------------]   0.0% (0/170) classes convergidas | iter 50/300 | 1s[----------------------------------------]   0.0% (0/170) classes convergidas | iter 100/300 | 2s[----------------------------------------]   0.0% (0/170) classes convergidas | iter 150/300 | 3s[----------------------------------------]   0.0% (0/170) classes convergidas | iter 200/300 | 4s[----------------------------------------]   0.0% (0/170) classes convergidas | iter 250/300 | 6s[----------------------------------------]   0.0% (0/170) classes convergidas | iter 300/300 | 7s
+[Linear] [Aviso] 170/170 classes sem atingir a tolerância (iter=300).
+
+[C5s_svm] fold 1: acurácia=0.3407 | F1-macro=0.2985 | recall-macro=0.2768
+[C5s_svm] salvo em: /workspace/pasta_mae/codigo/avaliacoes/cv/C5s_svm/fold_1
+[Linear] hinge2 | L-BFGS em cuda | n=68615 d=3384 K=170 | até 300 iterações
+[----------------------------------------]   0.0% (0/170) classes convergidas | iter 50/300 | 1s[----------------------------------------]   0.0% (0/170) classes convergidas | iter 100/300 | 2s[----------------------------------------]   0.0% (0/170) classes convergidas | iter 150/300 | 3s[----------------------------------------]   0.0% (0/170) classes convergidas | iter 200/300 | 4s[----------------------------------------]   0.0% (0/170) classes convergidas | iter 250/300 | 6s[----------------------------------------]   0.0% (0/170) classes convergidas | iter 300/300 | 7s
+[Linear] [Aviso] 170/170 classes sem atingir a tolerância (iter=300).
+
+[C5s_svm] fold 2: acurácia=0.3338 | F1-macro=0.2865 | recall-macro=0.2665
+[C5s_svm] salvo em: /workspace/pasta_mae/codigo/avaliacoes/cv/C5s_svm/fold_2
+[Linear] hinge2 | L-BFGS em cuda | n=68612 d=3384 K=170 | até 300 iterações
+[----------------------------------------]   0.0% (0/170) classes convergidas | iter 50/300 | 1s[----------------------------------------]   0.0% (0/170) classes convergidas | iter 100/300 | 2s[----------------------------------------]   0.0% (0/170) classes convergidas | iter 150/300 | 3s[----------------------------------------]   0.0% (0/170) classes convergidas | iter 200/300 | 4s[----------------------------------------]   0.0% (0/170) classes convergidas | iter 250/300 | 5s[----------------------------------------]   0.0% (0/170) classes convergidas | iter 300/300 | 7s
+[Linear] [Aviso] 170/170 classes sem atingir a tolerância (iter=300).
+
+[C5s_svm] fold 3: acurácia=0.3362 | F1-macro=0.2969 | recall-macro=0.2736
+[C5s_svm] salvo em: /workspace/pasta_mae/codigo/avaliacoes/cv/C5s_svm/fold_3
+[Linear] hinge2 | L-BFGS em cuda | n=68611 d=3384 K=170 | até 300 iterações
+[----------------------------------------]   0.0% (0/170) classes convergidas | iter 50/300 | 1s[----------------------------------------]   0.0% (0/170) classes convergidas | iter 100/300 | 2s[----------------------------------------]   0.0% (0/170) classes convergidas | iter 150/300 | 3s[----------------------------------------]   0.0% (0/170) classes convergidas | iter 200/300 | 4s[----------------------------------------]   0.0% (0/170) classes convergidas | iter 250/300 | 5s[----------------------------------------]   0.0% (0/170) classes convergidas | iter 300/300 | 7s
+[Linear] [Aviso] 170/170 classes sem atingir a tolerância (iter=300).
+
+[C5s_svm] fold 4: acurácia=0.3432 | F1-macro=0.3028 | recall-macro=0.2794
+[C5s_svm] salvo em: /workspace/pasta_mae/codigo/avaliacoes/cv/C5s_svm/fold_4

@@ -1,0 +1,11 @@
+{
+  "C": 0.01,
+  "perda": "logistica",
+  "extrator": "textura",
+  "grade": [
+    1e-05,
+    0.0001,
+    0.001,
+    0.01
+  ]
+}
